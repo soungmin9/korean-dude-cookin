@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page burned. Head back to the attempts.">
+  <section class="wrap lost">
+    <span class="stamp disaster big">404 · Disaster</span>
+    <h1 class="sec-title">This page got burned.</h1>
+    <p class="hand">Like my first kimchi fried rice. It's not here anymore, or it never was.</p>
+    <div class="cta">
+      <a class="btn red" href="/recipes/">See my attempts</a>
+      <a class="btn" href="/">Back home</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost { padding-block: clamp(64px, 10vw, 140px); text-align: left; }
+  .big { font-size: 22px; margin-bottom: 24px; }
+  .hand { font-size: 28px; margin-top: 12px; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+</style>

@@ -1,0 +1,16 @@
+// Cloudflare deploy settings for a fully static site.
+// Having this file stops `wrangler deploy` from auto-converting the project into a server app
+// (it used to add @astrojs/cloudflare, which moved files and left the search index out).
+{
+  "name": "korean-dude-cookin",
+  "compatibility_date": "2026-12-01",
+  // builds the site and the Pagefind search index before every deploy
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
