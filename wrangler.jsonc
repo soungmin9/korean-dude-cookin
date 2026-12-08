@@ -8,6 +8,13 @@
   "build": {
     "command": "npm run build"
   },
+  // the site lives on its own domain; www is sent to the root by a Cloudflare redirect rule
+  "routes": [
+    { "pattern": "koreandudecookin.com", "custom_domain": true },
+    { "pattern": "www.koreandudecookin.com", "custom_domain": true }
+  ],
+  // turn off the *.workers.dev address so the same pages aren't indexed under two addresses
+  "workers_dev": false,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
