@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import { PANTRY } from '../data/pantry';
+import { getRecipes } from '../lib/recipes';
+
+const recipes = await getRecipes();
+const usedIn = (id: string) => recipes.filter((r) => r.data.ingredients?.some((i) => i.pantry === id));
+const groups = [
+  { title: 'Buy these first', note: 'Five things that cover most beginner Korean cooking.', items: PANTRY.filter((p) => p.essential) },
+  { title: 'Nice to have', note: 'Pick these up when a recipe needs them.', items: PANTRY.filter((p) => !p.essential) },
+];
+---
+<Base title="Korean Pantry 101" description="What gochujang, gochugaru, doenjang, sesame oil and other Korean pantry staples are, what they taste like, where to buy them abroad and what to use instead.">
+  <section class="wrap head">
+    <p class="kicker">Shopping list for beginners</p>
+    <h1 class="sec-title">Korean Pantry 101</h1>
+    <p class="sub">What the Korean stuff in my recipes actually is, where to find it outside Korea, and what to use when you can't. I learned most of this by buying the wrong thing first.</p>
+    <nav class="jump" aria-label="Pantry items">
+      {PANTRY.map((p) => <a href={`#${p.id}`}>{p.name}</a>)}
+    </nav>
+  </section>
+
+  {groups.map((g) => (
+    <section class="wrap group" data-pagefind-body>
+      <h2 class="h2">{g.title}</h2>
+      <p class="hand gnote">{g.note}</p>
+      <div class="jars">
+        {g.items.map((p) => {
+          const used = usedIn(p.id);
+          return (
+            <article class="jar" id={p.id}>
+              <span class="tape" aria-hidden="true"></span>
+              <header>
+                <h3>{p.name}</h3>
+                <p class="label"><span class="ko">{p.korean}</span> · <span class="hand">say "{p.romanized}"</span></p>
+              </header>
+              <p>{p.what}</p>
+              <dl>
+                <div><dt>Tastes like</dt><dd>{p.taste}</dd></div>
+                <div><dt>Where to buy</dt><dd>{p.where}</dd></div>
+                <div><dt>How to keep it</dt><dd>{p.keep}</dd></div>
+                <div class="swap"><dt>Can't find it?</dt><dd>{p.sub}</dd></div>
+              </dl>
+              {used.length > 0 && (
+                <p class="used">Used in: {used.map((r, i) => <>{i > 0 && ', '}<a href={`/recipes/${r.id}/`}>{r.data.title}</a></>)}</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+
+  <section class="wrap foot-note">
+    <p>Confused by a word on a label? Check the <a href="/glossary/">Korean food glossary</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 12px; }
+  .sub { font-size: 19px; max-width: 58ch; margin-top: 12px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .jump a { border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; text-decoration: none; font-weight: 700; background: var(--card); font-size: 15px; }
+  .jump a:hover { background: var(--ink); color: var(--paper); }
+  .group { padding-block: 40px; }
+  .h2 { font-size: clamp(34px, 4.6vw, 54px); }
+  .gnote { font-size: 24px; margin: 4px 0 28px; }
+  .jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 36px 28px; }
+  .jar { position: relative; background: var(--card); border: 2px solid var(--ink); border-radius: 20px; padding: 28px 24px 22px; box-shadow: 6px 6px 0 var(--ink); scroll-margin-top: 90px; }
+  .jar:target { outline: 4px solid var(--red); outline-offset: 4px; }
+  .jar .tape { top: -14px; left: 24px; transform: rotate(-5deg); }
+  .jar h3 { font-size: 30px; }
+  .label { font-size: 21px; margin: 6px 0 12px; }
+  dl { margin: 14px 0 0; display: grid; gap: 10px; }
+  dt { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+  dd { margin: 0; }
+  .swap { background: #eef1ff; border-radius: 12px; padding: 10px 12px; }
+  .swap dt { color: var(--pen); }
+  .used { margin: 14px 0 0; font-size: 15px; }
+  .foot-note { padding-block: 20px 60px; font-size: 18px; }
+</style>

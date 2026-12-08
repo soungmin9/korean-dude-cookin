@@ -1,0 +1,256 @@
+---
+import Base from '../layouts/Base.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import Photo from '../components/Photo.astro';
+import { getRecipes, getStats, RESULT_LABEL } from '../lib/recipes';
+
+const recipes = await getRecipes();
+const stats = getStats(recipes);
+const pile = recipes.slice(0, 3);
+const latestWorking = recipes.find((r) => r.data.ingredients?.length) ?? recipes[0];
+const marquee = recipes.flatMap((r) => [r.data.romanized.toUpperCase(), r.data.korean]);
+const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
+---
+<Base title="Korean Dude Cookin'" description="A Korean guy who can't really cook (yet) tries easy Korean recipes, burns a few, and posts the version that finally worked. Beginner-friendly Korean home cooking.">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="kicker">A Korean guy's cooking practice log</p>
+      <h1 class="headline" aria-label="I can't cook. Yet.">
+        <span class="line" aria-hidden="true">{split("I can't cook.").map((c) => <span class="ch">{c}</span>)}</span>
+        <span class="line yet" aria-hidden="true">{split('Yet.').map((c) => <span class="ch">{c}</span>)}</span>
+      </h1>
+      <p class="note hand" aria-hidden="true">working on it ↘</p>
+      <p class="lede">I grew up eating amazing Korean food and never learned to make any of it. Now I try one easy recipe at a time, burn a few, and only post the version that actually worked. Learn with me.</p>
+      <div class="cta">
+        <a class="btn red" href="/recipes/">See my attempts</a>
+        <a class="btn" href={`/recipes/${latestWorking.id}/`}>Latest attempt log</a>
+      </div>
+    </div>
+
+    <div class="pile" aria-label="Latest attempts">
+      {pile.map((r, i) => (
+        <a class={`pile-item p${i}`} href={`/recipes/${r.id}/`}>
+          <figure class="polaroid">
+            <span class="tape" aria-hidden="true"></span>
+            <Photo src={r.data.photo} alt={r.data.title} korean={r.data.korean} romanized={r.data.romanized} tone={r.data.status} eager={i === 0} />
+            <figcaption>{r.data.title}</figcaption>
+          </figure>
+        </a>
+      ))}
+    </div>
+
+    <ul class="notes" aria-label="Progress so far">
+      <li class="sticky s1"><b>{stats.attempts}</b> attempts so far</li>
+      <li class="sticky s2"><b>{stats.burned}</b> times burned</li>
+      <li class="sticky s3"><b>{stats.nailed}/{stats.recipes}</b> recipes nailed</li>
+    </ul>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      {[0, 1].map(() => (
+        <span class="run">{marquee.map((w, i) => <span class={i % 2 ? 'ko' : ''}>{w}</span>)}</span>
+      ))}
+    </div>
+  </div>
+
+  <section class="section wrap how">
+    <h2 class="sec-title">How this works</h2>
+    <ol class="how-list">
+      <li><span class="stamp disaster">Try</span><p>I pick one easy Korean dish and cook it like a normal beginner would.</p></li>
+      <li><span class="stamp edible">Fail</span><p>It usually goes wrong. I write down exactly what went wrong and why.</p></li>
+      <li><span class="stamp nailed">Nail it</span><p>I keep going until it works. Only that version becomes the recipe.</p></li>
+    </ol>
+  </section>
+
+  <section class="section wall-sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">Fresh off the stove</h2>
+        <a class="hand more" href="/recipes/">see every attempt →</a>
+      </div>
+      <div class="wall">
+        {recipes.slice(0, 6).map((r) => <div class="pin"><RecipeCard recipe={r} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="sec-title">The logbook</h2>
+    <p class="hand log-hint">hover a dish to peek at it</p>
+    <ul class="log">
+      {recipes.map((r) => (
+        <li>
+          <a href={`/recipes/${r.id}/`} class="log-row" data-preview={r.id}>
+            <span class="log-title">{r.data.title}</span>
+            <span class="log-ko ko">{r.data.korean}</span>
+            <span class={`stamp ${r.data.status}`}>{RESULT_LABEL[r.data.status]}</span>
+            <span class="log-n">{r.data.attempts.length} {r.data.attempts.length === 1 ? 'try' : 'tries'}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="peek" aria-hidden="true">
+      {recipes.map((r) => (
+        <figure class="polaroid peek-item" data-for={r.id}>
+          <Photo src={r.data.photo} alt="" korean={r.data.korean} romanized={r.data.romanized} tone={r.data.status} />
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="section wrap hello">
+    <div class="hello-card">
+      <span class="tape" aria-hidden="true"></span>
+      <p class="kicker">Hi, I'm the dude.</p>
+      <p>Korean by birth, beginner by skill. If I can get these right in a tiny kitchen with one pan and a microwave, you can too.</p>
+      <a class="btn" href="/about/">Read my story</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'copy pile' 'notes pile'; gap: 24px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 7vw, 96px) 40px; align-items: start; }
+  .hero-copy { grid-area: copy; position: relative; container-type: inline-size; }
+  /* sized to the column, not the window: "I can't cook." is about 5.45em wide, so 17.5cqi always fits */
+  .headline { font-size: clamp(44px, 17.5cqi, 150px); line-height: 0.92; margin-bottom: 8px; }
+  .line { display: block; white-space: nowrap; }
+  .ch { display: inline-block; }
+  .yet { color: var(--red); }
+  /* sits just right of "Yet.", using the same column units as the headline */
+  .note { position: absolute; left: calc(min(17.5cqi, 150px) * 2.45); top: calc(46px + min(17.5cqi, 150px) * 1.35); font-size: clamp(20px, 5cqi, 30px); transform: rotate(-6deg); margin: 0; white-space: nowrap; }
+  .lede { font-size: clamp(17px, 1.5vw, 20px); max-width: 38ch; margin-top: 18px; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
+  .pile { grid-area: pile; position: relative; min-height: 620px; }
+  .pile-item { position: absolute; width: min(78%, 330px); text-decoration: none; transition: transform 0.25s; }
+  .pile-item figcaption { font-size: 24px; }
+  .p0 { right: 4%; top: 0; transform: rotate(4deg); z-index: 3; }
+  .p1 { left: 0; top: 190px; transform: rotate(-7deg); z-index: 2; }
+  .p2 { right: 8%; top: 360px; transform: rotate(-2deg); z-index: 1; }
+  .pile-item:hover { transform: rotate(0) scale(1.04); z-index: 5; }
+  .notes { grid-area: notes; display: flex; gap: 18px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; align-self: end; }
+  .sticky { width: 150px; padding: 18px 14px 16px; font: 600 22px/1.05 var(--hand); box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.5); }
+  .sticky b { display: block; font: 400 42px/1 var(--display); margin-bottom: 4px; }
+  .s1 { background: #ffe680; transform: rotate(-3deg); }
+  .s2 { background: #ffc4b5; transform: rotate(2deg); }
+  .s3 { background: #c8eac2; transform: rotate(-1deg); }
+
+  .marquee { background: var(--red); color: #fff8ec; border-block: 3px solid var(--ink); overflow: hidden; padding-block: 14px; transform: rotate(-1.5deg); margin-block: 24px; }
+  .track { display: flex; width: max-content; animation: slide 38s linear infinite; }
+  .run { display: flex; gap: 40px; padding-right: 40px; font: 400 clamp(26px, 3.4vw, 44px)/1 var(--display); white-space: nowrap; }
+  .run .ko { font-family: var(--ko); }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  .how-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .how-list li { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 26px 24px 18px; box-shadow: 6px 6px 0 var(--ink); }
+  .how-list .stamp { font-size: 22px; margin-bottom: 16px; }
+
+  .wall-sec { background: var(--paper-2); border-block: 2px solid var(--ink); }
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
+  .more { font-size: 26px; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 48px 32px; }
+
+  .log-hint { font-size: 24px; margin-top: 4px; }
+  .log { list-style: none; padding: 0; margin: 24px 0 0; border-top: 2px solid var(--ink); }
+  .log-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 5.5em; gap: 20px; align-items: center; padding: 18px 4px; border-bottom: 2px solid var(--ink); text-decoration: none; transition: background 0.2s, padding 0.2s; }
+  .log-row:hover, .log-row:focus-visible { background: #fff8e3; padding-left: 16px; }
+  .log-title { font: 400 clamp(26px, 3.6vw, 48px)/1 var(--display); }
+  .log-ko { font-size: 26px; color: var(--ink-soft); }
+  .log-n { text-align: right; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .peek { position: fixed; left: 0; top: 0; width: 240px; pointer-events: none; z-index: 30; }
+  .peek-item { position: absolute; inset: 0 auto auto 0; width: 240px; margin: 0; opacity: 0; transform: scale(0.8) rotate(-6deg); transition: opacity 0.2s, transform 0.25s; }
+  .peek-item.on { opacity: 1; transform: scale(1) rotate(-4deg); }
+
+  .hello { display: grid; place-items: center; }
+  .hello-card { position: relative; max-width: 640px; background: var(--card); padding: 40px clamp(24px, 4vw, 48px) 34px; transform: rotate(-1deg); box-shadow: 0 18px 40px -20px rgba(40, 25, 10, 0.55); font-size: 19px; }
+  .hello-card .tape { top: -14px; left: 32px; transform: rotate(-6deg); }
+  .hello-card .kicker { font-size: 34px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'pile' 'notes'; }
+    /* room above for the tape and on every side for the tilt, since the scroller clips its edges */
+    .pile { min-height: 0; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 30px 14px 30px; margin-inline: -14px; scrollbar-width: none; }
+    .pile::-webkit-scrollbar { display: none; }
+    .pile-item { position: static; flex: 0 0 min(72%, 280px); scroll-snap-align: center; }
+    .p0, .p1, .p2 { transform: rotate(var(--r)); }
+    .p0 { --r: 2deg; } .p1 { --r: -2.5deg; } .p2 { --r: 1.5deg; }
+    .note { display: none; }
+    .how-list { grid-template-columns: minmax(0, 1fr); }
+    .log-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .log-ko, .log-n { display: none; }
+    .peek { display: none; }
+  }
+  @media (hover: none) { .peek { display: none; } }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* Rules that keep the layout safe whatever happens to the animation:
+     1. GSAP never animates an element whose transform CSS owns (resting tilt, hover, transition).
+        It moves an inner element instead: .pile-item (CSS) > .polaroid (GSAP), .pin (GSAP) > .rc (CSS).
+     2. Every intro tween clears what it wrote when it ends, so CSS is back in charge.
+     3. If the page is hidden while the intro plays (background tab, hidden preview, minimised window),
+        browsers stop animation frames. The intro is skipped when the page opens hidden, and jumped to
+        its end when the page comes back or after a few seconds, so nothing stays half-way. */
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CLEAR = 'transform,opacity';
+  const intro: gsap.core.Animation[] = [];
+  let introDone = false;
+  const finishIntro = () => { introDone = true; intro.forEach((t) => t.progress(1)); };
+
+  if (!reduce && !document.hidden) {
+    // headline letters tumble in, then keep a tiny nervous wobble
+    intro.push(gsap.from('.headline .ch', { y: 60, rotation: () => gsap.utils.random(-25, 25), opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.035, clearProps: CLEAR }));
+    gsap.to('.yet .ch', { rotation: () => gsap.utils.random(-6, 6), y: () => gsap.utils.random(-3, 3), duration: 0.18, repeat: -1, yoyo: true, repeatRefresh: true, ease: 'none', delay: 1.6 });
+
+    // wide: the stacked pile drops in from above. Narrow: the pile is a sideways scroller that clips
+    // anything moving outside it, so the polaroids only fade and settle in place.
+    const mm = gsap.matchMedia();
+    // after the intro, crossing the breakpoint (resizing the window) must not replay it
+    mm.add('(min-width: 901px)', () => {
+      if (introDone) return;
+      intro.push(gsap.from('.pile-item .polaroid', { y: -140, opacity: 0, rotation: () => gsap.utils.random(-30, 30), duration: 0.9, ease: 'back.out(1.4)', stagger: 0.15, delay: 0.3, clearProps: CLEAR }));
+    });
+    mm.add('(max-width: 900px)', () => {
+      if (introDone) return;
+      intro.push(gsap.from('.pile-item .polaroid', { opacity: 0, scale: 0.92, duration: 0.6, ease: 'power2.out', stagger: 0.12, delay: 0.3, clearProps: CLEAR }));
+    });
+    // stickies keep their CSS tilt: only scale and fade, then hand back to CSS
+    intro.push(gsap.from('.sticky', { scale: 0.4, opacity: 0, duration: 0.5, ease: 'back.out(2.5)', stagger: 0.1, delay: 0.9, clearProps: CLEAR }));
+
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) finishIntro(); });
+    window.setTimeout(finishIntro, 3000);
+  }
+
+  if (!reduce) {
+    // polaroids get pinned to the wall as you scroll (.pin is a plain wrapper; the tilted card inside is CSS)
+    gsap.utils.toArray<HTMLElement>('.wall .pin').forEach((el, i) => {
+      gsap.from(el, {
+        y: -160, rotation: gsap.utils.random(-24, 24), opacity: 0, duration: 0.9, ease: 'back.out(1.3)', delay: (i % 3) * 0.08, clearProps: CLEAR,
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      });
+    });
+    gsap.utils.toArray<HTMLElement>('.how-list li').forEach((el, i) => {
+      gsap.from(el, { y: 50, opacity: 0, duration: 0.6, delay: i * 0.12, ease: 'power3.out', clearProps: CLEAR, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+    });
+    // web fonts change line heights after load, which moves every trigger point: measure again
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
+
+  // logbook: a polaroid follows the cursor and shows the dish you hover
+  const peek = document.querySelector<HTMLElement>('.peek');
+  if (peek && window.matchMedia('(hover: hover)').matches) {
+    const items = new Map([...peek.querySelectorAll<HTMLElement>('.peek-item')].map((el) => [el.dataset.for, el]));
+    const xTo = gsap.quickTo(peek, 'x', { duration: reduce ? 0 : 0.45, ease: 'power3' });
+    const yTo = gsap.quickTo(peek, 'y', { duration: reduce ? 0 : 0.45, ease: 'power3' });
+    document.querySelectorAll<HTMLElement>('.log-row').forEach((row) => {
+      row.addEventListener('mouseenter', () => items.get(row.dataset.preview)?.classList.add('on'));
+      row.addEventListener('mouseleave', () => items.get(row.dataset.preview)?.classList.remove('on'));
+      row.addEventListener('mousemove', (e) => { xTo(e.clientX + 24); yTo(e.clientY - 120); });
+    });
+  }
+</script>

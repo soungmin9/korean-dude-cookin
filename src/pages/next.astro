@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import { CANDIDATES, VOTE_FORM_URL } from '../data/next';
+
+const total = CANDIDATES.reduce((n, c) => n + c.votes, 0);
+const ranked = [...CANDIDATES].sort((a, b) => b.votes - a.votes);
+const max = Math.max(1, ...CANDIDATES.map((c) => c.votes));
+---
+<Base title="What should I try next?" description="Vote for the next Korean dish I attempt (and probably burn): japchae, kimchi stew, kimbap, bibimbap and more.">
+  <section class="wrap head">
+    <p class="kicker">You pick, I suffer</p>
+    <h1 class="sec-title">What should I try next?</h1>
+    <p class="sub">Choose the dish I attempt next. The winner gets a full attempt log, disasters included.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="cands" role="radiogroup" aria-label="Candidates">
+      {CANDIDATES.map((c) => (
+        <button class="cand" role="radio" aria-checked="false" data-id={c.id} data-name={`${c.title} (${c.romanized})`}>
+          <span class="tape" aria-hidden="true"></span>
+          <span class="ko big">{c.korean}</span>
+          <span class="name">{c.title}</span>
+          <span class="hand ro">{c.romanized}</span>
+          <span class="fear">“{c.fear}”</span>
+          <span class="scare" aria-label={`Scare level ${c.scare} of 3`}>
+            Scare level {[1, 2, 3].map((i) => <i class={i <= c.scare ? 'on' : ''}></i>)}
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="vote-bar">
+      <p id="picked" aria-live="polite">Tap a dish to pick it.</p>
+      {VOTE_FORM_URL
+        ? <a class="btn red" id="send" href={VOTE_FORM_URL} target="_blank" rel="noopener">Send my vote</a>
+        : <p class="hand soon">Voting opens soon. Pick your favourite and come back!</p>}
+    </div>
+  </section>
+
+  {total > 0 && (
+    <section class="wrap board">
+      <h2 class="h2">Current results</h2>
+      <ul class="bars">
+        {ranked.map((c) => (
+          <li>
+            <span class="bn">{c.title} <span class="ko">{c.korean}</span></span>
+            <span class="bt"><span class="bf" style={`width:${(c.votes / max) * 100}%`}></span></span>
+            <span class="bv">{c.votes}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="hand">{total} votes so far</p>
+    </section>
+  )}
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 28px; }
+  .sub { font-size: 19px; max-width: 52ch; margin-top: 12px; }
+  .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 36px 24px; padding-top: 20px; }
+  .cand { position: relative; display: grid; gap: 4px; text-align: left; background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 26px 20px 18px; box-shadow: 5px 5px 0 var(--ink); transition: transform 0.15s, box-shadow 0.15s, background 0.15s; }
+  .cand .tape { top: -14px; right: 22px; transform: rotate(5deg); }
+  .cand:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .cand[aria-checked='true'] { background: #fff1c9; box-shadow: 0 0 0 4px var(--red), 5px 5px 0 4px var(--ink); }
+  .cand[aria-checked='true']::after { content: 'MY PICK'; position: absolute; right: 14px; bottom: 16px; font: 400 14px/1 var(--display); color: var(--red); border: 3px solid var(--red); border-radius: 8px; padding: 6px 8px 5px; transform: rotate(-8deg); }
+  .big { font-size: 40px; line-height: 1; color: var(--red); }
+  .name { font: 400 26px/1.05 var(--display); margin-top: 6px; }
+  .ro { font-size: 21px; }
+  .fear { font-size: 15px; color: var(--ink-soft); margin: 6px 0 10px; }
+  .scare { display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; color: var(--ink-soft); }
+  .scare i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--red); display: inline-block; }
+  .scare i.on { background: var(--red); }
+  .vote-bar { position: sticky; bottom: 16px; z-index: 20; margin-block: 40px 64px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--ink); color: var(--paper); border-radius: 20px; padding: 16px 20px; }
+  .vote-bar p { margin: 0; font-weight: 700; }
+  .vote-bar .soon { color: #ffd36b; font-size: 24px; }
+  .vote-bar .btn { color: #fff; }
+  .board { padding-bottom: 72px; }
+  .h2 { font-size: clamp(32px, 4vw, 48px); margin-bottom: 18px; }
+  .bars { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 10px; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr) 3em; gap: 14px; align-items: center; }
+  .bn { font-weight: 700; }
+  .bt { height: 18px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+  .bf { display: block; height: 100%; background: var(--red); border-radius: 999px; }
+  .bv { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .bars li { grid-template-columns: minmax(0, 1fr) 3em; } .bt { grid-column: 1 / -1; order: 3; } }
+</style>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLButtonElement>('.cand')];
+  const picked = document.getElementById('picked')!;
+  const KEY = 'kdc-next-pick';
+  function pick(id: string | null) {
+    const card = cards.find((c) => c.dataset.id === id);
+    cards.forEach((c) => c.setAttribute('aria-checked', String(c === card)));
+    picked.textContent = card ? `Your pick: ${card.dataset.name}` : 'Tap a dish to pick it.';
+    try { if (card) localStorage.setItem(KEY, card.dataset.id!); } catch { /* storage off */ }
+  }
+  cards.forEach((c) => c.addEventListener('click', () => pick(c.dataset.id!)));
+  try { pick(localStorage.getItem(KEY)); } catch { /* storage off */ }
+</script>

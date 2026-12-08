@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRecipes, getStats } from '../lib/recipes';
+const stats = getStats(await getRecipes());
+---
+<Base title="About" description="Who's behind Korean Dude Cookin': a Korean guy learning to cook the food he grew up eating, one burned attempt at a time.">
+  <section class="wrap about">
+    <div class="paper">
+      <span class="tape t1" aria-hidden="true"></span>
+      <span class="tape t2" aria-hidden="true"></span>
+      <p class="kicker">About this site</p>
+      <h1 class="sec-title">Hi, I'm the dude. I can't really cook.</h1>
+      <p>I'm Korean. I grew up surrounded by incredible home cooking: kimchi stew on cold days, fried rice from whatever was left in the fridge, rolled omelettes in every lunchbox. I ate all of it. I learned to make none of it.</p>
+      <p>So this site is my practice log. I pick one easy Korean dish, cook it like the beginner I am, and write down what goes wrong. Then I try again until it works. Only the version that actually worked becomes the recipe.</p>
+      <p>If you're a student, a beginner, or just someone who wants to cook Korean food without a fancy kitchen, you're in the right place. If I can do it, you can do it.</p>
+      <ul class="rules">
+        <li>Every recipe is cooked by me, in a small kitchen, with normal tools.</li>
+        <li>Failures stay on the page. They're the useful part.</li>
+        <li>No final recipe until it works.</li>
+      </ul>
+      <p class="hand sign">So far: {stats.attempts} attempts, {stats.burned} burns, {stats.nailed} wins. — the dude</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about { padding-block: clamp(48px, 7vw, 100px); }
+  .paper { position: relative; max-width: 760px; margin: 0 auto; background: var(--card); padding: clamp(32px, 5vw, 64px); box-shadow: 0 24px 50px -26px rgba(40, 25, 10, 0.6); transform: rotate(-0.6deg); font-size: 19px; }
+  .t1 { top: -14px; left: 40px; transform: rotate(-8deg); }
+  .t2 { top: -12px; right: 40px; transform: rotate(6deg); }
+  h1 { margin-bottom: 24px; }
+  .rules { padding-left: 1.2em; margin: 24px 0; }
+  .rules li { margin-bottom: 6px; }
+  .sign { font-size: 28px; margin-top: 28px; }
+</style>

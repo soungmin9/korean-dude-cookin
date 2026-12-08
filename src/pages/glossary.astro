@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { GLOSSARY } from '../data/glossary';
+
+const terms = [...GLOSSARY].sort((a, b) => a.word.localeCompare(b.word));
+const letters = [...new Set(terms.map((t) => t.word[0].toUpperCase()))];
+---
+<Base title="Korean food glossary" description="Korean food words explained in plain English with an easy way to say them: bap, bokkeum, jjigae, tteok, gochujang and more.">
+  <section class="wrap head">
+    <p class="kicker">Read a Korean menu like a pro (almost)</p>
+    <h1 class="sec-title">Korean food glossary</h1>
+    <p class="sub">Most Korean dish names are just ingredient + cooking method. Learn a few of these and names like <i>kimchi-bokkeum-bap</i> start to make sense: kimchi, stir-fried, rice.</p>
+    <label class="sr" for="gq">Filter words</label>
+    <input id="gq" type="search" placeholder="Type a word, like jjigae" autocomplete="off" />
+    <nav class="letters" aria-label="Jump to letter">{letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}</nav>
+  </section>
+
+  <section class="wrap" data-pagefind-body>
+    <dl class="terms" id="terms">
+      {terms.map((t, i) => {
+        const first = i === 0 || terms[i - 1].word[0] !== t.word[0];
+        return (
+          <div class="term" id={first ? `letter-${t.word[0].toUpperCase()}` : undefined} data-text={`${t.word} ${t.korean} ${t.meaning}`.toLowerCase()}>
+            <dt>
+              <span class="w">{t.word}</span>
+              <span class="ko k">{t.korean}</span>
+              <span class="hand say">say "{t.say}"</span>
+            </dt>
+            <dd>
+              {t.meaning}
+              {t.example && <span class="ex">e.g. {t.example}</span>}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+    <p class="hand empty" id="gempty" hidden>Not in my notebook yet.</p>
+  </section>
+
+  <section class="wrap note">
+    <p>The "say" guides are rough English sound-alikes, not official romanization. Want to know what these taste like? See <a href="/pantry/">Korean Pantry 101</a>.</p>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 24px; }
+  .sub { font-size: 19px; max-width: 60ch; margin-top: 12px; }
+  input { font: 17px var(--body); min-height: 54px; padding: 0 20px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); max-width: 460px; width: 100%; box-shadow: 4px 4px 0 var(--ink); margin-top: 12px; }
+  .letters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+  .letters a { width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 10px; text-decoration: none; font: 400 18px/1 var(--display); background: var(--card); }
+  .terms { margin: 0; border-top: 2px solid var(--ink); }
+  .term { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px 32px; padding: 18px 0; border-bottom: 2px dashed rgba(27, 24, 20, 0.2); scroll-margin-top: 90px; }
+  .term[hidden] { display: none; }
+  dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .w { font: 400 clamp(28px, 3.4vw, 40px)/1 var(--display); }
+  .k { font-size: 26px; color: var(--red); }
+  .say { font-size: 22px; }
+  dd { margin: 0; font-size: 18px; align-self: center; }
+  .ex { display: block; color: var(--ink-soft); font-size: 15px; margin-top: 4px; }
+  .empty { font-size: 26px; padding-block: 24px; }
+  .note { padding-block: 28px 64px; color: var(--ink-soft); }
+  @media (max-width: 700px) { .term { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  const q = document.getElementById('gq') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLElement>('.term')];
+  const empty = document.getElementById('gempty')!;
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    let n = 0;
+    rows.forEach((r) => { const ok = !v || (r.dataset.text ?? '').includes(v); r.hidden = !ok; if (ok) n++; });
+    empty.hidden = n > 0;
+  });
+</script>

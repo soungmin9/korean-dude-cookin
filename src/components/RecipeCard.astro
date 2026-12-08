@@ -1,0 +1,35 @@
+---
+import Photo from './Photo.astro';
+import { RESULT_LABEL, tilt, type Recipe } from '../lib/recipes';
+
+interface Props { recipe: Recipe }
+const { recipe } = Astro.props;
+const d = recipe.data;
+const href = `/recipes/${recipe.id}/`;
+---
+<article class="rc" style={`--tilt:${tilt(recipe.id).toFixed(2)}deg`} data-status={d.status} data-tags={d.tags.join(' ')} data-text={`${d.title} ${d.korean} ${d.romanized} ${d.tags.join(' ')}`.toLowerCase()}>
+  <a href={href} class="rc-link">
+    <figure class="polaroid">
+      <span class="tape" aria-hidden="true"></span>
+      <Photo src={d.photo} alt={d.title} korean={d.korean} romanized={d.romanized} tone={d.status} />
+      <span class={`stamp ${d.status} rc-stamp`}>{RESULT_LABEL[d.status]}</span>
+      <figcaption>
+        <span class="rc-title">{d.title}</span>
+        <span class="rc-meta">Attempt #{d.attempts.length} · {d.timeMin} min · ${d.costUsd}</span>
+        <span class="rc-quote">“{d.quote}”</span>
+      </figcaption>
+    </figure>
+  </a>
+</article>
+
+<style>
+  .rc { transform: rotate(var(--tilt)); transition: transform 0.25s ease; }
+  .rc:hover, .rc:focus-within { transform: rotate(0deg) translateY(-6px); }
+  .rc-link { text-decoration: none; display: block; }
+  .polaroid { margin: 0; }
+  .rc-stamp { position: absolute; right: 18px; top: 22px; }
+  figcaption { display: grid; gap: 4px; }
+  .rc-title { font: 400 26px/1.05 var(--display); color: var(--ink); }
+  .rc-meta { font: 700 14px/1.3 var(--body); color: var(--ink-soft); white-space: nowrap; }
+  .rc-quote { color: var(--pen); }
+</style>

@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { getRecipes, getStats, tilt } from '../lib/recipes';
+
+const recipes = await getRecipes();
+const stats = getStats(recipes);
+const fails = recipes.flatMap((r) =>
+  r.data.attempts
+    .map((a, i) => ({ recipe: r, attempt: a, n: i + 1 }))
+    .filter((x) => x.attempt.result === 'disaster'),
+);
+const redeemed = fails.filter((f) => f.recipe.data.status === 'nailed').length;
+const STATUS_NOW = { nailed: 'Redeemed later', edible: 'Getting there', disaster: 'Still unsolved' } as const;
+---
+<Base title="Wall of Shame" description="Every Korean dish I completely ruined on the way to getting it right: burned kimchi, exploding eggs and salt bombs.">
+  <section class="wrap head">
+    <p class="kicker">Hall of fame, but for fails</p>
+    <h1 class="sec-title">Wall of <span class="red">Shame</span></h1>
+    <p class="sub">Every attempt that went completely wrong. They stay up here on purpose: if you mess up the same way, you're in good company.</p>
+    <ul class="damage" aria-label="Total damage">
+      <li><b>{fails.length}</b> total disasters</li>
+      <li><b>{stats.burned}</b> things burned</li>
+      <li><b>{redeemed}</b> later redeemed</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <div class="wall" data-pagefind-body>
+      {fails.map(({ recipe, attempt, n }) => (
+        <a class="fail" href={`/recipes/${recipe.id}/`} style={`--tilt:${tilt(recipe.id + n, 4).toFixed(2)}deg`}>
+          <figure class="polaroid">
+            <span class="tape" aria-hidden="true"></span>
+            <div class="shot">
+              <Photo src={attempt.photo} alt={`${recipe.data.title}, attempt ${n}: ${attempt.title}`} korean={recipe.data.korean} romanized={recipe.data.romanized} tone="disaster" />
+              <span class="x" aria-hidden="true"></span>
+            </div>
+            <figcaption>
+              <span class="t">{attempt.title}</span>
+              <span class="r">{recipe.data.title}, attempt #{n}</span>
+              <span class="nn">{attempt.note}</span>
+              <span class={`stamp ${recipe.data.status} fix`}>{STATUS_NOW[recipe.data.status]}</span>
+            </figcaption>
+          </figure>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap end">
+    <p class="hand">Burned something too? You're officially learning.</p>
+    <a class="btn" href="/next/">Pick my next disaster</a>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 32px; }
+  .red { color: var(--red); }
+  .sub { font-size: 19px; max-width: 54ch; margin-top: 12px; }
+  .damage { display: flex; gap: 14px; flex-wrap: wrap; list-style: none; padding: 0; margin: 24px 0 0; }
+  .damage li { background: var(--ink); color: var(--paper); border-radius: 14px; padding: 12px 18px; font-weight: 700; }
+  .damage b { display: block; font: 400 36px/1 var(--display); color: #ffb39f; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 52px 32px; padding-block: 32px 40px; }
+  .fail { display: block; text-decoration: none; transform: rotate(var(--tilt)); transition: transform 0.25s; }
+  .fail:hover, .fail:focus-visible { transform: rotate(0) scale(1.03); }
+  .shot { position: relative; }
+  /* a red marker X over the photo */
+  .x { position: absolute; inset: 10%; pointer-events: none; }
+  .x::before, .x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 120%; height: 7px; background: rgba(224, 69, 42, 0.9); border-radius: 4px; transform-origin: center; }
+  .x::before { transform: translate(-50%, -50%) rotate(35deg); }
+  .x::after { transform: translate(-50%, -50%) rotate(-35deg); }
+  figcaption { display: grid; gap: 4px; }
+  .t { font: 400 26px/1.05 var(--display); color: var(--ink); }
+  .r { font: 700 14px/1.3 var(--body); color: var(--ink-soft); }
+  .nn { color: var(--pen); }
+  .fix { justify-self: start; margin-top: 8px; font-size: 13px; }
+  .end { padding-block: 20px 72px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .end .hand { font-size: 28px; margin: 0; }
+</style>

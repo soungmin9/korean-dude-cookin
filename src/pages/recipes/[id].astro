@@ -1,0 +1,365 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { getRecipes, RESULT_LABEL, fmtTimer, type Recipe } from '../../lib/recipes';
+import { pantryById } from '../../data/pantry';
+
+export async function getStaticPaths() {
+  const recipes = await getRecipes();
+  return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe, others: recipes.filter((r) => r.id !== recipe.id).slice(0, 3) } }));
+}
+interface Props { recipe: Recipe; others: Recipe[] }
+const { recipe, others } = Astro.props;
+const d = recipe.data;
+const { Content } = await render(recipe);
+const hasRecipe = !!(d.ingredients?.length && d.steps?.length);
+
+const jsonLd = hasRecipe
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Recipe',
+      name: `${d.title} (${d.romanized})`,
+      description: d.description,
+      datePublished: d.publishDate.toISOString().slice(0, 10),
+      author: { '@type': 'Person', name: 'Korean Dude Cookin\'' },
+      totalTime: `PT${d.timeMin}M`,
+      recipeYield: `${d.servings} servings`,
+      recipeCuisine: 'Korean',
+      keywords: [d.romanized, d.korean, ...d.tags].join(', '),
+      ...(d.photo ? { image: [new URL(d.photo, Astro.site ?? Astro.url).href] } : {}),
+      recipeIngredient: d.ingredients!.map((i) => `${i.us} ${i.name}`),
+      recipeInstructions: d.steps!.map((s) => ({ '@type': 'HowToStep', text: s.text })),
+    }
+  : undefined;
+---
+<Base title={`${d.title} (${d.romanized})`} description={d.description} jsonLd={jsonLd}>
+  <article data-pagefind-body>
+    <header class="wrap top-grid">
+      <div>
+        <p class="kicker"><a href="/recipes/">← all attempts</a></p>
+        <h1 class="title">{d.title}</h1>
+        <p class="names"><span class="ko">{d.korean}</span> · <span class="hand">{d.romanized}</span></p>
+        <p class="desc">{d.description}</p>
+        <ul class="facts">
+          <li><b>{d.timeMin} min</b>cook time</li>
+          <li><b>{d.servings}</b>{d.servings === 1 ? 'serving' : 'servings'}</li>
+          <li><b>${d.costUsd}</b>total, about</li>
+          <li><b>{'●'.repeat(d.difficulty)}<span class="dim">{'●'.repeat(3 - d.difficulty)}</span></b>difficulty</li>
+          <li><b>{d.burned}×</b>burned</li>
+        </ul>
+      </div>
+      <figure class="polaroid hero-photo">
+        <span class="tape" aria-hidden="true"></span>
+        <Photo src={d.photo} alt={d.title} korean={d.korean} romanized={d.romanized} tone={d.status} eager />
+        <span class={`stamp ${d.status} big-stamp`}>{RESULT_LABEL[d.status]}</span>
+        <figcaption>Attempt #{d.attempts.length}</figcaption>
+      </figure>
+    </header>
+
+    <section class="wrap block">
+      <h2 class="h2">The attempts</h2>
+      <ol class="tl">
+        {d.attempts.map((a, i) => (
+          <li class={a.result}>
+            <span class={`stamp ${a.result}`}>#{i + 1} · {RESULT_LABEL[a.result]}</span>
+            <h3>{a.title}</h3>
+            <p>{a.note}</p>
+          </li>
+        ))}
+      </ol>
+      {d.rating && (
+        <ul class="rating" aria-label="Honest rating">
+          <li class="sticky y"><span>Taste</span><b>{d.rating.taste}/5</b></li>
+          <li class="sticky p"><span>How it felt</span><b class="sm">{d.rating.feel}</b></li>
+          <li class="sticky g"><span>Make it again?</span><b class="sm">{d.rating.again}</b></li>
+        </ul>
+      )}
+      <div class="story"><Content /></div>
+    </section>
+
+    {hasRecipe ? (
+      <section class="wrap block recipe" id="recipe">
+        <div class="recipe-head">
+          <h2 class="h2">The version that worked</h2>
+          <button class="btn cook" id="cook" aria-pressed="false">Cook mode</button>
+        </div>
+        <p class="cookmsg hand" id="cookmsg" aria-live="polite"></p>
+        <div class="cols">
+          <div class="ing-box">
+            <div class="ing-head">
+              <h3>Ingredients</h3>
+              <div class="units" role="group" aria-label="Units">
+                <button data-u="us" aria-pressed="true">US</button>
+                <button data-u="metric" aria-pressed="false">Metric</button>
+              </div>
+            </div>
+            <div class="serv" data-base={d.servings}>
+              <button class="sv-btn" data-d="-1" aria-label="Fewer servings">−</button>
+              <span aria-live="polite"><b id="sv">{d.servings}</b> <span id="sv-word">{d.servings === 1 ? 'serving' : 'servings'}</span></span>
+              <button class="sv-btn" data-d="1" aria-label="More servings">+</button>
+            </div>
+            <ul class="ing">
+              {d.ingredients!.map((i, k) => {
+                const p = i.pantry ? pantryById.get(i.pantry) : undefined;
+                return (
+                  <li>
+                    <div class="ing-row">
+                      <span>
+                        {p ? <a class="pl" href={`/pantry/#${p.id}`}>{i.name}</a> : i.name}
+                        {p && <button class="swap" aria-expanded="false" aria-controls={`sub-${k}`}>swap?</button>}
+                      </span>
+                      <span class="amt" data-us={i.us} data-metric={i.metric}>{i.us}</span>
+                    </div>
+                    {p && <p class="sub" id={`sub-${k}`} hidden><b>Can't find {p.name.toLowerCase()}?</b> {p.sub}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+            {d.wentWrong && <p class="wrong"><b>What went wrong, so you can skip it:</b> {d.wentWrong}</p>}
+          </div>
+          <div>
+            <div class="progress"><div class="pan" aria-hidden="true"><div class="fill" id="fill"></div></div><span id="prog">0 of {d.steps!.length} done</span></div>
+            <ol class="steps">
+              {d.steps!.map((s, i) => (
+                <li>
+                  <label><input type="checkbox" id={`step-${i}`} /><span>{s.text}</span></label>
+                  {s.timerSec && <button class="timer" data-s={s.timerSec} aria-label={`Start ${fmtTimer(s.timerSec)} timer`}>{fmtTimer(s.timerSec)}</button>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <section class="wrap block">
+        <div class="noyet">
+          <span class="stamp disaster">No final recipe yet</span>
+          <p>I only post a recipe once I've made a version I'd tell you to cook. This one isn't there yet. Check back after the next attempt.</p>
+        </div>
+      </section>
+    )}
+  </article>
+
+  <section class="wrap block">
+    <h2 class="h2">More attempts</h2>
+    <div class="more">{others.map((r) => <RecipeCard recipe={r} />)}</div>
+  </section>
+</Base>
+
+<style>
+  .top-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 72px); padding-block: clamp(36px, 6vw, 80px) 24px; align-items: center; }
+  .kicker a { text-decoration: none; }
+  .title { font-size: clamp(52px, 8vw, 112px); }
+  .names { font-size: 26px; margin: 10px 0 14px; }
+  .desc { font-size: 19px; max-width: 46ch; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 20px 0 0; }
+  .facts li { border: 2px solid var(--ink); border-radius: 14px; padding: 8px 14px; background: var(--card); font-size: 14px; color: var(--ink-soft); }
+  .facts b { display: block; font: 400 22px/1.1 var(--display); color: var(--ink); white-space: nowrap; }
+  .dim { opacity: 0.2; }
+  .hero-photo { transform: rotate(3deg); margin: 0; }
+  .big-stamp { position: absolute; right: -10px; bottom: 60px; font-size: 22px; transform: rotate(-10deg); }
+  .block { padding-block: clamp(32px, 5vw, 64px); }
+  .h2 { font-size: clamp(34px, 4.6vw, 58px); margin-bottom: 24px; }
+  .tl { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+  .tl li { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 20px; box-shadow: 5px 5px 0 var(--ink); }
+  .tl h3 { font-size: 26px; margin: 14px 0 6px; }
+  .tl p { margin: 0; }
+  .rating { display: flex; gap: 18px; flex-wrap: wrap; list-style: none; padding: 0; margin: 36px 0 0; }
+  .sticky { width: 190px; padding: 16px; font: 600 20px/1.1 var(--hand); box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.5); }
+  .sticky b { display: block; font: 400 38px/1 var(--display); margin-top: 6px; }
+  .sticky b.sm { font: 700 24px/1.05 var(--hand); }
+  .y { background: #ffe680; transform: rotate(-2deg); } .p { background: #ffc4b5; transform: rotate(1.5deg); } .g { background: #c8eac2; transform: rotate(-1deg); }
+  .story { max-width: 64ch; font-size: 19px; margin-top: 36px; }
+  .recipe { background: var(--card); border: 3px solid var(--ink); border-radius: 24px; padding: clamp(24px, 4vw, 48px); margin-block: 24px; max-width: calc(var(--max) - 2 * var(--gutter)); width: calc(100% - 2 * var(--gutter)); }
+  .recipe-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .recipe-head .h2 { margin: 0; }
+  .cook[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .cookmsg { min-height: 1.4em; font-size: 22px; margin: 8px 0 16px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); }
+  .ing-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ing-head h3 { font-size: 28px; }
+  .units { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; padding: 3px; }
+  .units button { min-height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-weight: 700; }
+  .units button[aria-pressed='true'] { background: var(--red); color: #fff; }
+  .ing { list-style: none; padding: 0; margin: 14px 0 0; }
+  .ing li { padding: 10px 0; border-bottom: 2px dashed var(--paper-2); }
+  .ing-row { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+  .pl { text-decoration: underline dotted var(--ink-soft); text-underline-offset: 3px; }
+  .swap { margin-left: 8px; border: 0; background: none; color: var(--pen); font: 700 20px/1 var(--hand); padding: 4px; min-height: 32px; }
+  .swap[aria-expanded='true'] { color: var(--red); }
+  .sub { margin: 8px 0 2px; padding: 10px 12px; background: #eef1ff; border-radius: 10px; font-size: 15px; }
+  .serv { display: inline-flex; align-items: center; gap: 12px; margin-top: 14px; font-weight: 700; }
+  .serv b { font: 400 24px/1 var(--display); }
+  .sv-btn { width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); font: 700 22px/1 var(--body); }
+  .sv-btn:disabled { opacity: 0.3; cursor: default; }
+  .amt { font-weight: 700; white-space: nowrap; display: inline-block; }
+  .amt.flip { animation: flip 0.35s ease; }
+  @keyframes flip { 50% { transform: rotateX(90deg); } }
+  .wrong { margin-top: 20px; padding: 14px 16px; border-left: 5px solid var(--red); background: #fff1ec; }
+  .progress { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; font-weight: 700; flex-wrap: wrap; }
+  .pan { flex: 1 1 200px; height: 26px; background: var(--ink); border-radius: 999px; position: relative; margin-right: 50px; }
+  .pan::after { content: ''; position: absolute; right: -50px; top: 9px; width: 54px; height: 9px; border-radius: 5px; background: #6b4a33; }
+  .fill { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffd36b, var(--red)); transition: width 0.5s ease; }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 2px solid var(--paper-2); border-radius: 16px; margin-bottom: 10px; background: var(--paper); }
+  .steps label { display: flex; gap: 14px; flex: 1; cursor: pointer; }
+  .steps input { width: 24px; height: 24px; margin-top: 3px; accent-color: var(--red); flex: none; }
+  .steps li.done { border-color: var(--red); }
+  .steps li.done span { text-decoration: line-through; text-decoration-color: var(--red); color: var(--ink-soft); }
+  .steps li.sizzle { animation: sz 0.45s linear; }
+  @keyframes sz { 20% { transform: translateX(-2px) rotate(-0.4deg); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1px) rotate(0.3deg); } }
+  :global(.pop) { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #f7b733; pointer-events: none; animation: pop 0.6s ease-out forwards; }
+  @keyframes pop { to { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+  .timer { flex: none; min-height: 42px; min-width: 76px; border: 2px solid var(--red); border-radius: 999px; background: var(--card); font-weight: 700; color: #b8381f; font-variant-numeric: tabular-nums; }
+  .timer.run { background: var(--red); color: #fff; }
+  .timer.ding { animation: ding 0.3s ease 3; }
+  @keyframes ding { 50% { transform: scale(1.15); } }
+  :global(body.cook) .steps li { font-size: 22px; padding: 22px; }
+  :global(body.cook) .ing li { font-size: 20px; }
+  .noyet { background: var(--card); border: 3px dashed var(--red); border-radius: 20px; padding: 28px; max-width: 640px; }
+  .noyet p { margin: 16px 0 0; font-size: 18px; }
+  .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 40px 28px; }
+  @media (max-width: 860px) {
+    .top-grid, .cols { grid-template-columns: minmax(0, 1fr); }
+    .hero-photo { max-width: 420px; }
+    .big-stamp { right: 8px; }
+  }
+</style>
+
+<script>
+  // units + servings: every amount is recomputed from the original text
+  const FRAC: Record<string, number> = { '¼': 0.25, '⅓': 1 / 3, '½': 0.5, '⅔': 2 / 3, '¾': 0.75 };
+  const PLURAL: Record<string, string> = { cup: 'cups', stalk: 'stalks', sheet: 'sheets', pinch: 'pinches' };
+  function scaleAmount(text: string, factor: number): string {
+    const m = text.match(/^(\d+(?:\.\d+)?)?\s*([¼⅓½⅔¾])?\s*(.*)$/);
+    if (!m || (!m[1] && !m[2]) || factor === 1) return text;
+    const value = (m[1] ? parseFloat(m[1]) : 0) + (m[2] ? FRAC[m[2]] : 0);
+    const v = value * factor;
+    let rest = m[3];
+    let num: string;
+    if (/^(g|ml)\b/.test(rest)) {
+      num = String(v >= 50 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v)));
+    } else {
+      const q = Math.max(0.25, Math.round(v * 4) / 4);
+      const whole = Math.floor(q), frac = q - whole;
+      const fc = frac === 0.25 ? '¼' : frac === 0.5 ? '½' : frac === 0.75 ? '¾' : '';
+      num = `${whole || ''}${fc}` || '0';
+      const word = rest.split(' ')[0];
+      const single = Object.keys(PLURAL).find((s) => s === word || PLURAL[s] === word);
+      if (single) rest = rest.replace(word, q > 1 ? PLURAL[single] : single);
+    }
+    return rest ? `${num} ${rest}` : num;
+  }
+  const serv = document.querySelector<HTMLElement>('.serv');
+  const base = Number(serv?.dataset.base ?? 1);
+  let servings = base;
+  let unit: 'us' | 'metric' = 'us';
+  function renderAmounts(animate: boolean) {
+    document.querySelectorAll<HTMLElement>('.amt').forEach((a) => {
+      a.textContent = scaleAmount(a.dataset[unit] ?? '', servings / base);
+      if (animate) { a.classList.remove('flip'); void a.offsetWidth; a.classList.add('flip'); }
+    });
+    const sv = document.getElementById('sv');
+    if (sv) sv.textContent = String(servings);
+    const w = document.getElementById('sv-word');
+    if (w) w.textContent = servings === 1 ? 'serving' : 'servings';
+    document.querySelectorAll<HTMLButtonElement>('.sv-btn').forEach((b) => {
+      b.disabled = (b.dataset.d === '-1' && servings <= 1) || (b.dataset.d === '1' && servings >= 12);
+    });
+  }
+  const unitBtns = document.querySelectorAll<HTMLButtonElement>('.units button');
+  unitBtns.forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      unitBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      unit = b.dataset.u as 'us' | 'metric';
+      renderAmounts(true);
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('.sv-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      servings = Math.min(12, Math.max(1, servings + Number(b.dataset.d)));
+      renderAmounts(true);
+    }),
+  );
+  if (serv) renderAmounts(false);
+
+  // swap tips
+  document.querySelectorAll<HTMLButtonElement>('.swap').forEach((b) =>
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      const tip = document.getElementById(b.getAttribute('aria-controls') ?? '');
+      if (tip) tip.hidden = !open;
+    }),
+  );
+
+  // steps: check off with a sizzle, fill the pan
+  const steps = document.querySelector('.steps');
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.steps input')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  steps?.addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    const li = box.closest('li')!;
+    li.classList.toggle('done', box.checked);
+    const n = boxes.filter((b) => b.checked).length;
+    (document.getElementById('fill') as HTMLElement).style.width = n ? `calc(${(n / boxes.length) * 100}% - 8px)` : '0';
+    document.getElementById('prog')!.textContent = n === boxes.length ? 'Done. Eat up!' : `${n} of ${boxes.length} done`;
+    if (!box.checked || reduce) return;
+    li.classList.remove('sizzle'); void li.offsetWidth; li.classList.add('sizzle');
+    for (let k = 0; k < 8; k++) {
+      const p = document.createElement('span');
+      p.className = 'pop';
+      p.style.left = '26px'; p.style.top = '26px';
+      const a = Math.random() * Math.PI * 2, dist = 20 + Math.random() * 24;
+      p.style.setProperty('--dx', `${Math.cos(a) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(a) * dist - 10}px`);
+      li.appendChild(p);
+      setTimeout(() => p.remove(), 650);
+    }
+  });
+
+  // timers with a ding
+  let ac: AudioContext | null = null;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const ding = () => {
+    if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.3, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.2);
+    o.start(); o.stop(ac.currentTime + 1.2);
+  };
+  const running = new Map<HTMLButtonElement, number>();
+  document.querySelectorAll<HTMLButtonElement>('.timer').forEach((b) =>
+    b.addEventListener('click', () => {
+      try { ac ??= new AudioContext(); void ac.resume(); } catch { /* no audio */ }
+      const total = Number(b.dataset.s);
+      if (running.has(b)) { clearInterval(running.get(b)); running.delete(b); b.classList.remove('run'); b.textContent = fmt(total); return; }
+      let left = total;
+      b.classList.add('run'); b.classList.remove('ding'); b.textContent = fmt(left);
+      running.set(b, window.setInterval(() => {
+        left--; b.textContent = fmt(left);
+        if (left <= 0) { clearInterval(running.get(b)); running.delete(b); b.classList.remove('run'); b.textContent = 'Done!'; b.classList.add('ding'); ding(); }
+      }, 1000));
+    }),
+  );
+
+  // cook mode: bigger text and keep the screen awake
+  let lock: WakeLockSentinel | null = null;
+  const cook = document.getElementById('cook');
+  const msg = document.getElementById('cookmsg');
+  cook?.addEventListener('click', async () => {
+    const on = !document.body.classList.contains('cook');
+    document.body.classList.toggle('cook', on);
+    cook.setAttribute('aria-pressed', String(on));
+    if (on) {
+      try { lock = await navigator.wakeLock.request('screen'); msg!.textContent = 'Cook mode on: big text, screen stays awake.'; }
+      catch { msg!.textContent = 'Cook mode on: big text. (Your browser won\'t keep the screen awake.)'; }
+    } else {
+      await lock?.release().catch(() => {}); lock = null; msg!.textContent = '';
+    }
+  });
+</script>

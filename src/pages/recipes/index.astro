@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { getRecipes, getStats, TAG_LABEL } from '../../lib/recipes';
+
+const recipes = await getRecipes();
+const stats = getStats(recipes);
+const tags = [...new Set(recipes.flatMap((r) => r.data.tags))].filter((t) => TAG_LABEL[t]);
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'status:nailed', label: 'Nailed it' },
+  { key: 'status:learning', label: 'Still learning' },
+  ...tags.map((t) => ({ key: `tag:${t}`, label: TAG_LABEL[t] })),
+];
+---
+<Base title="All attempts" description="Every Korean recipe I've tried so far: the ones I nailed, the edible ones and the disasters, with what went wrong.">
+  <section class="wrap head">
+    <p class="kicker">The whole logbook</p>
+    <h1 class="sec-title">All attempts</h1>
+    <p class="sub">{stats.recipes} dishes, {stats.attempts} attempts, {stats.burned} burns. Filter by what worked or what you've got.</p>
+    <div class="tools">
+      <label class="sr" for="q">Search attempts</label>
+      <input id="q" type="search" placeholder="Try “egg”, “kimchi”, “microwave”" autocomplete="off" />
+      <div class="chips" role="group" aria-label="Filters">
+        {filters.map((f, i) => <button class="chip" data-f={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+      </div>
+    </div>
+  </section>
+  <section class="wrap">
+    <div class="grid" id="grid">
+      {recipes.map((r) => <RecipeCard recipe={r} />)}
+    </div>
+    <p class="empty hand" id="empty" hidden>Nothing in the fridge for that. Try another word.</p>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 32px; }
+  .sub { font-size: 19px; max-width: 52ch; margin-top: 12px; }
+  .tools { display: grid; gap: 16px; margin-top: 24px; }
+  input { font: 17px var(--body); min-height: 54px; padding: 0 20px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); max-width: 520px; width: 100%; box-shadow: 4px 4px 0 var(--ink); }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font-weight: 700; }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 48px 32px; padding-block: 28px 80px; }
+  .empty { font-size: 28px; text-align: center; padding-block: 40px 80px; }
+</style>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>('#grid .rc')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const empty = document.getElementById('empty')!;
+  let filter = 'all';
+
+  function apply() {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const c of cards) {
+      const [kind, val] = filter.split(':');
+      const okFilter =
+        filter === 'all' ||
+        (kind === 'status' && (val === 'nailed' ? c.dataset.status === 'nailed' : c.dataset.status !== 'nailed')) ||
+        (kind === 'tag' && (c.dataset.tags ?? '').split(' ').includes(val));
+      const okText = words.every((w) => (c.dataset.text ?? '').includes(w));
+      const show = okFilter && okText;
+      c.hidden = !show;
+      if (show) shown++;
+    }
+    empty.hidden = shown > 0;
+  }
+  chips.forEach((b) =>
+    b.addEventListener('click', () => {
+      filter = b.dataset.f ?? 'all';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }),
+  );
+  q.addEventListener('input', apply);
+  const initial = new URLSearchParams(location.search).get('q');
+  if (initial) { q.value = initial; apply(); }
+</script>

@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search" description="Search every Korean recipe attempt on Korean Dude Cookin'.">
+  <section class="wrap s">
+    <h1 class="sec-title">Search the logbook</h1>
+    <label class="sr" for="sq">Search</label>
+    <input id="sq" type="search" placeholder="kimchi, egg, microwave…" autocomplete="off" />
+    <p class="hand status" id="status" aria-live="polite"></p>
+    <ul class="results" id="results"></ul>
+  </section>
+</Base>
+
+<style>
+  .s { max-width: 860px; padding-block: clamp(48px, 7vw, 100px); }
+  input { width: 100%; margin-top: 24px; font: 18px var(--body); min-height: 58px; padding: 0 22px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  .status { font-size: 24px; margin-top: 16px; }
+  .results { list-style: none; padding: 0; margin: 12px 0 0; }
+  .results :global(li) { border-bottom: 2px solid var(--ink); padding: 18px 0; }
+  .results :global(a) { font: 400 30px/1.1 var(--display); text-decoration: none; }
+  .results :global(p) { margin: 6px 0 0; }
+  .results :global(mark) { background: #ffe680; }
+</style>
+
+<script>
+  type PF = { search: (q: string) => Promise<{ results: { data: () => Promise<{ url: string; excerpt: string; meta: { title?: string } }> }[] }> };
+  const input = document.getElementById('sq') as HTMLInputElement;
+  const status = document.getElementById('status')!;
+  const list = document.getElementById('results')!;
+  let pf: PF | null = null;
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  async function load(): Promise<PF | null> {
+    if (pf) return pf;
+    try {
+      const url = '/pagefind/pagefind.js';
+      pf = (await import(/* @vite-ignore */ url)) as PF;
+    } catch {
+      status.textContent = 'Search works on the built site (npm run build, then npm run preview).';
+    }
+    return pf;
+  }
+
+  let token = 0;
+  async function run() {
+    const q = input.value.trim();
+    const my = ++token;
+    if (!q) { list.innerHTML = ''; status.textContent = ''; return; }
+    const p = await load();
+    if (!p || my !== token) return;
+    const res = await p.search(q);
+    const data = await Promise.all(res.results.slice(0, 10).map((r) => r.data()));
+    if (my !== token) return;
+    status.textContent = data.length ? `${data.length} found` : 'Nothing in the fridge for that.';
+    // pagefind excerpts contain <mark> tags only; titles and urls are escaped
+    list.innerHTML = data.map((d) => `<li><a href="${esc(d.url)}">${esc(d.meta.title ?? d.url)}</a><p>${d.excerpt}</p></li>`).join('');
+  }
+  input.addEventListener('input', run);
+  const initial = new URLSearchParams(location.search).get('q');
+  if (initial) { input.value = initial; run(); }
+</script>

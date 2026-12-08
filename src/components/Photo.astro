@@ -1,0 +1,42 @@
+---
+/* Shows the real photo when there is one; until then, a typographic stand-in
+   (the dish's Korean name on a coloured print) so the layout never looks broken. */
+interface Props {
+  src?: string;
+  alt: string;
+  korean: string;
+  romanized: string;
+  tone?: 'nailed' | 'edible' | 'disaster';
+  ratio?: string;
+  eager?: boolean;
+}
+const { src, alt, korean, romanized, tone = 'nailed', ratio = '4 / 3', eager = false } = Astro.props;
+---
+{src ? (
+  <img class="ph-img" src={src} alt={alt} style={`aspect-ratio:${ratio}`} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+) : (
+  <div class={`ph ${tone}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt}>
+    <span class="ph-ko">{korean}</span>
+    <span class="ph-ro">{romanized}</span>
+  </div>
+)}
+
+<style>
+  .ph-img { width: 100%; object-fit: cover; background: var(--paper-2); }
+  .ph {
+    width: 100%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: #fffaf0;
+    padding: 12px;
+    background-color: var(--c);
+    background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 10px, transparent 10px 22px);
+    container-type: inline-size;
+  }
+  .ph.nailed { --c: #2f6f45; }
+  .ph.edible { --c: #b07a12; }
+  .ph.disaster { --c: #b8381f; }
+  .ph-ko { font: 700 clamp(30px, 20cqi, 96px)/1 var(--ko); }
+  .ph-ro { font: 600 clamp(16px, 6cqi, 26px)/1.2 var(--hand); opacity: 0.9; margin-top: 6px; }
+</style>
