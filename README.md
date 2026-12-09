@@ -1,44 +1,45 @@
 # Korean Dude Cookin'
 
-A Korean guy's cooking practice log, built with Astro, GSAP, Lenis and Pagefind.
+A Korean guy's cooking practice log, built with Astro, GSAP, Lenis, Pagefind and Keystatic.
+Live at https://koreandudecookin.com (Cloudflare Workers, deploys automatically from `main`).
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Local dev server at http://localhost:4321 (search only works after a build) |
-| `npm run build` | Builds the site into `dist/` and creates the search index |
+| `npm run dev` | Local site at http://127.0.0.1:4321 **and the writing admin at http://127.0.0.1:4321/keystatic** |
+| `npm run build` | Builds the site into `dist/` and creates the search index (the admin is never included) |
 | `npm run preview` | Serves the built site locally |
 
-## Add a recipe (an attempt)
+## Write a recipe (an attempt log)
 
-1. Copy a file in `src/content/recipes/` and rename it, e.g. `japchae.md`. The file name becomes the URL: `/recipes/japchae/`.
-2. Fill in the fields at the top. Add one entry under `attempts:` per try, with `result: disaster | edible | nailed`.
-3. Only add `ingredients:` and `steps:` once a version actually worked. Without them the page says "No final recipe yet".
-4. Write the story under the `---` line in normal Markdown.
+1. Run `npm run dev` and open **http://127.0.0.1:4321/keystatic**.
+2. **Recipes (attempt logs)** → **Add**, or open an existing one.
+3. Fill in the form:
+   - **Attempts:** one item per try, with its result (Disaster / Edible / Nailed it). Fail photos go here and show up on the Wall of Shame.
+   - **Ingredients** and **Steps:** only once a version actually worked. Without them the page says "No final recipe yet".
+   - **Pantry item** on an ingredient adds a "swap?" tip from Korean Pantry 101.
+   - **Dude's honest rating:** leave "How it felt" empty to hide the rating.
+4. Press **Save**. The file lands in `src/content/recipes/` and photos in `src/assets/recipes/<recipe>/`.
+5. Check it on http://127.0.0.1:4321, then upload: commit and push to GitHub. The live site updates in about 2 minutes.
+
+Photos can be straight from your phone: the build resizes them and converts them to WebP.
+Until a recipe has a photo, it shows the dish's Korean name on a coloured print.
 
 ## Pantry, glossary and voting
 
-- **Korean Pantry 101** (`/pantry/`): edit `src/data/pantry.ts`. Link an ingredient to an item with `pantry: gochujang` in a recipe, and the recipe shows a "swap?" tip from that item.
+- **Korean Pantry 101** (`/pantry/`): edit `src/data/pantry.ts`.
 - **Glossary** (`/glossary/`): edit `src/data/glossary.ts`.
-- **Wall of Shame** (`/shame/`): fills itself from every attempt with `result: disaster`.
-- **What should I try next?** (`/next/`): edit `src/data/next.ts`. Make a free form (Tally, Google Forms…), paste its link into `VOTE_FORM_URL`, and update each `votes` number by hand. Results bars appear once any vote is above 0.
+- **Tags** (filters on `/recipes/`): edit `src/data/tags.ts`. New tags appear in the admin automatically.
+- **Wall of Shame** (`/shame/`): fills itself from every attempt marked Disaster.
+- **What should I try next?** (`/next/`): edit `src/data/next.ts`. Make a free form (Tally, Google Forms…), paste its link into `VOTE_FORM_URL`, and update each `votes` number by hand. Result bars appear once any vote is above 0.
 
-## Photos
+## Hosting notes
 
-Put photos in `public/photos/` and point to them:
+- `wrangler.jsonc` must stay: it keeps the site static on Cloudflare (without it, Cloudflare converts it into a server app and search breaks), holds the custom domain and turns off the old workers.dev address.
+- www → root and http → https redirects are set in the Cloudflare dashboard (Rules, SSL/TLS).
 
-```yaml
-photo: /photos/kimchi-fried-rice.jpg          # main photo for the card and page
-attempts:
-  - result: disaster
-    photo: /photos/kimchi-fried-rice-1.jpg  # optional photo of a single attempt
-```
+## Before applying for AdSense
 
-Until a photo exists, the site shows the dish's Korean name on a coloured print instead.
-
-## Before going live
-
-- Replace `site` in `astro.config.mjs` with your real domain.
-- Review `src/pages/privacy.astro` before applying for AdSense.
-- The six recipes, numbers and stories are sample content. Replace them with your own attempts.
+- Review `src/pages/privacy.astro`.
+- The six recipes, numbers and stories are sample content. Replace them with your own attempts and photos.

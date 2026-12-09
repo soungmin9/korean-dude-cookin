@@ -9,17 +9,7 @@ export const RESULT_LABEL: Record<Result, string> = {
   disaster: 'Disaster',
 };
 
-export const TAG_LABEL: Record<string, string> = {
-  '10-min': '10-min meals',
-  'one-pan': 'One pan',
-  microwave: 'Microwave only',
-  rice: 'Rice',
-  eggs: 'Eggs',
-  spicy: 'Spicy',
-  stew: 'Stews',
-  ramyeon: 'Ramyeon',
-  'street-food': 'Street food',
-};
+export { TAG_LABEL } from '../data/tags';
 
 export async function getRecipes(): Promise<Recipe[]> {
   const all = await getCollection('recipes');

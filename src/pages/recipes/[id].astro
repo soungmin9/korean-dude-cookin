@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
@@ -15,6 +16,10 @@ const { recipe, others } = Astro.props;
 const d = recipe.data;
 const { Content } = await render(recipe);
 const hasRecipe = !!(d.ingredients?.length && d.steps?.length);
+// a Keystatic entry always has a rating object; only show it once it is filled in
+const rating = d.rating?.feel ? d.rating : null;
+// Google wants an absolute image URL for recipe results: a 1200px JPEG of the main photo
+const ogImage = d.photo ? new URL((await getImage({ src: d.photo, width: 1200, format: 'jpg' })).src, Astro.site ?? Astro.url).href : undefined;
 
 const jsonLd = hasRecipe
   ? {
@@ -28,7 +33,7 @@ const jsonLd = hasRecipe
       recipeYield: `${d.servings} servings`,
       recipeCuisine: 'Korean',
       keywords: [d.romanized, d.korean, ...d.tags].join(', '),
-      ...(d.photo ? { image: [new URL(d.photo, Astro.site ?? Astro.url).href] } : {}),
+      ...(ogImage ? { image: [ogImage] } : {}),
       recipeIngredient: d.ingredients!.map((i) => `${i.us} ${i.name}`),
       recipeInstructions: d.steps!.map((s) => ({ '@type': 'HowToStep', text: s.text })),
     }
@@ -69,11 +74,11 @@ const jsonLd = hasRecipe
           </li>
         ))}
       </ol>
-      {d.rating && (
+      {rating && (
         <ul class="rating" aria-label="Honest rating">
-          <li class="sticky y"><span>Taste</span><b>{d.rating.taste}/5</b></li>
-          <li class="sticky p"><span>How it felt</span><b class="sm">{d.rating.feel}</b></li>
-          <li class="sticky g"><span>Make it again?</span><b class="sm">{d.rating.again}</b></li>
+          <li class="sticky y"><span>Taste</span><b>{rating.taste}/5</b></li>
+          <li class="sticky p"><span>How it felt</span><b class="sm">{rating.feel}</b></li>
+          <li class="sticky g"><span>Make it again?</span><b class="sm">{rating.again}</b></li>
         </ul>
       )}
       <div class="story"><Content /></div>
