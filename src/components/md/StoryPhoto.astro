@@ -1,0 +1,44 @@
+---
+/* A photo inside the story: a taped polaroid with the photo's title as a handwritten caption.
+   Local photos are resized and turned into WebP; a pasted web link is shown as it is.
+   Markdoc puts images inside a paragraph, so this uses <span> elements (a <figure> is not allowed in a <p>). */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata | string;
+  alt?: string;
+  title?: string;
+}
+const { src, alt = '', title } = Astro.props;
+const key = typeof src === 'string' ? src : src.src;
+let h = 0;
+for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
+const tilt = (((Math.abs(h) % 100) / 100) * 4 - 2).toFixed(2);
+const caption = title || '';
+---
+<span class="story-photo" role="figure" aria-label={caption || alt || undefined} style={`--tilt:${tilt}deg`}>
+  <span class="tape" aria-hidden="true"></span>
+  {typeof src === 'string' ? (
+    <img src={src} alt={alt} loading="lazy" />
+  ) : (
+    <Image
+      src={src}
+      alt={alt}
+      widths={[...new Set([640, 1280].map((w) => Math.min(w, src.width)))]}
+      sizes="(max-width: 700px) 92vw, 640px"
+      loading="lazy"
+    />
+  )}
+  {caption && <span class="cap">{caption}</span>}
+</span>
+
+<style>
+  .story-photo { position: relative; display: block; background: var(--card); padding: 12px 12px 14px; margin: 32px auto; max-width: 640px; transform: rotate(var(--tilt)); box-shadow: 0 14px 30px -14px rgba(40, 25, 10, 0.45); }
+  .story-photo .tape { top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
+  .story-photo img { width: 100%; height: auto; display: block; background: var(--paper-2); }
+  .cap { display: block; font: 600 23px/1.15 var(--hand); padding-top: 10px; text-align: center; }
+  /* inside a photo row the polaroids sit side by side */
+  :global(.md-photos) .story-photo { margin: 0; max-width: none; }
+  :global(.md-photos) .cap { font-size: 20px; }
+</style>

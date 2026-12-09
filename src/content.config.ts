@@ -8,7 +8,7 @@ import { z } from 'astro/zod';
 const result = z.enum(['disaster', 'edible', 'nailed']);
 
 const recipes = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/recipes' }),
+  loader: glob({ pattern: '**/[^_]*.{md,mdoc}', base: './src/content/recipes' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -35,8 +35,9 @@ const recipes = defineCollection({
           photo: image().nullish(),
         }),
       ),
+      // Keystatic saves an untouched rating as {} — the page only shows it once "feel" is filled in
       rating: z
-        .object({ taste: z.number().min(1).max(5), feel: z.string(), again: z.string() })
+        .object({ taste: z.number().min(1).max(5).nullish(), feel: z.string().nullish(), again: z.string().nullish() })
         .nullish(),
       // ingredients and steps exist only once a version actually worked
       // pantry: id from src/data/pantry.ts, adds a swap tip and a link to Pantry 101

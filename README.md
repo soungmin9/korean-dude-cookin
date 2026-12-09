@@ -15,13 +15,20 @@ Live at https://koreandudecookin.com (Cloudflare Workers, deploys automatically 
 
 1. Run `npm run dev` and open **http://127.0.0.1:4321/keystatic**.
 2. **Recipes (attempt logs)** → **Add**, or open an existing one.
-3. Fill in the form:
+3. Write the **story** in the big editor in the middle, like a blog:
+   - Select text, then use the toolbar: **bold**, *italic*, strike, ✏️ blue pen note, 🖍 highlighter, 🔴 red pen, 🔠 bigger, 🔡 smaller, 🇰🇷 Korean handwriting, headings, lists, quote, divider, image.
+   - **+** inserts a 💡 tip box, ⚠️ warning box, 🖼 photo row (put 2–3 photos inside for before / after) or 🎬 YouTube video.
+   - Every photo becomes a taped polaroid on the site. Its **title** becomes the handwritten caption.
+   - On a narrow window some toolbar buttons move into an overflow menu.
+4. Fill in the side panel:
    - **Attempts:** one item per try, with its result (Disaster / Edible / Nailed it). Fail photos go here and show up on the Wall of Shame.
    - **Ingredients** and **Steps:** only once a version actually worked. Without them the page says "No final recipe yet".
    - **Pantry item** on an ingredient adds a "swap?" tip from Korean Pantry 101.
    - **Dude's honest rating:** leave "How it felt" empty to hide the rating.
-4. Press **Save**. The file lands in `src/content/recipes/` and photos in `src/assets/recipes/<recipe>/`.
-5. Check it on http://127.0.0.1:4321, then upload: commit and push to GitHub. The live site updates in about 2 minutes.
+5. Press **Save**. The file lands in `src/content/recipes/<recipe>.mdoc` and photos in `src/assets/recipes/<recipe>/`.
+6. Check it on http://127.0.0.1:4321, then upload: commit and push to GitHub. The live site updates in about 2 minutes.
+
+To add or change a story style: the toolbar button lives in `keystatic.config.tsx`, the tag in `markdoc.config.mjs`, and its look on the site in `src/styles/story.css`. Keep the three in step.
 
 Photos can be straight from your phone: the build resizes them and converts them to WebP.
 Until a recipe has a photo, it shows the dish's Korean name on a coloured print.
