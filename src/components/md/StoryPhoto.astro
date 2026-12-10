@@ -16,8 +16,11 @@ let h = 0;
 for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0;
 const tilt = (((Math.abs(h) % 100) / 100) * 4 - 2).toFixed(2);
 const caption = title || '';
+// phone photos are usually vertical: shown narrower so one photo fits on the screen (--ar = width / height)
+const tall = typeof src !== 'string' && src.height > src.width * 1.1;
+const ar = tall ? (src as ImageMetadata).width / (src as ImageMetadata).height : 1;
 ---
-<span class="story-photo" role="figure" aria-label={caption || alt || undefined} style={`--tilt:${tilt}deg`}>
+<span class:list={["story-photo", { tall }]} role="figure" aria-label={caption || alt || undefined} style={`--tilt:${tilt}deg;--ar:${ar.toFixed(4)}`}>
   <span class="tape" aria-hidden="true"></span>
   {typeof src === 'string' ? (
     <img src={src} alt={alt} loading="lazy" />
@@ -37,8 +40,12 @@ const caption = title || '';
   .story-photo { position: relative; display: block; background: var(--card); padding: 12px 12px 14px; margin: 32px auto; max-width: 640px; transform: rotate(var(--tilt)); box-shadow: 0 14px 30px -14px rgba(40, 25, 10, 0.45); }
   .story-photo .tape { top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); }
   .story-photo img { width: 100%; height: auto; display: block; background: var(--paper-2); }
+  /* a vertical photo: at most 380px wide, and never taller than 3/4 of the screen */
+  .story-photo.tall { max-width: min(404px, 100%, calc(75vh * var(--ar) + 24px)); }
   .cap { display: block; font: 600 23px/1.15 var(--hand); padding-top: 10px; text-align: center; }
   /* inside a photo row the polaroids sit side by side */
-  :global(.md-photos) .story-photo { margin: 0; max-width: none; }
+  :global(.md-photos) .story-photo { margin: 0; max-width: none; align-self: start; }
+  /* in a row a vertical photo fills its column, but when the row stacks on a phone it still fits the screen */
+  :global(.md-photos) .story-photo.tall { margin: 0 auto; width: 100%; max-width: min(100%, calc(75vh * var(--ar) + 24px)); }
   :global(.md-photos) .cap { font-size: 20px; }
 </style>
