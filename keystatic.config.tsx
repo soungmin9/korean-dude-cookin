@@ -82,7 +82,9 @@ const storyComponents = {
 };
 
 export default config({
-  storage: { kind: 'local' },
+  // on your computer (npm run dev) it saves into the files here; on the live site it signs in
+  // with GitHub and saves by committing to the repo (pushing to main redeploys the site)
+  storage: import.meta.env.DEV ? { kind: 'local' } : { kind: 'github', repo: 'soungmin9/korean-dude-cookin' },
   ui: {
     brand: { name: "Korean Dude Cookin'" },
   },

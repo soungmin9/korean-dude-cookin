@@ -7,11 +7,12 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist/client",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.11",
     "@astrojs/markdoc": "^2.1.6",
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.7",

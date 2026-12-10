@@ -1,9 +1,14 @@
-// Cloudflare deploy settings for a fully static site.
-// Having this file stops `wrangler deploy` from auto-converting the project into a server app
-// (it used to add @astrojs/cloudflare, which moved files and left the search index out).
+// Cloudflare deploy settings.
+// Every page is built ahead of time as plain HTML (dist/client). A small Worker (the Astro
+// Cloudflare adapter) only answers the Keystatic admin at /keystatic and its GitHub sign-in at /api/keystatic.
+// `npm run build` turns this file into dist/server/wrangler.json, which `wrangler deploy` then uses.
+// Keep the search index pointed at dist/client (package.json "build"): when files moved there
+// before, the index was left out and search broke.
 {
   "name": "korean-dude-cookin",
+  "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   // builds the site and the Pagefind search index before every deploy
   "build": {
     "command": "npm run build"
@@ -16,8 +21,12 @@
   // turn off the *.workers.dev address so the same pages aren't indexed under two addresses
   "workers_dev": false,
   "assets": {
-    "directory": "./dist",
+    "binding": "ASSETS",
+    "directory": "./dist/client",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
+    "html_handling": "auto-trailing-slash",
+    // browser visits to pages that aren't files would get the 404 page straight away;
+    // the admin isn't a file, so these addresses go to the Worker first
+    "run_worker_first": ["/keystatic", "/keystatic/*", "/api/keystatic/*"]
   }
 }
