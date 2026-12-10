@@ -64,6 +64,23 @@ const jsonLd = hasRecipe
       </figure>
     </header>
 
+    {hasRecipe && (
+      <section class="wrap quick" aria-labelledby="need">
+        <div class="quick-box">
+          <div class="quick-head">
+            <h2 id="need" class="quick-title">What you need</h2>
+            <a class="hand" href="#recipe">Full recipe ↓</a>
+          </div>
+          <!-- the same .amt spans as the recipe card below, so the US/Metric and servings buttons change these too -->
+          <ul class="quick-ing">
+            {d.ingredients!.map((i) => (
+              <li><span>{i.name}</span><span class="amt" data-us={i.us} data-metric={i.metric}>{i.us}</span></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
     <section class="wrap block">
       <h2 class="h2">The attempts</h2>
       <ol class="tl">
@@ -167,6 +184,13 @@ const jsonLd = hasRecipe
   .hero-photo { transform: rotate(3deg); margin: 0; }
   .big-stamp { position: absolute; right: -10px; bottom: 60px; font-size: 22px; transform: rotate(-10deg); }
   .block { padding-block: clamp(32px, 5vw, 64px); }
+  /* ingredient list at the top of a recipe that has one; the full recipe card stays at the bottom */
+  .quick-box { border: 2px solid var(--ink); border-radius: 18px; background: var(--card); padding: 18px clamp(16px, 3vw, 28px) 10px; }
+  .quick-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .quick-title { font-size: 28px; }
+  .quick-head a { font-size: 22px; }
+  .quick-ing { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); column-gap: 32px; }
+  .quick-ing li { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 2px dashed var(--paper-2); }
   .h2 { font-size: clamp(34px, 4.6vw, 58px); margin-bottom: 24px; }
   .tl { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
   .tl li { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 20px; box-shadow: 5px 5px 0 var(--ink); }

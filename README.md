@@ -10,6 +10,7 @@ Live at https://koreandudecookin.com (Cloudflare Workers, deploys automatically 
 | `npm run dev` | Local site at http://127.0.0.1:4321 **and the writing admin at http://127.0.0.1:4321/keystatic** |
 | `npm run build` | Builds the site into `dist/` and creates the search index (the admin is never included) |
 | `npm run preview` | Serves the built site locally |
+| `npm run check` | Checks every recipe post for SEO, photos, recipe mistakes and AI-sounding writing (`npm run check -- tofu` for one post). Changes nothing. |
 
 ## Write a recipe (an attempt log)
 
@@ -26,7 +27,8 @@ Live at https://koreandudecookin.com (Cloudflare Workers, deploys automatically 
    - **Pantry item** on an ingredient adds a "swap?" tip from Korean Pantry 101.
    - **Dude's honest rating:** leave "How it felt" empty to hide the rating.
 5. Press **Save**. The file lands in `src/content/recipes/<recipe>.mdoc` and photos in `src/assets/recipes/<recipe>/`.
-6. Check it on http://127.0.0.1:4321, then upload: commit and push to GitHub. The live site updates in about 2 minutes.
+6. Run `npm run check` (or double-click `글 점검.bat` in the writing tool folder) and fix what it reports. For a review by Claude, ask it to follow [docs/post-check.md](docs/post-check.md).
+7. Check it on http://127.0.0.1:4321, then upload: commit and push to GitHub. The live site updates in about 2 minutes.
 
 To add or change a story style: the toolbar button lives in `keystatic.config.tsx`, the tag in `markdoc.config.mjs`, and its look on the site in `src/styles/story.css`. Keep the three in step.
 
