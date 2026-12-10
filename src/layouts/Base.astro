@@ -5,12 +5,17 @@ interface Props {
   title: string;
   description: string;
   jsonLd?: object;
+  /** absolute URL of the picture shown when the page is shared (a recipe's main photo); defaults to the site card */
+  image?: string;
+  imageAlt?: string;
 }
-const { title, description, jsonLd } = Astro.props;
+const { title, description, jsonLd, image, imageAlt } = Astro.props;
 const SITE = "Korean Dude Cookin'";
 const fullTitle = title === SITE ? `${SITE}: easy Korean cooking by a guy still learning` : `${title} | ${SITE}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const path = Astro.url.pathname;
+const shareImage = image ?? new URL('/og-default.png', Astro.site ?? Astro.url).href;
+const shareAlt = imageAlt ?? "Korean Dude Cookin': easy Korean cooking by a guy still learning";
 const nav = [
   { href: '/recipes/', label: 'Attempts' },
   { href: '/pantry/', label: 'Pantry 101' },
@@ -33,7 +38,10 @@ const nav = [
     <meta property="og:description" content={description} />
     <meta property="og:type" content={path.startsWith('/recipes/') && path !== '/recipes/' ? 'article' : 'website'} />
     {canonical && <meta property="og:url" content={canonical} />}
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:alt" content={shareAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={shareImage} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="theme-color" content="#e0452a" />

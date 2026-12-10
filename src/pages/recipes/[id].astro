@@ -40,7 +40,7 @@ const jsonLd = hasRecipe
     }
   : undefined;
 ---
-<Base title={`${d.title} (${d.romanized})`} description={d.description} jsonLd={jsonLd}>
+<Base title={`${d.title} (${d.romanized})`} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.title}>
   <article data-pagefind-body>
     <header class="wrap top-grid">
       <div>
