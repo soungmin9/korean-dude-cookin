@@ -17,9 +17,9 @@ export interface Candidate {
 export const CANDIDATES: Candidate[] = [
   { id: 'japchae', title: 'Glass Noodles', korean: '잡채', romanized: 'japchae', fear: 'Seven ingredients, each cooked separately. I own one pan.', scare: 3, votes: 0 },
   { id: 'kimchi-jjigae', title: 'Kimchi Stew', korean: '김치찌개', romanized: 'kimchi-jjigae', fear: 'Every Korean mom has her own version. Mine will be judged.', scare: 2, votes: 0 },
-  { id: 'kimbap', title: 'Seaweed Rice Rolls', korean: '김밥', romanized: 'kimbap', fear: 'Rolling again. You saw what happened with the omelette.', scare: 3, votes: 0 },
-  { id: 'bibimbap', title: 'Mixed Rice Bowl', korean: '비빔밥', romanized: 'bibimbap', fear: 'Looks easy. That is exactly what I said about fried rice.', scare: 1, votes: 0 },
+  { id: 'kimbap', title: 'Seaweed Rice Rolls', korean: '김밥', romanized: 'kimbap', fear: 'Rolling rice in seaweed tight enough to slice. My hands are not ready.', scare: 3, votes: 0 },
+  { id: 'bibimbap', title: 'Mixed Rice Bowl', korean: '비빔밥', romanized: 'bibimbap', fear: 'Looks easy. That is exactly what I said about potato chips.', scare: 1, votes: 0 },
   { id: 'pajeon', title: 'Scallion Pancake', korean: '파전', romanized: 'pajeon', fear: 'The flip. Half of it will end up on the stove.', scare: 2, votes: 0 },
   { id: 'bulgogi', title: 'Marinated Beef', korean: '불고기', romanized: 'bulgogi', fear: 'Expensive meat plus my burn record. Scary math.', scare: 2, votes: 0 },
-  { id: 'budae-jjigae-2', title: 'Army Stew, round 2', korean: '부대찌개', romanized: 'budae-jjigae', fear: 'Revenge on the salt disaster. Half the seasoning this time.', scare: 1, votes: 0 },
+  { id: 'budae-jjigae', title: 'Army Stew', korean: '부대찌개', romanized: 'budae-jjigae', fear: 'Spam, sausage, kimchi and ramyeon in one pot. Very easy to make it way too salty.', scare: 1, votes: 0 },
 ];
