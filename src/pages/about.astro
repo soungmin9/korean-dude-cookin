@@ -3,21 +3,24 @@ import Base from '../layouts/Base.astro';
 import { getRecipes, getStats } from '../lib/recipes';
 const stats = getStats(await getRecipes());
 ---
-<Base title="About" description="Who's behind Korean Dude Cookin': a Korean guy learning to cook the food he grew up eating, one burned attempt at a time.">
+<Base title="About" description="Who's behind Korean Dude Cookin': an ordinary Korean guy who got serious about cooking on a diet and logs every attempt, fails included.">
   <section class="wrap about">
     <div class="paper">
       <span class="tape t1" aria-hidden="true"></span>
       <span class="tape t2" aria-hidden="true"></span>
       <p class="kicker">About this site</p>
-      <h1 class="sec-title">Hi, I'm the dude. I can't really cook.</h1>
-      <p>I'm Korean. I grew up surrounded by incredible home cooking: kimchi stew on cold days, fried rice from whatever was left in the fridge, rolled omelettes in every lunchbox. I ate all of it. I learned to make none of it.</p>
-      <p>So this site is my practice log. I pick one easy Korean dish, cook it like the beginner I am, and write down what goes wrong. Then I try again until it works. Only the version that actually worked becomes the recipe.</p>
-      <p>If you're a student, a beginner, or just someone who wants to cook Korean food without a fancy kitchen, you're in the right place. If I can do it, you can do it.</p>
+      <h1 class="sec-title">Hi, I'm the dude. I'm still learning to cook.</h1>
+      <p>I'm Korean. Both of my parents worked when I was growing up, so I got used to making simple food for myself early on. Cooking never scared me, but I never did much more than the basics.</p>
+      <p>That changed when I started a diet. The food I made myself was healthier than anything I bought, and the more I cooked, the more I wanted to actually get good at it. So I started following real recipes.</p>
+      <p>Right now I can make simple dishes with a recipe in front of me. Next, I want to work my way up to harder Korean food.</p>
+      <p>This site is my cooking log. I post what I make in my kitchen at home, what went wrong and what I'd change next time. If you're curious about Korea, I hope it also gives you a small look at an ordinary Korean guy's everyday life.</p>
+      <p>I'm not a great cook. Some attempts will fail, and some won't even look like food. Have fun with it anyway.</p>
       <ul class="rules">
-        <li>Every recipe is cooked by me, in a small kitchen, with normal tools.</li>
+        <li>Everything here is cooked by me, at home, with normal tools.</li>
         <li>Failures stay on the page. They're the useful part.</li>
-        <li>No final recipe until it works.</li>
+        <li>A full recipe only goes up once a version is worth making.</li>
       </ul>
+      <p class="contact">Questions, tips or a dish you want me to try? Email me at <a href="mailto:soungmin9@gmail.com">soungmin9@gmail.com</a>.</p>
       <p class="hand sign">So far: {stats.attempts} attempts, {stats.burned} burns, {stats.nailed} wins. — the dude</p>
     </div>
   </section>
@@ -31,5 +34,6 @@ const stats = getStats(await getRecipes());
   h1 { margin-bottom: 24px; }
   .rules { padding-left: 1.2em; margin: 24px 0; }
   .rules li { margin-bottom: 6px; }
+  .contact { margin-top: 20px; }
   .sign { font-size: 28px; margin-top: 28px; }
 </style>
