@@ -1,5 +1,7 @@
 # Korean Dude Cookin'
 
+> Picking up work on this site? Start with [docs/handover.md](docs/handover.md).
+
 A Korean guy's cooking practice log, built with Astro, GSAP, Lenis, Pagefind and Keystatic.
 Live at https://koreandudecookin.com (Cloudflare Workers, deploys automatically from `main`).
 
@@ -11,6 +13,8 @@ Live at https://koreandudecookin.com (Cloudflare Workers, deploys automatically 
 | `npm run build` | Builds the site into `dist/` and creates the search index (the admin is never included) |
 | `npm run preview` | Serves the built site locally |
 | `npm run check` | Checks every recipe post for SEO, photos, recipe mistakes and AI-sounding writing (`npm run check -- tofu` for one post). Changes nothing. |
+
+The local writing tool (Korean UI) lives in [tools/writer](tools/writer): double-click `글쓰기 시작.bat`.
 
 ## Write a recipe (an attempt log)
 

@@ -1,0 +1,82 @@
+# Handover: working on Korean Dude Cookin'
+
+Read this first if you are an AI assistant (or a person) picking up work on this site.
+Then read [post-check.md](post-check.md) before writing or publishing any recipe post.
+
+## The owner
+
+- Korean, not a developer. **Explain everything in Korean**, in plain words, and say what you
+  did and what is not done yet. He prefers you do the work (including commit, push and checking
+  the live site) once he asks, and to be asked before anything that changes accounts or money.
+- He cooks at home. Started cooking seriously on a diet, because he climbs and wants to climb
+  better. Ate a lot of ramyeon and kimchi fried rice as a kid (both parents worked). Goal: make his
+  own clam soup (jogae-tang) and kimchi stew to go with soju. All of this is on the About page.
+- Public contact email (his choice): soungmin9@gmail.com.
+
+## The site
+
+- https://koreandudecookin.com, English, for American readers. A cooking log: every attempt is
+  posted, fails included. A full recipe (ingredients + steps) only once a version is worth making.
+- Astro 7 + Markdoc + Keystatic, repo `soungmin9/korean-dude-cookin`, branch `main`.
+- Hosting: Cloudflare Workers (`wrangler.jsonc`). **Every push to `main` deploys** in about 2–3
+  minutes. Pages are prerendered; only `/keystatic` and `/api/keystatic/*` run on the Worker.
+- Commands (in the repo root; on Windows use `npm.cmd`):
+  - `npm run dev`: local site at http://127.0.0.1:4321 and the local admin at /keystatic
+  - `npm run build`: build + search index (must pass before pushing)
+  - `npm run check`: post checker (SEO, photos, recipe mistakes, AI-sounding writing)
+- Key files:
+  - `src/content/recipes/<slug>.mdoc`: one file per dish; photos in `src/assets/recipes/<slug>/`
+  - `src/content.config.ts`: recipe schema; `keystatic.config.tsx`: admin form (Korean labels).
+    A new field must be added to both **and** to the writing tool (below).
+  - `src/data/pantry.ts` (Pantry 101), `src/data/tags.ts`, `src/data/next.ts` (vote list;
+    `VOTE_FORM_URL` is still empty, so voting is not connected)
+  - `src/pages/recipes/[id].astro`: recipe page and Google recipe data (JSON-LD)
+  - `src/layouts/Base.astro`: head tags (share image, Pinterest verification)
+  - `scripts/check-posts.mjs`: the checker; `docs/post-check.md`: the review checklist
+
+## Three ways to write a post
+
+1. **Claude writes it (the usual way).** He sends photos and notes in Korean; you write the
+   English post. Follow [post-check.md](post-check.md): never invent details, flag guessed numbers,
+   avoid AI phrasing, keep his jokes. Resize photos to 1600px on the long side, JPEG quality ~82
+   (`sharp`, `.rotate()` first). Chat apps send photos already shrunk to ~2000px; ask for originals
+   only if needed. Show him the local page before publishing.
+2. **Online admin**: https://koreandudecookin.com/keystatic, GitHub login, saves straight to `main`.
+   So **always `git pull` before you start**: posts may have arrived from the website.
+3. **Writing tool** in `tools/writer/` (local web app on http://127.0.0.1:4400, Korean UI,
+   double-click `글쓰기 시작.bat`). It reads and writes the same files in the same format as
+   Keystatic and has a one-click publish (pull, commit, push). `글 점검.bat` runs the checker.
+
+## Post format rules (what we settled on)
+
+- Story in Markdoc with the site's blocks: `{% tip %}`, `{% warning %}`, `{% photos %}` (2–3
+  photos side by side), text marks `{% pen %}`, `{% highlight %}`, `{% redpen %}`, `{% big %}`,
+  `{% ko %}` (Korean handwriting). Every photo has English alt text and a short caption (title).
+- Group the ingredient photos at the top of the story. Pair photos in rows when it helps;
+  vertical photos are shown narrower automatically.
+- Front matter: `status` disaster / edible / nailed; `attempts` (Wall of Shame uses fail photos);
+  `rating`; `nutrition` (calories, protein per serving, **estimates**, computed from ingredients);
+  `category` (Google recipeCategory); ingredients with both US and metric amounts, `pantry` id
+  when a Pantry 101 item fits (adds a "swap?" tip).
+- Description 110–155 characters with the dish name. Temperatures in °C with °F.
+- When a Korean ingredient is new, consider adding it to Pantry 101 and linking it.
+
+## Accounts and services (all his own; he logs in himself)
+
+| Service | State |
+|---|---|
+| GitHub | repo above; the online admin uses a GitHub App |
+| Cloudflare | Worker `korean-dude-cookin`; runtime secrets `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` under Settings > Variables and Secrets (not Build); build variable `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`; Web Analytics on |
+| Google Search Console | domain property, sitemap `https://koreandudecookin.com/sitemap-index.xml` submitted |
+| Bing Webmaster Tools | imported from Search Console, sitemap submitted |
+| Pinterest | business account `koreandudecookin`, site verified; boards "Easy Korean Recipes" and "Korean Cooking Fails"; make 1–3 pins per new post |
+
+Never ask him to paste passwords or secret keys into a chat. Browser logins are his to do.
+
+## Open items / ideas
+
+- Voting on /next/ needs a form (Google Forms or Tally) and its link in `VOTE_FORM_URL`.
+- Google recipe report: the 4 errors are deleted sample posts and will clear by themselves.
+  Optional extras left: video, star ratings (only with real reviews), step photos.
+- Self-hosting the Google Fonts would speed up the first paint a little.
+- A second potato chip attempt should link to the first (round 1 → round 2).
