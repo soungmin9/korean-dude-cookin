@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getRecipes, getStats } from '../lib/recipes';
+import { getRecipes, getStats, plural } from '../lib/recipes';
 const stats = getStats(await getRecipes());
 ---
 <Base title="About" description="Who's behind Korean Dude Cookin': an ordinary Korean guy who got serious about cooking on a climbing diet and logs every attempt, fails included.">
@@ -21,7 +21,7 @@ const stats = getStats(await getRecipes());
         <li>I only post a full recipe once I'd actually make it again.</li>
       </ul>
       <p class="contact">Questions, tips or a dish you want me to try? Email me at <a href="mailto:soungmin9@gmail.com">soungmin9@gmail.com</a>.</p>
-      <p class="hand sign">So far: {stats.attempts} attempts, {stats.burned} burns, {stats.nailed} wins. — the dude</p>
+      <p class="hand sign">So far: {stats.attempts} {plural(stats.attempts, 'attempt', 'attempts')}, {stats.burned} {plural(stats.burned, 'burn', 'burns')}, {stats.nailed} {plural(stats.nailed, 'win', 'wins')}. — the dude</p>
     </div>
   </section>
 </Base>

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Photo from '../components/Photo.astro';
-import { getRecipes, getStats, RESULT_LABEL } from '../lib/recipes';
+import { getRecipes, getStats, plural, RESULT_LABEL } from '../lib/recipes';
 
 const recipes = await getRecipes();
 const stats = getStats(recipes);
@@ -40,8 +40,8 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     </div>
 
     <ul class="notes" aria-label="Progress so far">
-      <li class="sticky s1"><b>{stats.attempts}</b> attempts so far</li>
-      <li class="sticky s2"><b>{stats.burned}</b> {stats.burned === 1 ? 'time' : 'times'} burned</li>
+      <li class="sticky s1"><b>{stats.attempts}</b> {plural(stats.attempts, 'attempt', 'attempts')} so far</li>
+      <li class="sticky s2"><b>{stats.burned}</b> {plural(stats.burned, 'time', 'times')} burned</li>
       <li class="sticky s3"><b>{stats.nailed}/{stats.recipes}</b> recipes nailed</li>
     </ul>
   </section>

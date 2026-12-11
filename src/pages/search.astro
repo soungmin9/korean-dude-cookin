@@ -46,6 +46,7 @@ import Base from '../layouts/Base.astro';
     const q = input.value.trim();
     const my = ++token;
     if (!q) { list.innerHTML = ''; status.textContent = ''; return; }
+    if (!list.children.length) status.textContent = 'Searching…';
     const p = await load();
     if (!p || my !== token) return;
     const res = await p.search(q);
@@ -56,6 +57,8 @@ import Base from '../layouts/Base.astro';
     list.innerHTML = data.map((d) => `<li><a href="${esc(d.url)}">${esc(d.meta.title ?? d.url)}</a><p>${d.excerpt}</p></li>`).join('');
   }
   input.addEventListener('input', run);
+  // start loading the search index as soon as someone clicks the box, so the first search is quick
+  input.addEventListener('focus', () => { load(); }, { once: true });
   const initial = new URLSearchParams(location.search).get('q');
   if (initial) { input.value = initial; run(); }
 </script>

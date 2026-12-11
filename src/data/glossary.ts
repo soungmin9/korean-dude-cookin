@@ -21,7 +21,7 @@ export const GLOSSARY: Term[] = [
   { word: 'gui', korean: '구이', say: 'goo-ee', meaning: 'Grilled.' },
   { word: 'guk', korean: '국', say: 'gook', meaning: 'Soup, usually light and brothy.' },
   { word: 'gyeran', korean: '계란', say: 'gyeh-rahn', meaning: 'Egg.', example: 'gyeran-mari: rolled omelette' },
-  { word: 'jeon', korean: '전', say: 'juhn', meaning: 'Savoury pancake or anything pan-fried in batter.' },
+  { word: 'jeon', korean: '전', say: 'juhn', meaning: 'Savory pancake or anything pan-fried in batter.' },
   { word: 'jjigae', korean: '찌개', say: 'jjee-geh', meaning: 'Stew, thicker and saltier than guk. The "jj" is a tense, sharp j.' },
   { word: 'jjim', korean: '찜', say: 'jjeem', meaning: 'Steamed or braised.', example: 'gyeran-jjim: steamed egg' },
   { word: 'kimchi', korean: '김치', say: 'geem-chee', meaning: 'Fermented vegetables, usually napa cabbage.' },

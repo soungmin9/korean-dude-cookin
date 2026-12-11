@@ -35,3 +35,8 @@ export function tilt(id: string, max = 3): number {
 export function fmtTimer(sec: number): string {
   return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 }
+
+/** "1 attempt" / "2 attempts": pick the singular word when the count is exactly 1 */
+export function plural(n: number, one: string, many: string): string {
+  return n === 1 ? one : many;
+}

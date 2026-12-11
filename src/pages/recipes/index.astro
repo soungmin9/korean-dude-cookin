@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
-import { getRecipes, getStats, TAG_LABEL } from '../../lib/recipes';
+import { getRecipes, getStats, plural, TAG_LABEL } from '../../lib/recipes';
 
 const recipes = await getRecipes();
 const stats = getStats(recipes);
@@ -17,7 +17,7 @@ const filters = [
   <section class="wrap head">
     <p class="kicker">The whole logbook</p>
     <h1 class="sec-title">All attempts</h1>
-    <p class="sub">{stats.recipes} dishes, {stats.attempts} attempts, {stats.burned} burns. Filter by what worked or what you've got.</p>
+    <p class="sub">{stats.recipes} {plural(stats.recipes, 'dish', 'dishes')}, {stats.attempts} {plural(stats.attempts, 'attempt', 'attempts')}, {stats.burned} {plural(stats.burned, 'burn', 'burns')}. Filter by what worked or what you've got.</p>
     <div class="tools">
       <label class="sr" for="q">Search attempts</label>
       <input id="q" type="search" placeholder="Try “egg”, “kimchi”, “microwave”" autocomplete="off" />

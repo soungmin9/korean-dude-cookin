@@ -81,12 +81,14 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
   Optional extras left: video, star ratings (only with real reviews), step photos.
 - Self-hosting the Google Fonts would speed up the first paint a little.
 - A second potato chip attempt should link to the first (round 1 → round 2).
-- Homepage review (2026-12-12), not fixed yet:
+- Site review (2026-12-12), not fixed yet:
   - On phones the sticky header takes two lines (~15% of the screen); consider a ☰ menu or not
     sticky on small screens.
   - "Vote next" is in the main menu but voting does not work yet (see above); hide it until it does.
   - No JSON-LD on the homepage (WebSite / Person); recipe pages have it.
   - Footer links are 22px tall on phones (aim for ~44px tap targets).
+  - About has no photo; no print style for recipes; no RSS feed, Pin it button or share buttons;
+    email signup needs an account (his call).
   - Biggest one: only 2 posts. More posts will help more than any design change.
 
 ## Change log
@@ -94,6 +96,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-12 · Small fixes from a full-site review: counts use singular when 1 (new `plural()`
+  in `src/lib/recipes.ts`; home, all attempts, Wall of Shame, About); US spelling (favorite,
+  savory, color) in `src/data/pantry.ts`, `src/data/glossary.ts`, `src/pages/next.astro`;
+  `public/apple-touch-icon.png` (180px, from favicon.svg) linked in `src/layouts/Base.astro`;
+  search shows "Searching…" and starts loading the index when the box is clicked
+  (`src/pages/search.astro`).
 - 2026-12-12 · Homepage small fixes (`src/pages/index.astro`): "1 times burned" → "1 time
   burned" (plural only when not 1); hero button "Latest attempt log" → "Latest recipe" (it links
   to the newest post that has a recipe); "hover a dish to peek at it" hidden on touch screens and

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
-import { getRecipes, getStats, tilt } from '../lib/recipes';
+import { getRecipes, getStats, plural, tilt } from '../lib/recipes';
 
 const recipes = await getRecipes();
 const stats = getStats(recipes);
@@ -19,8 +19,8 @@ const STATUS_NOW = { nailed: 'Redeemed later', edible: 'Getting there', disaster
     <h1 class="sec-title">Wall of <span class="red">Shame</span></h1>
     <p class="sub">Every attempt that went completely wrong. They stay up here on purpose: if you mess up the same way, you're in good company.</p>
     <ul class="damage" aria-label="Total damage">
-      <li><b>{fails.length}</b> total disasters</li>
-      <li><b>{stats.burned}</b> things burned</li>
+      <li><b>{fails.length}</b> total {plural(fails.length, 'disaster', 'disasters')}</li>
+      <li><b>{stats.burned}</b> {plural(stats.burned, 'thing', 'things')} burned</li>
       <li><b>{redeemed}</b> later redeemed</li>
     </ul>
   </section>
