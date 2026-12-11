@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#e0452a"/><path d="M12 30h40c0 13-9 22-20 22S12 43 12 30z" fill="#1b1814"/><ellipse cx="32" cy="30" rx="20" ry="5" fill="#ffd36b"/><path d="M24 22c0-4 4-4 4-9M36 22c0-4 4-4 4-9" stroke="#fff8ec" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">The dude with a frying pan and rolled omelet</title>
+  <defs>
+    <path id="head" d="M11 33q-4-9 0-17l-1-3 7 1Q27 4 38 11q10 6 9 19l-4 12-26 3z"/>
+    <path id="pan" d="m42 39 12-8q5-3 6 1 1 3-3 6l-11 8q-2 9-17 12-15 1-22-5L4 43q11-8 38-4z"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#fffdf8" stroke-width="8">
+      <use href="#head" transform="translate(3 4) scale(.9)"/>
+      <use href="#pan"/>
+    </g>
+    <g transform="translate(3 4) scale(.9)">
+      <use href="#head" fill="#f5efe3" stroke="#1b1814" stroke-width="4.5"/>
+      <path fill="#1b1814" d="M9 21q-1-5 2-7l-1-3 7 2Q26 4 37 10q9 4 10 13l-5 2-4-9q-10 8-23 7l-2 8z"/>
+      <path fill="#ffd36b" stroke="#1b1814" stroke-width="1.8" d="m20 17 10-3 2 5-11 3z"/>
+      <path fill="none" stroke="#1b1814" stroke-width="2.6" d="m21 27 3-1m10-1 3 1m-19 6 4 2"/>
+      <path fill="#fffdf8" stroke="#1b1814" stroke-width="2.2" d="M25 34q6 0 13-4-1 8-7 8-4 0-6-4z"/>
+    </g>
+    <use href="#pan" fill="#e0452a" stroke="#1b1814" stroke-width="4.5"/>
+    <path fill="#1b1814" d="M5 43q15-9 39-5l2 6q-15 10-34 8z"/>
+    <path fill="#ffd36b" d="M11 43q4-3 9-3l16-2 4 5-4 3-18 3q-6 0-7-6z"/>
+    <path fill="none" stroke="#c98a0b" stroke-width="2.2" d="M18 41q-2 3 2 6m5-7q-2 3 2 6"/>
+  </g>
+</svg>

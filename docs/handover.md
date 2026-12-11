@@ -96,6 +96,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-12 · New site icon: "the dude with a frying pan" (soot, bandage, awkward grin, rolled
+  omelet in a red pan), chosen by the owner from Codex drafts so foreigners read "cooking" at a
+  glance. `public/favicon.svg` replaced; `public/apple-touch-icon.png` rendered from it on paper
+  #f5efe3. Rejected before: steaming bowl, burnt egg, polaroid chip, KD note, ramyeon question
+  mark, bandaged spatula, ㅋ stamp, dented pot, YET omelet pan.
 - 2026-12-12 · Small fixes from a full-site review: counts use singular when 1 (new `plural()`
   in `src/lib/recipes.ts`; home, all attempts, Wall of Shame, About); US spelling (favorite,
   savory, color) in `src/data/pantry.ts`, `src/data/glossary.ts`, `src/pages/next.astro`;
