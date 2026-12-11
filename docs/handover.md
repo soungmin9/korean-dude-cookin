@@ -101,6 +101,8 @@ commit: date, what changed, files. Use `git log` for the full detail.
   glance. `public/favicon.svg` replaced; `public/apple-touch-icon.png` rendered from it on paper
   #f5efe3. Rejected before: steaming bowl, burnt egg, polaroid chip, KD note, ramyeon question
   mark, bandaged spatula, ㅋ stamp, dented pot, YET omelet pan.
+  Then polished by Codex (take A, "lopsided grin"): skin tone, ears, blush, messy hair, padded
+  bandage, cheek soot, gyeran-mari with a spiral end and scallion flecks, pan rim and handle hole.
 - 2026-12-12 · Small fixes from a full-site review: counts use singular when 1 (new `plural()`
   in `src/lib/recipes.ts`; home, all attempts, Wall of Shame, About); US spelling (favorite,
   savory, color) in `src/data/pantry.ts`, `src/data/glossary.ts`, `src/pages/next.astro`;
