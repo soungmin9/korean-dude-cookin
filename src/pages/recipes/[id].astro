@@ -19,6 +19,8 @@ const { Content } = await render(recipe);
 const hasRecipe = !!(d.ingredients?.length && d.steps?.length);
 // a Keystatic entry always has a rating object; only show it once it is filled in
 const rating = d.rating?.feel ? d.rating : null;
+const kcal = d.nutrition?.calories ?? null;
+const protein = d.nutrition?.protein ?? null;
 // Google wants an absolute image URL for recipe results: a 1200px JPEG of the main photo
 const ogImage = d.photo ? new URL((await getImage({ src: d.photo, width: 1200, format: 'jpg' })).src, Astro.site ?? Astro.url).href : undefined;
 
@@ -35,6 +37,16 @@ const jsonLd = hasRecipe
       recipeCuisine: 'Korean',
       keywords: [d.romanized, d.korean, ...d.tags].join(', '),
       ...(ogImage ? { image: [ogImage] } : {}),
+      ...(kcal || protein
+        ? {
+            nutrition: {
+              '@type': 'NutritionInformation',
+              servingSize: '1 serving',
+              ...(kcal ? { calories: `${kcal} calories` } : {}),
+              ...(protein ? { proteinContent: `${protein} g` } : {}),
+            },
+          }
+        : {}),
       recipeIngredient: d.ingredients!.map((i) => `${i.us} ${i.name}`),
       recipeInstructions: d.steps!.map((s) => ({ '@type': 'HowToStep', text: s.text })),
     }
@@ -54,7 +66,10 @@ const jsonLd = hasRecipe
           <li><b>${d.costUsd}</b>total, about</li>
           <li><b>{'●'.repeat(d.difficulty)}<span class="dim">{'●'.repeat(3 - d.difficulty)}</span></b>difficulty</li>
           <li><b>{d.burned}×</b>burned</li>
+          {kcal && <li><b>~{kcal}</b>kcal per serving*</li>}
+          {protein && <li><b>{protein} g</b>protein per serving*</li>}
         </ul>
+        {(kcal || protein) && <p class="est">* My estimate from the ingredients, not a lab number.</p>}
       </div>
       <figure class="polaroid hero-photo">
         <span class="tape" aria-hidden="true"></span>
@@ -179,6 +194,7 @@ const jsonLd = hasRecipe
   .desc { font-size: 19px; max-width: 46ch; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 20px 0 0; }
   .facts li { border: 2px solid var(--ink); border-radius: 14px; padding: 8px 14px; background: var(--card); font-size: 14px; color: var(--ink-soft); }
+  .est { margin: 8px 0 0; font-size: 13px; color: var(--ink-soft); }
   .facts b { display: block; font: 400 22px/1.1 var(--display); color: var(--ink); white-space: nowrap; }
   .dim { opacity: 0.2; }
   .hero-photo { transform: rotate(3deg); margin: 0; }

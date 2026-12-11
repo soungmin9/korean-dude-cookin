@@ -162,6 +162,14 @@ export default config({
           { label: '솔직 평가' },
         ),
 
+        nutrition: fields.object(
+          {
+            calories: fields.integer({ label: '칼로리 (1인분, kcal, 추정)', description: '예: 490. 비워두면 안 보여요.' }),
+            protein: fields.integer({ label: '단백질 (1인분, g, 추정)', description: '예: 36' }),
+          },
+          { label: '영양 정보 (추정)', description: '레시피 위 정보 칸과 구글 레시피 카드에 보여요.' },
+        ),
+
         ingredients: fields.array(
           fields.object({
             name: fields.text({ label: '재료 (영어)', validation: { isRequired: true } }),

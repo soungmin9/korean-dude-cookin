@@ -39,6 +39,10 @@ const recipes = defineCollection({
       rating: z
         .object({ taste: z.number().min(1).max(5).nullish(), feel: z.string().nullish(), again: z.string().nullish() })
         .nullish(),
+      // estimated per serving; Keystatic saves an empty one as {}
+      nutrition: z
+        .object({ calories: z.number().int().positive().nullish(), protein: z.number().nonnegative().nullish() })
+        .nullish(),
       // ingredients and steps exist only once a version actually worked
       // pantry: id from src/data/pantry.ts, adds a swap tip and a link to Pantry 101
       ingredients: z
