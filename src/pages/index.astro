@@ -11,7 +11,7 @@ const latestWorking = recipes.find((r) => r.data.ingredients?.length) ?? recipes
 const marquee = recipes.flatMap((r) => [r.data.romanized.toUpperCase(), r.data.korean]);
 const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
 ---
-<Base title="Korean Dude Cookin'" description="A Korean guy who can't really cook (yet) tries easy Korean recipes, burns a few, and posts the version that finally worked. Beginner-friendly Korean home cooking.">
+<Base title="Korean Dude Cookin'" description="A Korean guy who can't really cook (yet) tries easy Korean recipes, burns a few, and posts the version that finally worked.">
   <section class="hero wrap">
     <div class="hero-copy">
       <p class="kicker">A Korean guy's cooking practice log</p>
@@ -23,7 +23,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
       <p class="lede">I've made simple food for myself since I was a kid. Now I'm learning real Korean recipes, one dish at a time: the wins, the fails and the burnt ones. Learn with me.</p>
       <div class="cta">
         <a class="btn red" href="/recipes/">See my attempts</a>
-        <a class="btn" href={`/recipes/${latestWorking.id}/`}>Latest attempt log</a>
+        <a class="btn" href={`/recipes/${latestWorking.id}/`}>Latest recipe</a>
       </div>
     </div>
 
@@ -41,7 +41,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
 
     <ul class="notes" aria-label="Progress so far">
       <li class="sticky s1"><b>{stats.attempts}</b> attempts so far</li>
-      <li class="sticky s2"><b>{stats.burned}</b> times burned</li>
+      <li class="sticky s2"><b>{stats.burned}</b> {stats.burned === 1 ? 'time' : 'times'} burned</li>
       <li class="sticky s3"><b>{stats.nailed}/{stats.recipes}</b> recipes nailed</li>
     </ul>
   </section>
@@ -178,9 +178,9 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     .how-list { grid-template-columns: minmax(0, 1fr); }
     .log-row { grid-template-columns: minmax(0, 1fr) auto; }
     .log-ko, .log-n { display: none; }
-    .peek { display: none; }
+    .peek, .log-hint { display: none; }
   }
-  @media (hover: none) { .peek { display: none; } }
+  @media (hover: none) { .peek, .log-hint { display: none; } }
 </style>
 
 <script>

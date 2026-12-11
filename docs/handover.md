@@ -2,6 +2,7 @@
 
 Read this first if you are an AI assistant (or a person) picking up work on this site.
 Then read [post-check.md](post-check.md) before writing or publishing any recipe post.
+Recent changes are in the **Change log** at the bottom; add a line there whenever you change the site.
 
 ## The owner
 
@@ -80,3 +81,21 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
   Optional extras left: video, star ratings (only with real reviews), step photos.
 - Self-hosting the Google Fonts would speed up the first paint a little.
 - A second potato chip attempt should link to the first (round 1 → round 2).
+- Homepage review (2026-12-12), not fixed yet:
+  - On phones the sticky header takes two lines (~15% of the screen); consider a ☰ menu or not
+    sticky on small screens.
+  - "Vote next" is in the main menu but voting does not work yet (see above); hide it until it does.
+  - No JSON-LD on the homepage (WebSite / Person); recipe pages have it.
+  - Footer links are 22px tall on phones (aim for ~44px tap targets).
+  - Biggest one: only 2 posts. More posts will help more than any design change.
+
+## Change log
+
+Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
+commit: date, what changed, files. Use `git log` for the full detail.
+
+- 2026-12-12 · Homepage small fixes (`src/pages/index.astro`): "1 times burned" → "1 time
+  burned" (plural only when not 1); hero button "Latest attempt log" → "Latest recipe" (it links
+  to the newest post that has a recipe); "hover a dish to peek at it" hidden on touch screens and
+  small screens, where the peek does not work; homepage description shortened to 123 characters
+  (removed "Beginner-friendly Korean home cooking.").

@@ -1,3 +1,9 @@
+## Read first
+
+Before any work on this site, read [docs/handover.md](docs/handover.md) (owner, site, rules, recent
+changes) and, for recipe posts, [docs/post-check.md](docs/post-check.md). When you change the site,
+add a line to the **Change log** at the bottom of docs/handover.md in the same commit.
+
 ## Development
 
 When starting the dev server, use background mode:
