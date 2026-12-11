@@ -3,22 +3,22 @@ import Base from '../layouts/Base.astro';
 import { getRecipes, getStats } from '../lib/recipes';
 const stats = getStats(await getRecipes());
 ---
-<Base title="About" description="Who's behind Korean Dude Cookin': an ordinary Korean guy who got serious about cooking on a diet and logs every attempt, fails included.">
+<Base title="About" description="Who's behind Korean Dude Cookin': an ordinary Korean guy who got serious about cooking on a climbing diet and logs every attempt, fails included.">
   <section class="wrap about">
     <div class="paper">
       <span class="tape t1" aria-hidden="true"></span>
       <span class="tape t2" aria-hidden="true"></span>
       <p class="kicker">About this site</p>
       <h1 class="sec-title">Hi, I'm the dude. I'm still learning to cook.</h1>
-      <p>I'm Korean. Both of my parents worked when I was growing up, so I got used to making simple food for myself early on. Cooking never scared me, but I never did much more than the basics.</p>
-      <p>That changed when I started a diet. The food I made myself was healthier than anything I bought, and the more I cooked, the more I wanted to actually get good at it. So I started following real recipes.</p>
-      <p>Right now I can make simple dishes with a recipe in front of me. Next, I want to work my way up to harder Korean food.</p>
+      <p>I'm Korean. Both of my parents worked when I was a kid, so after school it was usually just me, a pan and whatever was in the fridge. That meant a lot of instant ramyeon and a lot of kimchi fried rice. Cooking never scared me. I just never got past those two.</p>
+      <p>Then I got into climbing. I wanted to get better at it, and a lighter body helps on the wall, so I started a diet. The food I made myself turned out healthier than anything I bought, and the more I cooked, the more I wanted to actually be good at it. So I started following real recipes.</p>
+      <p>Right now I can make simple dishes with a recipe in front of me. My big goal is clam soup (<span class="ko">조개탕</span>, jogae-tang) and kimchi stew (<span class="ko">김치찌개</span>, kimchi-jjigae), made completely on my own. I like soju, and soju goes best with a hot bowl of soup. I'd like that soup to be mine.</p>
       <p>This site is my cooking log. I post what I make in my kitchen at home, what went wrong and what I'd change next time. If you're curious about Korea, I hope it also gives you a small look at an ordinary Korean guy's everyday life.</p>
-      <p>I'm not a great cook. Some attempts will fail, and some won't even look like food. Have fun with it anyway.</p>
+      <p>Fair warning: I'm not a great cook. Some attempts will fail, and some won't even look like food. Enjoy those ones the most.</p>
       <ul class="rules">
-        <li>Everything here is cooked by me, at home, with normal tools.</li>
-        <li>Failures stay on the page. They're the useful part.</li>
-        <li>A full recipe only goes up once a version is worth making.</li>
+        <li>I cook everything myself, at home, with normal tools.</li>
+        <li>The fails stay up. Honestly, they're the most useful part.</li>
+        <li>I only post a full recipe once I'd actually make it again.</li>
       </ul>
       <p class="contact">Questions, tips or a dish you want me to try? Email me at <a href="mailto:soungmin9@gmail.com">soungmin9@gmail.com</a>.</p>
       <p class="hand sign">So far: {stats.attempts} attempts, {stats.burned} burns, {stats.nailed} wins. — the dude</p>
