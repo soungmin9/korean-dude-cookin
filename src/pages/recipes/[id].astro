@@ -38,7 +38,7 @@ const jsonLd = hasRecipe
       datePublished: d.publishDate.toISOString().slice(0, 10),
       author: { '@type': 'Person', name: 'Korean Dude Cookin\'' },
       totalTime: `PT${d.timeMin}M`,
-      recipeYield: `${d.servings} servings`,
+      recipeYield: `${d.servings} ${d.servings === 1 ? 'serving' : 'servings'}`,
       recipeCuisine: 'Korean',
       keywords: [d.romanized, d.korean, ...d.tags].join(', '),
       ...(ogImage ? { image: [ogImage] } : {}),
