@@ -16,6 +16,18 @@ const RESULT_OPTIONS = [
   { label: '🎉 성공 (Nailed it)', value: 'nailed' },
 ] as const;
 
+/** Google recipe category (recipeCategory); the value is what Google reads */
+const CATEGORY_OPTIONS = [
+  { label: '— 없음 —', value: '' },
+  { label: '아침 (Breakfast)', value: 'Breakfast' },
+  { label: '메인 요리 (Main course)', value: 'Main course' },
+  { label: '국·찌개 (Soup)', value: 'Soup' },
+  { label: '반찬 (Side dish)', value: 'Side dish' },
+  { label: '간식 (Snack)', value: 'Snack' },
+  { label: '디저트 (Dessert)', value: 'Dessert' },
+  { label: '음료 (Drink)', value: 'Drink' },
+];
+
 const PHOTOS = { directory: 'src/assets/recipes', publicPath: '../../assets/recipes/' };
 
 const photo = (label: string, description?: string) => fields.image({ label, description, ...PHOTOS });
@@ -139,6 +151,7 @@ export default config({
           label: '태그',
           options: Object.entries(TAG_LABEL).map(([value, label]) => ({ value, label })),
         }),
+        category: fields.select({ label: '요리 분류 (구글용)', description: '구글 레시피 검색에 쓰여요.', options: CATEGORY_OPTIONS, defaultValue: '' }),
 
         attempts: fields.array(
           fields.object({

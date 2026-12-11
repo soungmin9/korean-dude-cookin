@@ -23,6 +23,8 @@ const recipes = defineCollection({
       servings: z.number().int().positive(),
       difficulty: z.number().int().min(1).max(3),
       tags: z.array(z.string()),
+      // Google recipeCategory, e.g. Breakfast; '' when not set
+      category: z.string().nullish(),
       // one short line shown on cards
       quote: z.string(),
       // photos live in src/assets/recipes/<recipe>/ and are resized and compressed at build time

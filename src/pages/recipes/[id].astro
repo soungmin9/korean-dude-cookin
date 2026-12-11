@@ -20,6 +20,11 @@ const hasRecipe = !!(d.ingredients?.length && d.steps?.length);
 // a Keystatic entry always has a rating object; only show it once it is filled in
 const rating = d.rating?.feel ? d.rating : null;
 const kcal = d.nutrition?.calories ?? null;
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const stepName = (t: string) => {
+  const first = t.split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/, '');
+  return first.length > 60 ? `${first.slice(0, 57).replace(/\s+\S*$/, '')}…` : first;
+};
 const protein = d.nutrition?.protein ?? null;
 // Google wants an absolute image URL for recipe results: a 1200px JPEG of the main photo
 const ogImage = d.photo ? new URL((await getImage({ src: d.photo, width: 1200, format: 'jpg' })).src, Astro.site ?? Astro.url).href : undefined;
@@ -48,7 +53,14 @@ const jsonLd = hasRecipe
           }
         : {}),
       recipeIngredient: d.ingredients!.map((i) => `${i.us} ${i.name}`),
-      recipeInstructions: d.steps!.map((s) => ({ '@type': 'HowToStep', text: s.text })),
+      ...(d.category ? { recipeCategory: d.category } : {}),
+      // each step gets a short name (its first sentence) and a link to it on the page
+      recipeInstructions: d.steps!.map((s, i) => ({
+        '@type': 'HowToStep',
+        name: stepName(s.text),
+        text: s.text,
+        url: `${pageUrl}#how-${i + 1}`,
+      })),
     }
   : undefined;
 ---
@@ -161,7 +173,7 @@ const jsonLd = hasRecipe
             <div class="progress"><div class="pan" aria-hidden="true"><div class="fill" id="fill"></div></div><span id="prog">0 of {d.steps!.length} done</span></div>
             <ol class="steps">
               {d.steps!.map((s, i) => (
-                <li>
+                <li id={`how-${i + 1}`}>
                   <label><input type="checkbox" id={`step-${i}`} /><span>{s.text}</span></label>
                   {s.timerSec && <button class="timer" data-s={s.timerSec} aria-label={`Start ${fmtTimer(s.timerSec)} timer`}>{fmtTimer(s.timerSec)}</button>}
                 </li>
