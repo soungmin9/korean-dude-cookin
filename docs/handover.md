@@ -96,6 +96,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-12 · Pantry 101: added **soy sauce / ganjang** (now a "Buy these first" item, so that
+  group says "Six things"; explains jin-ganjang vs guk-ganjang), **glass noodles / dangmyeon**
+  (for japchae on the vote list) and **garlic chives / buchu** (seen at Nakseong Gopchang).
+  Files: `src/data/pantry.ts`, `src/pages/pantry.astro`. Recipes can link them with
+  `pantry: ganjang | dangmyeon | buchu`.
 - 2026-12-12 · Second place: **Nakseong Gopchang** (`src/content/places/nakseong-gopchang.mdoc`,
   photos in `src/assets/places/nakseong-gopchang/`), verdict Worth the line, owner's review in the
   body; dishes a visitor may not know (gopchang, daechang, makchang, seonji, somaek, buchu,

@@ -6,11 +6,11 @@ import { getRecipes } from '../lib/recipes';
 const recipes = await getRecipes();
 const usedIn = (id: string) => recipes.filter((r) => r.data.ingredients?.some((i) => i.pantry === id));
 const groups = [
-  { title: 'Buy these first', note: 'Five things that cover most beginner Korean cooking.', items: PANTRY.filter((p) => p.essential) },
+  { title: 'Buy these first', note: 'Six things that cover most beginner Korean cooking.', items: PANTRY.filter((p) => p.essential) },
   { title: 'Nice to have', note: 'Pick these up when a recipe needs them.', items: PANTRY.filter((p) => !p.essential) },
 ];
 ---
-<Base title="Korean Pantry 101" description="What gochujang, gochugaru, doenjang, sesame oil and other Korean pantry staples are, what they taste like, where to buy them abroad and what to use instead.">
+<Base title="Korean Pantry 101" description="What gochujang, gochugaru, soy sauce, doenjang, sesame oil and other Korean pantry staples are, what they taste like, where to buy them abroad and what to use instead.">
   <section class="wrap head">
     <p class="kicker">Shopping list for beginners</p>
     <h1 class="sec-title">Korean Pantry 101</h1>
