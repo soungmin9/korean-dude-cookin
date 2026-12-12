@@ -102,7 +102,7 @@ commit: date, what changed, files. Use `git log` for the full detail.
   Keystatic collection **맛집** (`src/content/places/*.mdoc`, photos in `src/assets/places/<slug>/`).
   A place with `draft: true` is hidden on the live site; it shows in `npm run dev` or in a build
   run with `SHOW_DRAFTS=1`. Recipes linked from a place get an "Eat the real thing in Korea" box.
-  First place: Sushi Ongi (draft until the owner writes the verdict and one-liner).
+  First place: Sushi Ongi (Worth the line).
   Rule: only places he really visited, only his own photos, prices with the date they were checked.
   Files: `keystatic.config.tsx`, `src/content.config.ts`, `src/lib/places.ts`,
   `src/components/PlaceMap.astro`, `src/components/PlaceCard.astro`, `src/pages/eat/`,
