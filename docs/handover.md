@@ -97,8 +97,9 @@ Newest first. **Whoever changes the site (any AI or person) adds a line here** i
 commit: date, what changed, files. Use `git log` for the full detail.
 
 - 2026-12-12 · Second place: **Nakseong Gopchang** (`src/content/places/nakseong-gopchang.mdoc`,
-  photos in `src/assets/places/nakseong-gopchang/`), still `draft: true` until the owner gives his
-  verdict. Owner's rule: **write only what he knows**, so place pages now hide any fact that is
+  photos in `src/assets/places/nakseong-gopchang/`), verdict Worth the line, owner's review in the
+  body; dishes a visitor may not know (gopchang, daechang, makchang, seonji, somaek, buchu,
+  nurungji) get a one-line English explanation. Owner's rule: **write only what he knows**, so place pages now hide any fact that is
   "unknown" (no more "Not sure" rows) and hours/closed days are left out when sources disagree.
   Stations on two lines get a second badge: new `station.line2` field (Keystatic, schema,
   `src/pages/eat/[id].astro`). Map point taken from Kakao Map.
