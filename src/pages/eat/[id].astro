@@ -18,7 +18,7 @@ const d = place.data;
 const { Content } = await render(place);
 const v = verdictOf(d);
 const st = d.station;
-const line = st?.line ? LINE[st.line] : undefined;
+const lines = [st?.line, st?.line2].flatMap((k) => (k && LINE[k] ? [LINE[k]] : []));
 const links = mapLinks(d);
 const recipes = d.recipes?.length ? (await getEntries(d.recipes.map((id) => ({ collection: 'recipes' as const, id })))).filter(Boolean) : [];
 const fmtDate = (x: Date) => x.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -70,8 +70,8 @@ const jsonLd = {
 
     {st?.name && (
       <section class="wrap">
-        <p class="subway" aria-label={`Nearest subway: ${st.name}${line ? `, line ${line.label}` : ''}${st.exit ? `, exit ${st.exit}` : ''}${st.walkMin ? `, ${st.walkMin} minutes walk` : ''}`}>
-          {line && <span class="line" style={`--line:${line.color}`}>{line.label}</span>}
+        <p class="subway" aria-label={`Nearest subway: ${st.name}${lines.length ? `, line ${lines.map((l) => l.label).join(' and ')}` : ''}${st.exit ? `, exit ${st.exit}` : ''}${st.walkMin ? `, ${st.walkMin} minutes walk` : ''}`}>
+          {lines.map((l) => <span class="line" style={`--line:${l.color}`}>{l.label}</span>)}
           <span class="st-name">{st.name}{st.korean && <span class="ko"> {st.korean}</span>}</span>
           {st.exit && <span class="st-bit">Exit <b>{st.exit}</b></span>}
           {st.walkMin && <span class="st-bit"><b>{st.walkMin}</b> min walk</span>}
@@ -83,6 +83,7 @@ const jsonLd = {
       <ul class="facts">
         {FACTS.map(([k, icon, label]) => {
           const a = d.facts?.[k] ?? 'unknown';
+          if (a === 'unknown') return null; // only say what the owner actually knows
           return <li class={a}><span aria-hidden="true">{icon}</span> {label}: <b>{ANSWER[a]}</b></li>;
         })}
       </ul>
@@ -182,6 +183,7 @@ const jsonLd = {
   .desc { font-size: 18px; max-width: 48ch; }
   .hero-photo { transform: rotate(2deg); }
 
+  .subway .line + .line { margin-left: -12px; }
   .subway { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; background: var(--card); border: 3px solid var(--ink); border-radius: 28px; padding: 10px 22px 10px 10px; font-size: 18px; box-shadow: 4px 4px 0 var(--ink); width: fit-content; max-width: 100%; }
   .line { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--line); color: #fff; font: 400 20px/1 var(--display); }
   .st-name { font-weight: 700; }

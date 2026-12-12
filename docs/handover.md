@@ -96,6 +96,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-12 · Second place: **Nakseong Gopchang** (`src/content/places/nakseong-gopchang.mdoc`,
+  photos in `src/assets/places/nakseong-gopchang/`), still `draft: true` until the owner gives his
+  verdict. Owner's rule: **write only what he knows**, so place pages now hide any fact that is
+  "unknown" (no more "Not sure" rows) and hours/closed days are left out when sources disagree.
+  Stations on two lines get a second badge: new `station.line2` field (Keystatic, schema,
+  `src/pages/eat/[id].astro`). Map point taken from Kakao Map.
 - 2026-12-12 · New section **Eat in Korea** (`/eat/`): restaurants the owner actually ate at,
   with a map (Leaflet + OpenStreetMap tiles, free, no key), menu picks with ₩ prices, the subway
   exit, a "show this to a taxi driver" card in Korean, and Naver / Google Maps buttons. New

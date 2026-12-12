@@ -289,6 +289,7 @@ export default config({
         station: fields.object(
           {
             line: fields.select({ label: '노선', options: LINE_OPTIONS, defaultValue: '' }),
+            line2: fields.select({ label: '갈아타는 다른 노선 (있으면)', description: '예: 이수역은 4호선과 7호선', options: LINE_OPTIONS, defaultValue: '' }),
             name: fields.text({ label: '역 이름 (영어)', description: "예: Ewha Womans Univ." }),
             korean: fields.text({ label: '역 이름 (한글)', description: '예: 이대역' }),
             exit: fields.text({ label: '출구 번호', description: '예: 6' }),

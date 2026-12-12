@@ -86,6 +86,7 @@ const places = defineCollection({
       station: z
         .object({
           line: z.string().nullish(),
+          line2: z.string().nullish(),
           name: z.string().nullish(),
           korean: z.string().nullish(),
           exit: z.string().nullish(),
