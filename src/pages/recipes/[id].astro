@@ -4,6 +4,8 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import { getPlaces } from '../../lib/places';
 import { getRecipes, RESULT_LABEL, fmtTimer, type Recipe } from '../../lib/recipes';
 import { pantryById } from '../../data/pantry';
 import '../../styles/story.css';
@@ -16,6 +18,8 @@ interface Props { recipe: Recipe; others: Recipe[] }
 const { recipe, others } = Astro.props;
 const d = recipe.data;
 const { Content } = await render(recipe);
+// restaurants (Eat in Korea) that serve this dish
+const places = (await getPlaces()).filter((p) => p.data.recipes?.includes(recipe.id));
 const hasRecipe = !!(d.ingredients?.length && d.steps?.length);
 // a Keystatic entry always has a rating object; only show it once it is filled in
 const rating = d.rating?.feel ? d.rating : null;
@@ -191,6 +195,13 @@ const jsonLd = hasRecipe
       </section>
     )}
   </article>
+
+  {places.length ? (
+    <section class="wrap block">
+      <h2 class="h2">Eat the real thing in Korea</h2>
+      <div class="more">{places.map((p) => <PlaceCard place={p} />)}</div>
+    </section>
+  ) : null}
 
   <section class="wrap block">
     <h2 class="h2">More attempts</h2>

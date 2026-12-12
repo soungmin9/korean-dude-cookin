@@ -96,6 +96,18 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-12 · New section **Eat in Korea** (`/eat/`): restaurants the owner actually ate at,
+  with a map (Leaflet + OpenStreetMap tiles, free, no key), menu picks with ₩ prices, the subway
+  exit, a "show this to a taxi driver" card in Korean, and Naver / Google Maps buttons. New
+  Keystatic collection **맛집** (`src/content/places/*.mdoc`, photos in `src/assets/places/<slug>/`).
+  A place with `draft: true` is hidden on the live site; it shows in `npm run dev` or in a build
+  run with `SHOW_DRAFTS=1`. Recipes linked from a place get an "Eat the real thing in Korea" box.
+  First place: Sushi Ongi (draft until the owner writes the verdict and one-liner).
+  Rule: only places he really visited, only his own photos, prices with the date they were checked.
+  Files: `keystatic.config.tsx`, `src/content.config.ts`, `src/lib/places.ts`,
+  `src/components/PlaceMap.astro`, `src/components/PlaceCard.astro`, `src/pages/eat/`,
+  `src/pages/recipes/[id].astro`, `src/layouts/Base.astro` (nav + footer), `package.json` (leaflet).
+
 - 2026-12-12 · New site icon: "the dude with a frying pan" (soot, bandage, awkward grin, rolled
   omelet in a red pan), chosen by the owner from Codex drafts so foreigners read "cooking" at a
   glance. `public/favicon.svg` replaced; `public/apple-touch-icon.png` rendered from it on paper

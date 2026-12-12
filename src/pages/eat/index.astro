@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import PlaceMap from '../../components/PlaceMap.astro';
+import { getPlaces, VERDICT_LABEL, verdictOf } from '../../lib/places';
+
+const places = await getPlaces();
+const areas = [...new Set(places.map((p) => p.data.area))].sort();
+const pins = places.map((p) => {
+  const v = verdictOf(p.data);
+  return {
+    id: p.id,
+    title: p.data.title,
+    korean: p.data.korean,
+    emoji: p.data.emoji || '🍽️',
+    lat: p.data.lat,
+    lng: p.data.lng,
+    href: `/eat/${p.id}/`,
+    meta: [p.data.cuisine, v ? VERDICT_LABEL[v] : null].filter(Boolean).join(' · '),
+  };
+});
+const desc = 'Places in Korea where a Korean guy who is still learning to cook actually ate: what to order, what it costs, the nearest subway exit and how to order without Korean.';
+---
+<Base title="Eat in Korea" description={desc}>
+  <header class="wrap head">
+    <p class="kicker">When my own cooking fails, I go here</p>
+    <h1 class="title">Eat in <span class="red">Korea</span></h1>
+    <p class="lede">Only places I actually ate at, with my own photos. For each one: what to order, what it costs, the subway exit and how to order if you don't read Korean.</p>
+  </header>
+
+  {places.length === 0 ? (
+    <section class="wrap empty">
+      <p class="hand">First spots are on their way. I'm eating as fast as I can.</p>
+    </section>
+  ) : (
+    <>
+      <section class="wrap map-sec">
+        <PlaceMap pins={pins} label="Map of the places" zoom={15} />
+      </section>
+
+      {areas.length > 1 && (
+        <section class="wrap filters" aria-label="Filter by area">
+          <button class="chip on" type="button" data-area="">All areas</button>
+          {areas.map((a) => <button class="chip" type="button" data-area={a}>{a}</button>)}
+        </section>
+      )}
+
+      <section class="wrap wall-wrap">
+        <div class="wall">
+          {places.map((p) => <PlaceCard place={p} />)}
+        </div>
+      </section>
+    </>
+  )}
+
+  <section class="wrap note">
+    <p class="small">Prices and hours were right on the date shown on each page, but restaurants change them. Check the map app before you go.</p>
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 24px; }
+  .title { font-size: clamp(52px, 9vw, 120px); }
+  .red { color: var(--red); }
+  .lede { font-size: clamp(17px, 1.5vw, 20px); max-width: 52ch; margin-top: 16px; }
+  .map-sec { margin-bottom: 40px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px; }
+  .chip { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 4px; background: #ffe680; font-weight: 700; transform: rotate(-1deg); box-shadow: 2px 2px 0 var(--ink); }
+  .chip:nth-child(even) { background: #c8eac2; transform: rotate(1deg); }
+  .chip.on { background: var(--ink); color: var(--paper); }
+  .wall-wrap { padding-bottom: 24px; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 48px 32px; padding-top: 16px; }
+  .empty { padding-block: 40px 80px; font-size: 28px; }
+  .note { padding-block: 24px 0; }
+  .small { font-size: 14px; color: var(--ink-soft); }
+</style>
+
+<script>
+  // area chips hide cards from other areas
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const cards = document.querySelectorAll<HTMLElement>('.pc');
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      chips.forEach((x) => x.classList.toggle('on', x === c));
+      cards.forEach((card) => (card.hidden = !!c.dataset.area && card.dataset.area !== c.dataset.area));
+    }),
+  );
+  // hovering or focusing a card opens its pin on the map
+  cards.forEach((card) => {
+    const show = () => document.dispatchEvent(new CustomEvent('place:focus', { detail: card.dataset.place }));
+    card.addEventListener('mouseenter', show);
+    card.addEventListener('focusin', show);
+  });
+</script>

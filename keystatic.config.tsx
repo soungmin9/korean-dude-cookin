@@ -29,6 +29,27 @@ const CATEGORY_OPTIONS = [
 ];
 
 const PHOTOS = { directory: 'src/assets/recipes', publicPath: '../../assets/recipes/' };
+const PLACE_PHOTOS = { directory: 'src/assets/places', publicPath: '../../assets/places/' };
+
+/** the verdict stamp on a restaurant (same idea as Nailed / Edible / Disaster on recipes) */
+const VERDICT_OPTIONS = [
+  { label: '— 아직 안 정함 —', value: '' },
+  { label: '🟢 줄 서도 됨 (Worth the line)', value: 'worth' },
+  { label: '🟡 무난함 (Solid)', value: 'solid' },
+  { label: '🔴 한 번이면 됨 (Once is enough)', value: 'once' },
+];
+
+const YES_NO = [
+  { label: '모름', value: 'unknown' },
+  { label: '예', value: 'yes' },
+  { label: '아니요', value: 'no' },
+];
+
+/** Seoul subway lines; the value picks the line colour on the site */
+const LINE_OPTIONS = [
+  ['1', '1호선'], ['2', '2호선'], ['3', '3호선'], ['4', '4호선'], ['5', '5호선'], ['6', '6호선'], ['7', '7호선'], ['8', '8호선'], ['9', '9호선'],
+  ['airport', '공항철도'], ['gyeongui', '경의중앙선'], ['sinbundang', '신분당선'], ['suin', '수인분당선'], ['', '— 없음 —'],
+].map(([value, label]) => ({ value, label }));
 
 const photo = (label: string, description?: string) => fields.image({ label, description, ...PHOTOS });
 
@@ -210,6 +231,105 @@ export default config({
           },
         ),
         wentWrong: fields.text({ label: '실수 정리: 독자가 피할 수 있게 (영어)', multiline: true }),
+      },
+    }),
+
+    places: collection({
+      label: '맛집 (Eat in Korea)',
+      slugField: 'title',
+      path: 'src/content/places/*',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'area', 'verdict'],
+      schema: {
+        title: fields.slug({
+          name: { label: '가게 이름 (영어)', description: '예: Sushi Ongi. 사이트에 제목으로 보여요.' },
+          slug: { label: '페이지 주소', description: 'koreandudecookin.com/eat/여기/ 가 돼요. 한 번 올린 뒤에는 바꾸지 마세요.' },
+        }),
+        content: fields.markdoc({
+          label: '본문 (방문 이야기, 선택)',
+          description: '먹어 본 이야기를 자유롭게 (영어). 비워둬도 돼요.',
+          extension: 'mdoc',
+          options: { heading: [2, 3], image: PLACE_PHOTOS, table: false, codeBlock: false },
+          components: storyComponents,
+        }),
+        draft: fields.checkbox({
+          label: '아직 숨기기 (초안)',
+          description: '체크하면 사이트에 안 보여요. 한 줄 평과 평가를 다 쓴 뒤에 체크를 풀어 주세요.',
+          defaultValue: true,
+        }),
+        korean: fields.text({ label: '한글 가게 이름', description: '예: 스시온기', validation: { isRequired: true } }),
+        emoji: fields.text({ label: '지도 핀 이모지', description: '예: 🍣 🍲 🍜 🥩', defaultValue: '🍽️' }),
+        cuisine: fields.text({ label: '음식 종류 (영어)', description: '예: Sushi, Kimchi stew, Korean BBQ', validation: { isRequired: true } }),
+        area: fields.text({ label: '동네 (영어)', description: '예: Ewha / Sinchon, Hongdae, Myeongdong', validation: { isRequired: true } }),
+        city: fields.text({ label: '도시 (영어)', defaultValue: 'Seoul', validation: { isRequired: true } }),
+        verdict: fields.select({ label: '내 평가', options: VERDICT_OPTIONS, defaultValue: '' }),
+        quote: fields.text({ label: '한 줄 평 (영어)', description: '카드와 페이지 위에 손글씨로 보여요. 예: The uni alone was worth the trip.' }),
+        description: fields.text({
+          label: '짧은 소개 (영어)',
+          description: '한두 문장. 구글 검색 결과와 링크 미리보기에 보여요.',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        visited: fields.date({ label: '간 날짜 (대략)' }),
+        checked: fields.date({ label: '가격·시간 확인한 날짜', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
+        photo: fields.image({ label: '대표 사진', description: '가장 맛있어 보이는 음식 사진', ...PLACE_PHOTOS }),
+        gallery: fields.array(
+          fields.object({
+            photo: fields.image({ label: '사진', ...PLACE_PHOTOS, validation: { isRequired: true } }),
+            caption: fields.text({ label: '사진 설명 (영어, 선택)', description: '예: The storefront. Look for the white sign.' }),
+          }),
+          { label: '사진 더 (간판, 메뉴판, 가게 안 등)', itemLabel: (p) => p.fields.caption.value || '사진' },
+        ),
+
+        address: fields.text({ label: '주소 (한글)', description: '예: 서울 마포구 신촌로 160 101호', validation: { isRequired: true } }),
+        lat: fields.number({ label: '위도', description: '지도 위치. 모르면 비워두고 Claude에게 주소로 찾아 달라고 하세요.', validation: { isRequired: true } }),
+        lng: fields.number({ label: '경도', validation: { isRequired: true } }),
+        naverUrl: fields.url({ label: '네이버 지도 링크 (선택)', description: '비워두면 가게 이름으로 검색하는 링크가 걸려요.' }),
+        station: fields.object(
+          {
+            line: fields.select({ label: '노선', options: LINE_OPTIONS, defaultValue: '' }),
+            name: fields.text({ label: '역 이름 (영어)', description: "예: Ewha Womans Univ." }),
+            korean: fields.text({ label: '역 이름 (한글)', description: '예: 이대역' }),
+            exit: fields.text({ label: '출구 번호', description: '예: 6' }),
+            walkMin: fields.integer({ label: '걸어서 몇 분' }),
+          },
+          { label: '가까운 지하철역' },
+        ),
+        hours: fields.text({ label: '영업시간 (영어)', description: '예: Daily 11:20–22:00 · break 15:00–16:40' }),
+        priceRange: fields.text({ label: '가격대 (영어)', description: '예: ₩16,000–32,000 a set' }),
+        facts: fields.object(
+          {
+            card: fields.select({ label: '카드 결제', options: YES_NO, defaultValue: 'unknown' }),
+            kiosk: fields.select({ label: '키오스크 주문', options: YES_NO, defaultValue: 'unknown' }),
+            englishMenu: fields.select({ label: '영어 메뉴', options: YES_NO, defaultValue: 'unknown' }),
+            solo: fields.select({ label: '혼밥 편함', options: YES_NO, defaultValue: 'unknown' }),
+            reservation: fields.select({ label: '예약 가능', options: YES_NO, defaultValue: 'unknown' }),
+          },
+          { label: '알아 둘 것' },
+        ),
+        menu: fields.array(
+          fields.object({
+            name: fields.text({ label: '메뉴 이름 (영어)', validation: { isRequired: true } }),
+            korean: fields.text({ label: '메뉴 이름 (한글)', description: '점원에게 보여 줄 수 있게' }),
+            price: fields.integer({ label: '가격 (원)', validation: { isRequired: true } }),
+            note: fields.text({ label: '설명 (영어, 선택)', description: '예: 10 pieces + mini udon' }),
+            tag: fields.select({
+              label: '꼬리표',
+              options: [
+                { label: '— 없음 —', value: '' },
+                { label: '가성비 (Cheapest way in)', value: 'budget' },
+                { label: '인기 (Most ordered)', value: 'popular' },
+                { label: '내가 먹은 것 (What I had)', value: 'mine' },
+                { label: '제대로 (Go big)', value: 'splurge' },
+              ],
+              defaultValue: '',
+            }),
+          }),
+          { label: '추천 메뉴 (3~5개)', itemLabel: (p) => `${p.fields.name.value || '새 메뉴'} · ₩${p.fields.price.value ?? ''}` },
+        ),
+        tips: fields.array(fields.text({ label: '팁 (영어)' }), { label: '외국인 팁', itemLabel: (p) => p.value || '새 팁' }),
+        recipes: fields.multiRelationship({ label: '관련 레시피', description: '집에서 만들어 볼 수 있는 레시피를 연결해요.', collection: 'recipes' }),
       },
     }),
   },

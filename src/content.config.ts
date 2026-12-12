@@ -57,4 +57,61 @@ const recipes = defineCollection({
     }),
 });
 
-export const collections = { recipes };
+/* Restaurants for "Eat in Korea" (/eat/). Only places the owner actually ate at.
+   draft: true hides a place from the live site until the verdict and one-liner are written. */
+const yesNo = z.enum(['yes', 'no', 'unknown']).catch('unknown');
+
+const places = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdoc}', base: './src/content/places' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      draft: z.boolean().default(false),
+      korean: z.string(),
+      emoji: z.string().nullish(),
+      cuisine: z.string(),
+      area: z.string(),
+      city: z.string(),
+      verdict: z.enum(['worth', 'solid', 'once', '']).nullish(),
+      quote: z.string().nullish(),
+      description: z.string(),
+      visited: z.coerce.date().nullish(),
+      checked: z.coerce.date(),
+      photo: image().nullish(),
+      gallery: z.array(z.object({ photo: image(), caption: z.string().nullish() })).nullish(),
+      address: z.string(),
+      lat: z.number(),
+      lng: z.number(),
+      naverUrl: z.string().nullish(),
+      station: z
+        .object({
+          line: z.string().nullish(),
+          name: z.string().nullish(),
+          korean: z.string().nullish(),
+          exit: z.string().nullish(),
+          walkMin: z.number().int().nullish(),
+        })
+        .nullish(),
+      hours: z.string().nullish(),
+      priceRange: z.string().nullish(),
+      facts: z
+        .object({ card: yesNo, kiosk: yesNo, englishMenu: yesNo, solo: yesNo, reservation: yesNo })
+        .partial()
+        .nullish(),
+      menu: z
+        .array(
+          z.object({
+            name: z.string(),
+            korean: z.string().nullish(),
+            price: z.number().int(),
+            note: z.string().nullish(),
+            tag: z.enum(['budget', 'popular', 'mine', 'splurge', '']).nullish(),
+          }),
+        )
+        .nullish(),
+      tips: z.array(z.string()).nullish(),
+      recipes: z.array(z.string()).nullish(),
+    }),
+});
+
+export const collections = { recipes, places };

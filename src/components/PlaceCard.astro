@@ -1,0 +1,42 @@
+---
+import Photo from './Photo.astro';
+import { tilt } from '../lib/recipes';
+import { VERDICT_LABEL, VERDICT_TONE, verdictOf, type Place } from '../lib/places';
+
+interface Props { place: Place }
+const { place } = Astro.props;
+const d = place.data;
+const v = verdictOf(d);
+const href = `/eat/${place.id}/`;
+const st = d.station;
+---
+<article class="pc" style={`--tilt:${tilt(place.id).toFixed(2)}deg`} data-place={place.id} data-area={d.area}>
+  <a href={href} class="pc-link">
+    <figure class="polaroid">
+      <span class="tape" aria-hidden="true"></span>
+      <Photo src={d.photo} alt={`${d.cuisine} at ${d.title}`} korean={d.korean} romanized={d.cuisine} tone={v ? VERDICT_TONE[v] : 'edible'} />
+      {v && <span class={`stamp ${VERDICT_TONE[v]} pc-stamp`}>{VERDICT_LABEL[v]}</span>}
+      {d.draft && <span class="stamp disaster pc-draft">Draft</span>}
+      <figcaption>
+        <span class="pc-title">{d.title} <span class="ko pc-ko">{d.korean}</span></span>
+        <span class="pc-meta">{d.cuisine} · {d.area}{st?.walkMin ? ` · ${st.walkMin} min from ${st.name}` : ''}</span>
+        {d.priceRange && <span class="pc-meta">{d.priceRange}</span>}
+        {d.quote && <span class="pc-quote">“{d.quote}”</span>}
+      </figcaption>
+    </figure>
+  </a>
+</article>
+
+<style>
+  .pc { transform: rotate(var(--tilt)); transition: transform 0.25s ease; }
+  .pc:hover, .pc:focus-within { transform: rotate(0deg) translateY(-6px); }
+  .pc-link { text-decoration: none; display: block; }
+  .polaroid { margin: 0; }
+  .pc-stamp { position: absolute; right: 18px; top: 22px; }
+  .pc-draft { position: absolute; left: 18px; top: 22px; }
+  figcaption { display: grid; gap: 4px; }
+  .pc-title { font: 400 26px/1.05 var(--display); color: var(--ink); }
+  .pc-ko { font-size: 20px; color: var(--ink-soft); margin-left: 4px; }
+  .pc-meta { font: 700 14px/1.3 var(--body); color: var(--ink-soft); }
+  .pc-quote { color: var(--pen); }
+</style>

@@ -1,0 +1,89 @@
+---
+/* A paper-toned OpenStreetMap with a red pin per place (Leaflet, loaded only on pages that use it).
+   Free, no account or key. OpenStreetMap asks for the attribution line, which Leaflet shows bottom-right. */
+interface Pin {
+  id: string;
+  title: string;
+  korean: string;
+  emoji: string;
+  lat: number;
+  lng: number;
+  href?: string;
+  meta?: string;
+}
+interface Props {
+  pins: Pin[];
+  /** zoom used when there is a single pin */
+  zoom?: number;
+  height?: string;
+  label?: string;
+}
+const { pins, zoom = 16, height = 'clamp(320px, 55vh, 560px)', label = 'Map' } = Astro.props;
+---
+<div class="pmap-wrap">
+  <div class="pmap" data-pins={JSON.stringify(pins)} data-zoom={zoom} style={`height:${height}`} role="region" aria-label={label}></div>
+  <noscript><p class="pmap-nojs">Turn on JavaScript to see the map, or use the map buttons below.</p></noscript>
+</div>
+
+<style is:global>
+  .pmap-wrap { position: relative; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); background: var(--paper-2); }
+  .pmap { width: 100%; z-index: 0; font-family: var(--body); }
+  /* fade the map toward the paper colour so it sits in the scrapbook */
+  .pmap .leaflet-tile-pane { filter: sepia(0.35) saturate(0.75) contrast(0.95) brightness(1.03); }
+  .pmap .leaflet-control-attribution { font-size: 11px; background: rgba(255, 253, 248, 0.85); }
+  .pmap .leaflet-bar a { color: var(--ink); }
+  .pin { width: 44px; height: 44px; display: grid; place-items: center; }
+  .pin span {
+    width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; line-height: 1;
+    background: var(--red); border: 3px solid var(--ink); border-radius: 50% 50% 50% 4px; transform: rotate(-45deg);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .pin span i { font-style: normal; transform: rotate(45deg); }
+  .pmap .leaflet-popup-content-wrapper { border-radius: 4px; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: var(--card); }
+  .pmap .leaflet-popup-content { margin: 12px 14px; font: 16px/1.3 var(--body); }
+  .pop-title { display: block; font: 400 20px/1.05 var(--display); color: var(--ink); text-decoration: none; }
+  .pop-ko { display: block; font: 700 17px/1.2 var(--ko); color: var(--ink-soft); margin-top: 2px; }
+  .pop-meta { display: block; font: 600 19px/1.1 var(--hand); color: var(--pen); margin-top: 4px; }
+  .pmap-nojs { padding: 24px; margin: 0; }
+</style>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  type Pin = { id: string; title: string; korean: string; emoji: string; lat: number; lng: number; href?: string; meta?: string };
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  for (const el of document.querySelectorAll<HTMLElement>('.pmap')) {
+    const pins: Pin[] = JSON.parse(el.dataset.pins || '[]');
+    if (!pins.length) continue;
+    // the mouse wheel keeps scrolling the page; zoom with the +/- buttons, a pinch or a double tap
+    const map = L.map(el, { scrollWheelZoom: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+
+    const markers = pins.map((p) => {
+      const icon = L.divIcon({ className: 'pin', html: `<span><i>${esc(p.emoji)}</i></span>`, iconSize: [44, 44], iconAnchor: [8, 42], popupAnchor: [12, -40] });
+      const title = p.href ? `<a class="pop-title" href="${esc(p.href)}">${esc(p.title)} →</a>` : `<b class="pop-title">${esc(p.title)}</b>`;
+      return L.marker([p.lat, p.lng], { icon, title: p.title, alt: p.title })
+        .addTo(map)
+        .bindPopup(`${title}<span class="pop-ko">${esc(p.korean)}</span>${p.meta ? `<span class="pop-meta">${esc(p.meta)}</span>` : ''}`);
+    });
+
+    if (pins.length === 1) {
+      map.setView([pins[0].lat, pins[0].lng], Number(el.dataset.zoom) || 16);
+    } else {
+      map.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number])), { padding: [48, 48], maxZoom: 15 });
+    }
+
+    // cards on the page can ask the map to show their pin
+    document.addEventListener('place:focus', ((e: CustomEvent<string>) => {
+      const i = pins.findIndex((p) => p.id === e.detail);
+      if (i < 0) return;
+      map.setView([pins[i].lat, pins[i].lng], Math.max(map.getZoom(), 15), { animate: true });
+      markers[i].openPopup();
+    }) as EventListener);
+  }
+</script>
