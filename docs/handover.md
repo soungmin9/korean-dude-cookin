@@ -76,15 +76,13 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 
 ## Open items / ideas
 
-- Voting on /next/ needs a form (Google Forms or Tally) and its link in `VOTE_FORM_URL`.
+- Voting on /next/ needs a form (Google Forms or Tally) and its link in `VOTE_FORM_URL`. Until then
+  the "Vote next" links are hidden (nav, footer, Wall of Shame button); the page still exists.
 - Google recipe report: the 4 errors are deleted sample posts and will clear by themselves.
   Optional extras left: video, star ratings (only with real reviews), step photos.
 - Self-hosting the Google Fonts would speed up the first paint a little.
 - A second potato chip attempt should link to the first (round 1 → round 2).
 - Site review (2026-12-12), not fixed yet:
-  - On phones the sticky header takes two lines (~15% of the screen); consider a ☰ menu or not
-    sticky on small screens.
-  - "Vote next" is in the main menu but voting does not work yet (see above); hide it until it does.
   - No JSON-LD on the homepage (WebSite / Person); recipe pages have it.
   - Footer links are 22px tall on phones (aim for ~44px tap targets).
   - About has no photo; no print style for recipes; no RSS feed, Pin it button or share buttons;
@@ -96,6 +94,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-12 · Phones: the header is one line (logo + **Menu** button that opens the list; without
+  JS the plain list shows), and the homepage shows the photo pile right under "I can't cook. Yet."
+  before the paragraph and buttons. "Vote next" links are hidden while `VOTE_FORM_URL` is empty.
+  Files: `src/layouts/Base.astro`, `src/pages/index.astro`, `src/pages/shame.astro`.
 - 2026-12-12 · Pantry 101: added **soy sauce / ganjang** (now a "Buy these first" item, so that
   group says "Six things"; explains jin-ganjang vs guk-ganjang), **glass noodles / dangmyeon**
   (for japchae on the vote list) and **garlic chives / buchu** (seen at Nakseong Gopchang).

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { getRecipes, getStats, plural, tilt } from '../lib/recipes';
+import { VOTE_FORM_URL } from '../data/next';
 
 const recipes = await getRecipes();
 const stats = getStats(recipes);
@@ -49,7 +50,7 @@ const STATUS_NOW = { nailed: 'Redeemed later', edible: 'Getting there', disaster
 
   <section class="wrap end">
     <p class="hand">Burned something too? You're officially learning.</p>
-    <a class="btn" href="/next/">Pick my next disaster</a>
+    {VOTE_FORM_URL ? <a class="btn" href="/next/">Pick my next disaster</a> : <a class="btn" href="/recipes/">See every attempt</a>}
   </section>
 </Base>
 

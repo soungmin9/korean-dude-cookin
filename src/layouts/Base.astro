@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { VOTE_FORM_URL } from '../data/next';
 
 interface Props {
   title: string;
@@ -21,7 +22,8 @@ const nav = [
   { href: '/eat/', label: 'Eat in Korea' },
   { href: '/pantry/', label: 'Pantry 101' },
   { href: '/shame/', label: 'Wall of Shame' },
-  { href: '/next/', label: 'Vote next' },
+  // Voting only shows up once a vote form exists (VOTE_FORM_URL in src/data/next.ts).
+  ...(VOTE_FORM_URL ? [{ href: '/next/', label: 'Vote next' }] : []),
   { href: '/about/', label: 'About' },
   { href: '/search/', label: 'Search' },
 ];
@@ -63,7 +65,10 @@ const nav = [
     <header class="top">
       <div class="wrap bar">
         <a class="logo" href="/" aria-label={`${SITE} home`}>Korean Dude <span>Cookin'</span></a>
-        <nav aria-label="Main">
+        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" hidden>
+          <span class="menu-icon" aria-hidden="true"></span>Menu
+        </button>
+        <nav aria-label="Main" id="main-nav">
           <ul>
             {nav.map((n) => (
               <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
@@ -87,7 +92,7 @@ const nav = [
           <li><a href="/pantry/">Korean Pantry 101</a></li>
           <li><a href="/glossary/">Food glossary</a></li>
           <li><a href="/shame/">Wall of Shame</a></li>
-          <li><a href="/next/">What should I try next?</a></li>
+          {VOTE_FORM_URL && <li><a href="/next/">What should I try next?</a></li>}
           <li><a href="/about/">About</a></li>
           <li><a href="/privacy/">Privacy policy</a></li>
         </ul>
@@ -113,6 +118,22 @@ const nav = [
       .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-weight: 700; }
       .small { font-size: 14px; opacity: 0.7; margin-top: 32px; }
       @media (max-width: 520px) { .bar { padding-block: 10px; } .logo { font-size: 20px; } }
+      /* Phones: one line (logo + Menu button). The menu opens below. Without JS the plain list shows. */
+      .menu-btn { display: none; }
+      @media (max-width: 720px) {
+        .has-menu .menu-btn { display: inline-flex; align-items: center; gap: 8px; font: 700 16px/1 var(--body); background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 9px 16px; min-height: 44px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
+        .menu-icon, .menu-icon::before, .menu-icon::after { display: block; width: 16px; height: 2px; background: currentColor; border-radius: 2px; position: relative; transition: transform 0.2s, background 0.2s; }
+        .menu-icon::before, .menu-icon::after { content: ''; position: absolute; left: 0; }
+        .menu-icon::before { top: -5px; } .menu-icon::after { top: 5px; }
+        .top.open .menu-icon { background: transparent; }
+        .top.open .menu-icon::before { transform: translateY(5px) rotate(45deg); }
+        .top.open .menu-icon::after { transform: translateY(-5px) rotate(-45deg); }
+        .has-menu .top nav { display: none; flex-basis: 100%; }
+        .has-menu .top.open nav { display: block; padding-bottom: 8px; }
+        .has-menu nav ul { flex-direction: column; font-size: 20px; }
+        .has-menu nav a { padding: 10px 0; min-height: 44px; }
+        .bar { flex-wrap: wrap; }
+      }
     </style>
 
     <script>
@@ -122,6 +143,19 @@ const nav = [
       import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
       gsap.registerPlugin(ScrollTrigger);
+
+      // Phone menu: show the button, then open/close the nav under the header bar.
+      {
+        const top = document.querySelector<HTMLElement>('.top');
+        const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+        if (top && btn) {
+          document.documentElement.classList.add('has-menu');
+          btn.hidden = false;
+          const set = (open: boolean) => { top.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+          btn.addEventListener('click', () => set(!top.classList.contains('open')));
+          document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && top.classList.contains('open')) { set(false); btn.focus(); } });
+        }
+      }
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!reduce) {
         const lenis = new Lenis({ autoRaf: false });
