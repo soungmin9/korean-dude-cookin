@@ -2,11 +2,16 @@
 import Base from '../layouts/Base.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Photo from '../components/Photo.astro';
+import PlaceCard from '../components/PlaceCard.astro';
 import { getRecipes, getStats, plural, RESULT_LABEL } from '../lib/recipes';
+import { getPlaces } from '../lib/places';
 
 const recipes = await getRecipes();
 const stats = getStats(recipes);
 const pile = recipes.slice(0, 3);
+// newest restaurant visits first (by the date the facts were checked)
+const allPlaces = await getPlaces();
+const places = [...allPlaces].sort((a, b) => +b.data.checked - +a.data.checked).slice(0, 3);
 const latestWorking = recipes.find((r) => r.data.ingredients?.length) ?? recipes[0];
 const marquee = recipes.flatMap((r) => [r.data.romanized.toUpperCase(), r.data.korean]);
 const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
@@ -77,6 +82,33 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     </div>
   </section>
 
+  {places.length > 0 && (
+    <section class="section wrap eat-sec" aria-labelledby="eat-title">
+      <div class="eat-head">
+        <div>
+          <p class="kicker">When my own cooking fails, I go here</p>
+          <h2 class="sec-title" id="eat-title">Where I eat in <span class="red">Korea</span></h2>
+          <p class="eat-lede">Real places I ate at, with my own photos. Coming to Korea? Each page tells you what to order, what it costs and how to get there.</p>
+          <ul class="eat-chips" aria-label="On every place page">
+            <li>₩ Prices I paid</li>
+            <li>🚇 Subway exit</li>
+            <li>🚕 Taxi card in Korean</li>
+            <li>📍 Map</li>
+          </ul>
+        </div>
+        <a class="btn red eat-cta" href="/eat/">Open the food map</a>
+      </div>
+      <div class="eat-row">
+        {places.map((p) => <PlaceCard place={p} />)}
+        <a class="eat-more" href="/eat/">
+          <span class="eat-pin" aria-hidden="true">📍</span>
+          <span class="eat-more-t">{allPlaces.length} {allPlaces.length === 1 ? 'spot' : 'spots'} on my food map</span>
+          <span class="hand">and more every time I eat out →</span>
+        </a>
+      </div>
+    </section>
+  )}
+
   <section class="section wrap">
     <h2 class="sec-title">The logbook</h2>
     <p class="hand log-hint">hover a dish to peek at it</p>
@@ -105,7 +137,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     <div class="hello-card">
       <span class="tape" aria-hidden="true"></span>
       <p class="kicker">Hi, I'm the dude.</p>
-      <p>Korean by birth, beginner by skill. If I can get these right in a tiny kitchen with one pan and a microwave, you can too.</p>
+      <p>Korean by birth, beginner by skill. If I can get these right in my kitchen at home, you can too.</p>
       <a class="btn" href="/about/">Read my story</a>
     </div>
   </section>
@@ -148,6 +180,19 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
   .how-list .stamp { font-size: 22px; margin-bottom: 16px; }
 
   .wall-sec { background: var(--paper-2); border-block: 2px solid var(--ink); }
+  /* "Where I eat in Korea": up to 3 restaurant polaroids; a sideways swipe row on phones */
+  .eat-head { display: flex; justify-content: space-between; align-items: end; gap: 24px 40px; flex-wrap: wrap; margin-bottom: 44px; }
+  .eat-head > div { max-width: 640px; }
+  .eat-head h2 .red { color: var(--red); }
+  .eat-lede { font-size: 18px; margin: 12px 0 0; }
+  .eat-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 18px 0 0; }
+  .eat-chips li { border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; background: var(--card); font: 700 14px/1.3 var(--body); }
+  .eat-more { display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; min-height: 260px; padding: 28px; border: 3px dashed var(--ink); border-radius: 18px; text-decoration: none; color: var(--ink); background: var(--card); transform: rotate(1.2deg); transition: transform 0.25s ease; }
+  .eat-more:hover, .eat-more:focus-visible { transform: rotate(0deg) translateY(-6px); }
+  .eat-pin { font-size: 44px; line-height: 1; }
+  .eat-more-t { font: 400 26px/1.1 var(--display); }
+  .eat-more .hand { font-size: 22px; color: var(--pen); }
+  .eat-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 44px 32px; }
   .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
   .more { font-size: 26px; }
   .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 48px 32px; }
@@ -183,6 +228,13 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     .peek, .log-hint { display: none; }
   }
   /* Phones: show the food right under the headline, before the paragraph and buttons. */
+  @media (max-width: 700px) {
+    .eat-head { margin-bottom: 20px; }
+    .eat-cta { order: 2; }
+    .eat-row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 16px 14px 28px; margin-inline: -14px; scrollbar-width: none; }
+    .eat-row::-webkit-scrollbar { display: none; }
+    .eat-row > :global(*) { flex: 0 0 min(78%, 300px); scroll-snap-align: center; }
+  }
   @media (max-width: 600px) {
     .hero { grid-template-areas: 'kicker' 'head' 'pile' 'lede' 'cta' 'notes'; row-gap: 0; padding-top: 24px; }
     .hero-copy { display: contents; }

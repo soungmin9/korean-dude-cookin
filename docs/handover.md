@@ -94,6 +94,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-13 · Homepage: new **Where I eat in Korea** section under "Fresh off the stove": up to 3
+  newest places (by `checked` date) as polaroid cards, chips for what each place page has, an
+  "Open the food map" button and a dashed "N spots on my food map" card; a sideways swipe row on
+  phones. Kept out of the top photo pile on purpose (that pile is his own cooking). Also fixed the
+  hello card, which still said "a tiny kitchen with one pan and a microwave" (not true; he cooks at
+  home). File: `src/pages/index.astro`.
 - 2026-12-13 · Homepage photo pile: all its photos load right away (`eager`), so on phones the
   second polaroid at the screen edge no longer shows blank for a moment. File: `src/pages/index.astro`.
 - 2026-12-12 · Phones: the header is one line (logo + **Menu** button that opens the list; without
