@@ -69,7 +69,7 @@ const { pins, zoom = 16, height = 'clamp(320px, 55vh, 560px)', label = 'Map' } =
       const title = p.href ? `<a class="pop-title" href="${esc(p.href)}">${esc(p.title)} →</a>` : `<b class="pop-title">${esc(p.title)}</b>`;
       return L.marker([p.lat, p.lng], { icon, title: p.title, alt: p.title })
         .addTo(map)
-        .bindPopup(`${title}<span class="pop-ko">${esc(p.korean)}</span>${p.meta ? `<span class="pop-meta">${esc(p.meta)}</span>` : ''}`);
+        .bindPopup(`${title}<span class="pop-ko" lang="ko" translate="no">${esc(p.korean)}</span>${p.meta ? `<span class="pop-meta">${esc(p.meta)}</span>` : ''}`);
     });
 
     if (pins.length === 1) {

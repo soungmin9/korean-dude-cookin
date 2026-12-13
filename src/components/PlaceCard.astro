@@ -18,7 +18,7 @@ const st = d.station;
       {v && <span class={`stamp ${VERDICT_TONE[v]} pc-stamp`}>{VERDICT_LABEL[v]}</span>}
       {d.draft && <span class="stamp disaster pc-draft">Draft</span>}
       <figcaption>
-        <span class="pc-title">{d.title} <span class="ko pc-ko">{d.korean}</span></span>
+        <span class="pc-title">{d.title} <span class="ko pc-ko" lang="ko" translate="no">{d.korean}</span></span>
         <span class="pc-meta">{d.cuisine} · {d.area}{st?.walkMin ? ` · ${st.walkMin} min from ${st.name}` : ''}</span>
         {d.priceRange && <span class="pc-meta">{d.priceRange}</span>}
         {d.quote && <span class="pc-quote">“{d.quote}”</span>}

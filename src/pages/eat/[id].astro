@@ -57,7 +57,7 @@ const jsonLd = {
         <p class="kicker"><a href="/eat/">← all places</a></p>
         {d.draft && <p class="draft">Draft: not on the live site yet</p>}
         <h1 class="title">{d.title}</h1>
-        <p class="names"><span class="ko">{d.korean}</span> · <span class="hand">{d.cuisine} in {d.area}, {d.city}</span></p>
+        <p class="names"><span class="ko" lang="ko" translate="no">{d.korean}</span> · <span class="hand">{d.cuisine} in {d.area}, {d.city}</span></p>
         {v && <p><span class={`stamp ${VERDICT_TONE[v]} big-stamp`}>{VERDICT_LABEL[v]}</span></p>}
         {d.quote && <p class="quote hand">“{d.quote}”</p>}
         <p class="desc">{d.description}</p>
@@ -72,7 +72,7 @@ const jsonLd = {
       <section class="wrap">
         <p class="subway" aria-label={`Nearest subway: ${st.name}${lines.length ? `, line ${lines.map((l) => l.label).join(' and ')}` : ''}${st.exit ? `, exit ${st.exit}` : ''}${st.walkMin ? `, ${st.walkMin} minutes walk` : ''}`}>
           {lines.map((l) => <span class="line" style={`--line:${l.color}`}>{l.label}</span>)}
-          <span class="st-name">{st.name}{st.korean && <span class="ko"> {st.korean}</span>}</span>
+          <span class="st-name">{st.name}{st.korean && <span class="ko" lang="ko" translate="no"> {st.korean}</span>}</span>
           {st.exit && <span class="st-bit">Exit <b>{st.exit}</b></span>}
           {st.walkMin && <span class="st-bit"><b>{st.walkMin}</b> min walk</span>}
         </p>
@@ -102,7 +102,7 @@ const jsonLd = {
             <li class={`dish ${m.tag || ''}`}>
               {m.tag && <span class="tag hand">{MENU_TAG[m.tag]}</span>}
               <span class="dish-name">{m.name}</span>
-              {m.korean && <span class="ko dish-ko">{m.korean}</span>}
+              {m.korean && <span class="ko dish-ko" lang="ko" translate="no">{m.korean}</span>}
               {m.note && <span class="dish-note">{m.note}</span>}
               <span class="price">{won(m.price)}</span>
             </li>
@@ -127,9 +127,9 @@ const jsonLd = {
         <div class="show-card">
           <span class="tape" aria-hidden="true"></span>
           <p class="show-head hand">Show this to a taxi driver or a passer-by</p>
-          <p class="show-ko ko">{d.korean}</p>
-          <p class="show-addr">{d.address}</p>
-          <p class="show-ask ko">여기로 가고 싶어요</p>
+          <p class="show-ko ko" lang="ko" translate="no">{d.korean}</p>
+          <p class="show-addr" lang="ko" translate="no">{d.address}</p>
+          <p class="show-ask ko" lang="ko" translate="no">여기로 가고 싶어요</p>
           <p class="show-en">"I'd like to go here."</p>
         </div>
       </div>

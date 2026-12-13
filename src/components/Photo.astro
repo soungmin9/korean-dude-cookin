@@ -34,7 +34,7 @@ const widths = src ? [...new Set([width, width * 2].map((w) => Math.min(w, src.w
   />
 ) : (
   <div class={`ph ${tone}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt}>
-    <span class="ph-ko">{korean}</span>
+    <span class="ph-ko" lang="ko" translate="no">{korean}</span>
     <span class="ph-ro">{romanized}</span>
   </div>
 )}

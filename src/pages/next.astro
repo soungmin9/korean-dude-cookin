@@ -18,7 +18,7 @@ const max = Math.max(1, ...CANDIDATES.map((c) => c.votes));
       {CANDIDATES.map((c) => (
         <button class="cand" role="radio" aria-checked="false" data-id={c.id} data-name={`${c.title} (${c.romanized})`}>
           <span class="tape" aria-hidden="true"></span>
-          <span class="ko big">{c.korean}</span>
+          <span class="ko big" lang="ko" translate="no">{c.korean}</span>
           <span class="name">{c.title}</span>
           <span class="hand ro">{c.romanized}</span>
           <span class="fear">“{c.fear}”</span>
@@ -43,7 +43,7 @@ const max = Math.max(1, ...CANDIDATES.map((c) => c.votes));
       <ul class="bars">
         {ranked.map((c) => (
           <li>
-            <span class="bn">{c.title} <span class="ko">{c.korean}</span></span>
+            <span class="bn">{c.title} <span class="ko" lang="ko" translate="no">{c.korean}</span></span>
             <span class="bt"><span class="bf" style={`width:${(c.votes / max) * 100}%`}></span></span>
             <span class="bv">{c.votes}</span>
           </li>

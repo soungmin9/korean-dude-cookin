@@ -102,6 +102,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-18 · Korean text is marked `lang="ko" translate="no"` (every `.ko` span, photo labels,
+  map popups, the taxi card's name/address/"여기로 가고 싶어요"), so a visitor's browser
+  translation (Chrome etc.) leaves restaurant names and addresses readable for drivers. English
+  around them still translates. **New Korean text in pages: use `class="ko"` plus those two
+  attributes.** Decided: no machine-translated language versions for now (browser translation
+  covers it; revisit per country from analytics, likely Japanese/Chinese for Eat in Korea first).
 - 2026-12-17 · New place **Chobap Jieum** (초밥지음, sushi, Hwajeong, Goyang; verdict solid). His 3 photos; menu, prices and hours from Diningcode and recent blog reviews because Naver Map is blocked for the browser tool. Omakase price ₩24,000 (one review said ₩18,000). Files: `src/content/places/chobap-jieum.mdoc`, `src/assets/places/chobap-jieum/`.
 
 - 2026-12-14 · Homepage order: "Where I eat in Korea" now comes before "Mom's Table" (owner's call).

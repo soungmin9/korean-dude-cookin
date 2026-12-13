@@ -23,7 +23,7 @@ const letters = [...new Set(terms.map((t) => t.word[0].toUpperCase()))];
           <div class="term" id={first ? `letter-${t.word[0].toUpperCase()}` : undefined} data-text={`${t.word} ${t.korean} ${t.meaning}`.toLowerCase()}>
             <dt>
               <span class="w">{t.word}</span>
-              <span class="ko k">{t.korean}</span>
+              <span class="ko k" lang="ko" translate="no">{t.korean}</span>
               <span class="hand say">say "{t.say}"</span>
             </dt>
             <dd>

@@ -135,7 +135,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
         <li>
           <a href={`/recipes/${r.id}/`} class="log-row" data-preview={r.id}>
             <span class="log-title">{r.data.title}</span>
-            <span class="log-ko ko">{r.data.korean}</span>
+            <span class="log-ko ko" lang="ko" translate="no">{r.data.korean}</span>
             <span class={`stamp ${r.data.status}`}>{RESULT_LABEL[r.data.status]}</span>
             <span class="log-n">{r.data.attempts.length} {r.data.attempts.length === 1 ? 'try' : 'tries'}</span>
           </a>
