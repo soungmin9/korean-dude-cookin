@@ -94,6 +94,8 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-13 · Homepage photo pile: all its photos load right away (`eager`), so on phones the
+  second polaroid at the screen edge no longer shows blank for a moment. File: `src/pages/index.astro`.
 - 2026-12-12 · Phones: the header is one line (logo + **Menu** button that opens the list; without
   JS the plain list shows), and the homepage shows the photo pile right under "I can't cook. Yet."
   before the paragraph and buttons. "Vote next" links are hidden while `VOTE_FORM_URL` is empty.

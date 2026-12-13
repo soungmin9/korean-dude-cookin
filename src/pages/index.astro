@@ -27,12 +27,14 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
       </div>
     </div>
 
+    <!-- all pile photos load right away: on phones the pile is a sideways scroller, where lazy images
+         at the edge showed up blank for a second -->
     <div class="pile" aria-label="Latest attempts">
       {pile.map((r, i) => (
         <a class={`pile-item p${i}`} href={`/recipes/${r.id}/`}>
           <figure class="polaroid">
             <span class="tape" aria-hidden="true"></span>
-            <Photo src={r.data.photo} alt={r.data.title} korean={r.data.korean} romanized={r.data.romanized} tone={r.data.status} eager={i === 0} />
+            <Photo src={r.data.photo} alt={r.data.title} korean={r.data.korean} romanized={r.data.romanized} tone={r.data.status} eager />
             <figcaption>{r.data.title}</figcaption>
           </figure>
         </a>
