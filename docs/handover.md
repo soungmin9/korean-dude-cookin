@@ -94,6 +94,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-13 · Homepage "How this works" is now a compact strip: small handwritten label, three
+  one-line steps (Try → Fail → Nail it) in one row on wide screens, less padding. File:
+  `src/pages/index.astro`.
 - 2026-12-13 · Homepage: new **Where I eat in Korea** section under "Fresh off the stove": up to 3
   newest places (by `checked` date) as polaroid cards, chips for what each place page has, an
   "Open the food map" button and a dashed "N spots on my food map" card; a sideways swipe row on

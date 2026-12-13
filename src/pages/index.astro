@@ -61,12 +61,13 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     </div>
   </div>
 
-  <section class="section wrap how">
-    <h2 class="sec-title">How this works</h2>
+  <!-- a compact strip, not a full section: the three steps in one line each -->
+  <section class="wrap how" aria-labelledby="how-title">
+    <h2 class="how-title hand" id="how-title">How this works</h2>
     <ol class="how-list">
-      <li><span class="stamp disaster">Try</span><p>I pick one easy Korean dish and cook it like a normal beginner would.</p></li>
-      <li><span class="stamp edible">Fail</span><p>It usually goes wrong. I write down exactly what went wrong and why.</p></li>
-      <li><span class="stamp nailed">Nail it</span><p>I keep going until it works. Only that version becomes the recipe.</p></li>
+      <li><span class="stamp disaster">Try</span><p>One easy Korean dish, cooked like a beginner.</p></li>
+      <li><span class="stamp edible">Fail</span><p>I write down what went wrong and why.</p></li>
+      <li><span class="stamp nailed">Nail it</span><p>Only the version that works becomes the recipe.</p></li>
     </ol>
   </section>
 
@@ -175,9 +176,14 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
   .run .ko { font-family: var(--ko); }
   @keyframes slide { to { transform: translateX(-50%); } }
 
-  .how-list { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .how-list li { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 26px 24px 18px; box-shadow: 6px 6px 0 var(--ink); }
-  .how-list .stamp { font-size: 22px; margin-bottom: 16px; }
+  .how { padding-block: clamp(28px, 4vw, 48px); }
+  .how-title { font-size: 26px; margin: 0 0 12px; color: var(--pen); }
+  .how-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: how; }
+  .how-list li { position: relative; display: flex; align-items: center; gap: 12px; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 16px; box-shadow: 4px 4px 0 var(--ink); }
+  .how-list .stamp { flex: none; font-size: 16px; }
+  .how-list p { margin: 0; font-size: 15px; line-height: 1.35; }
+  /* little arrows between the steps on wide screens */
+  .how-list li + li::before { content: '→'; position: absolute; left: -8px; z-index: 1; top: 50%; transform: translate(-50%, -50%); font: 700 18px/1 var(--body); color: var(--ink-soft); }
 
   .wall-sec { background: var(--paper-2); border-block: 2px solid var(--ink); }
   /* "Where I eat in Korea": up to 3 restaurant polaroids; a sideways swipe row on phones */
@@ -222,7 +228,8 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     .p0, .p1, .p2 { transform: rotate(var(--r)); }
     .p0 { --r: 2deg; } .p1 { --r: -2.5deg; } .p2 { --r: 1.5deg; }
     .note { display: none; }
-    .how-list { grid-template-columns: minmax(0, 1fr); }
+    .how-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .how-list li + li::before { display: none; }
     .log-row { grid-template-columns: minmax(0, 1fr) auto; }
     .log-ko, .log-n { display: none; }
     .peek, .log-hint { display: none; }
