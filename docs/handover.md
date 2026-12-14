@@ -94,6 +94,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-14 · New recipe **Crab Egg Drop Soup** (게살스프, nailed, ~400 kcal / 25 g protein
+  estimated), `src/content/recipes/crab-egg-drop-soup.mdoc`. Story photo rows with **3 or more photos**
+  now show as small same-size thumbnails, 3 across (used for the ingredient photos at the top);
+  2-photo rows are unchanged. File: `src/styles/story.css`.
 - 2026-12-13 · Homepage "How this works" is now a compact strip: small handwritten label, three
   one-line steps (Try → Fail → Nail it) in one row on wide screens, less padding. File:
   `src/pages/index.astro`.

@@ -44,5 +44,10 @@
 /* photo row: two or three polaroids side by side, stacked on phones */
 .md-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 28px 20px; margin: 32px 0; }
 .md-photos > p { display: contents; }
+/* a row of 3 or more photos (e.g. the ingredients) becomes small, same-size thumbnails, 3 across */
+.md-photos:has(> p:nth-of-type(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 14px; }
+.md-photos:has(> p:nth-of-type(3)) .story-photo { padding: 6px 6px 8px; }
+.md-photos:has(> p:nth-of-type(3)) .story-photo img { aspect-ratio: 4 / 5; object-fit: cover; }
+.md-photos:has(> p:nth-of-type(3)) .story-photo .cap { font-size: 16px; padding-top: 6px; }
 /* a paragraph that only holds a photo shouldn't add its own spacing */
 .story p:has(> .story-photo:only-child) { margin: 0; }
