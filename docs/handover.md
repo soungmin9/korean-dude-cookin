@@ -102,11 +102,13 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-14 · Homepage order: "Where I eat in Korea" now comes before "Mom's Table" (owner's call).
+  File: `src/pages/index.astro`.
 - 2026-12-14 · New section **Mom's Table** (엄마 밥상): his mom's home dinners from above, with
   numbered dots on each dish. Mouse: hover/click a dot for a card; phones: tap opens a bottom sheet
   with ← →; "Show all names" labels every dish; numbered dish cards under the photo.
   Top-down table photos are turned to **landscape** (no up/down in an overhead shot; fits screens better). Pages
-  `/moms-table/` and `/moms-table/<slug>/`, homepage section after "Fresh off the stove", nav and
+  `/moms-table/` and `/moms-table/<slug>/`, homepage section after "Where I eat in Korea", nav and
   footer link, Keystatic "엄마 밥상" collection. First entry: 2026-12-14 dinner. Files:
   `src/content.config.ts`, `keystatic.config.tsx`, `src/lib/meals.ts`,
   `src/components/MealSpread.astro`, `src/pages/moms-table/*`, `src/pages/index.astro`,

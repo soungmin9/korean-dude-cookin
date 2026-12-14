@@ -87,19 +87,6 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     </div>
   </section>
 
-  {latestMeal && (
-    <section class="section wrap mom-sec" aria-labelledby="mom-title">
-      <div class="mom-head">
-        <p class="kicker">What Koreans actually eat at home</p>
-        <h2 class="sec-title" id="mom-title">Mom's <span class="red">Table</span></h2>
-        <p class="mom-lede">A real dinner from my mom's kitchen, {mealDate(latestMeal.data.date)}. Tap a number to see what each dish is.</p>
-      </div>
-      <MealSpread meal={latestMeal} compact>
-        <a class="btn mom-cta" href="/moms-table/">{meals.length > 1 ? `See all ${meals.length} dinners` : "More from Mom's Table"}</a>
-      </MealSpread>
-    </section>
-  )}
-
   {places.length > 0 && (
     <section class="section wrap eat-sec" aria-labelledby="eat-title">
       <div class="eat-head">
@@ -124,6 +111,19 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
           <span class="hand">and more every time I eat out →</span>
         </a>
       </div>
+    </section>
+  )}
+
+  {latestMeal && (
+    <section class="section wrap mom-sec" aria-labelledby="mom-title">
+      <div class="mom-head">
+        <p class="kicker">What Koreans actually eat at home</p>
+        <h2 class="sec-title" id="mom-title">Mom's <span class="red">Table</span></h2>
+        <p class="mom-lede">A real dinner from my mom's kitchen, {mealDate(latestMeal.data.date)}. Tap a number to see what each dish is.</p>
+      </div>
+      <MealSpread meal={latestMeal} compact>
+        <a class="btn mom-cta" href="/moms-table/">{meals.length > 1 ? `See all ${meals.length} dinners` : "More from Mom's Table"}</a>
+      </MealSpread>
     </section>
   )}
 
