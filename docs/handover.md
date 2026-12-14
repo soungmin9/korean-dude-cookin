@@ -41,7 +41,10 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
    English post. Follow [post-check.md](post-check.md): never invent details, flag guessed numbers,
    avoid AI phrasing, keep his jokes. Resize photos to 1600px on the long side, JPEG quality ~82
    (`sharp`, `.rotate()` first). Chat apps send photos already shrunk to ~2000px; ask for originals
-   only if needed. Show him the local page before publishing.
+   only if needed. Show him the local page before publishing. **After a new post is live:** ask
+   Google to index it (Search Console > URL inspection > Request indexing) and make 1–2 Pinterest
+   pins (Easy Korean Recipes for wins, Korean Cooking Fails for fails). Both need his browser login
+   (Claude in Chrome).
 2. **Online admin**: https://koreandudecookin.com/keystatic, GitHub login, saves straight to `main`.
    So **always `git pull` before you start**: posts may have arrived from the website.
 3. **Writing tool** in `tools/writer/` (local web app on http://127.0.0.1:4400, Korean UI,
