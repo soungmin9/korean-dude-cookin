@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import MealSpread from '../../components/MealSpread.astro';
+import { getMeals, mealDate, mealDateShort } from '../../lib/meals';
+import { tilt } from '../../lib/recipes';
+
+const meals = await getMeals();
+const [latest, ...earlier] = meals;
+const desc = "Real Korean home dinners my mom cooks, photographed from above. Tap the numbered dots to see what each dish is, how to say it and how spicy it is.";
+---
+<Base title="Mom's Table" description={desc}>
+  <header class="wrap head">
+    <p class="kicker">What Koreans actually eat at home</p>
+    <h1 class="title">Mom's <span class="red">Table</span> <span class="ko title-ko" lang="ko">엄마 밥상</span></h1>
+    <p class="lede">My mom cooks, I take the photo. No styling, no restaurant plating: just the rice, soup and side dishes that show up on a normal night. Every dish has a number you can tap to see what it is.</p>
+  </header>
+
+  {latest ? (
+    <section class="wrap latest" aria-labelledby="latest-title">
+      <div class="latest-head">
+        <p class="date hand">{mealDate(latest.data.date)}</p>
+        <h2 class="latest-title" id="latest-title"><a href={`/moms-table/${latest.id}/`}>{latest.data.title}</a></h2>
+        {latest.data.note && <p class="note hand">“{latest.data.note}”</p>}
+      </div>
+      <MealSpread meal={latest} eager />
+    </section>
+  ) : (
+    <section class="wrap empty"><p class="hand">The first dinner is on its way.</p></section>
+  )}
+
+  {earlier.length > 0 && (
+    <section class="section wrap" aria-labelledby="earlier-title">
+      <h2 class="sec-title" id="earlier-title">Earlier dinners</h2>
+      <div class="grid">
+        {earlier.map((m) => (
+          <a class="old" href={`/moms-table/${m.id}/`} style={`--tilt:${tilt(m.id).toFixed(2)}deg`}>
+            <figure class="polaroid">
+              <span class="tape" aria-hidden="true"></span>
+              <Image src={m.data.photos[0].photo} alt={m.data.photos[0].alt} widths={[360, 720]} sizes="(max-width: 600px) 90vw, 360px" class="old-img" />
+              <figcaption>
+                <span class="old-date">{mealDateShort(m.data.date)}</span>
+                <span class="old-title">{m.data.title}</span>
+                <span class="old-ko ko" lang="ko">{m.data.dishes.map((x) => x.korean).join(' · ')}</span>
+              </figcaption>
+            </figure>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .head { padding-block: clamp(40px, 6vw, 80px) 28px; }
+  .title { font-size: clamp(52px, 9vw, 120px); }
+  .red { color: var(--red); }
+  .title-ko { display: inline-block; font-size: 0.38em; color: var(--ink-soft); vertical-align: middle; transform: rotate(-4deg); margin-left: 8px; }
+  .lede { font-size: clamp(17px, 1.5vw, 20px); max-width: 56ch; margin-top: 16px; }
+  .latest { padding-bottom: clamp(40px, 6vw, 80px); }
+  .latest-head { margin-bottom: 30px; }
+  .date { font-size: 26px; margin: 0; }
+  .latest-title { font-size: clamp(34px, 5vw, 60px); }
+  .latest-title a { text-decoration: none; }
+  .latest-title a:hover { text-decoration: underline wavy var(--red) 3px; text-underline-offset: 8px; }
+  .note { font-size: 26px; margin: 8px 0 0; transform: rotate(-1deg); transform-origin: left; }
+  .empty { padding-block: 40px 80px; font-size: 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 44px 32px; margin-top: 36px; }
+  .old { text-decoration: none; transform: rotate(var(--tilt)); transition: transform 0.25s; display: block; }
+  .old:hover, .old:focus-visible { transform: rotate(0) translateY(-6px); }
+  .polaroid { margin: 0; }
+  .old-img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  figcaption { display: grid; gap: 2px; }
+  .old-date { font-size: 20px; color: var(--pen); }
+  .old-title { font: 400 24px/1.05 var(--display); color: var(--ink); }
+  .old-ko { font-size: 17px; color: var(--ink-soft); }
+</style>

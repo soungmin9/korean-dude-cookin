@@ -1,0 +1,363 @@
+---
+/* A dinner photo with a numbered dot on each dish ("hotspots") and a numbered menu under it.
+   - Mouse: hovering a dot (or its menu row) opens that dish's card; clicking keeps it open.
+   - Touch / narrow screens: tapping a dot opens the card as a sheet at the bottom of the screen,
+     with ← → to walk through the dishes.
+   - Without JavaScript the menu still lists every dish, and hovering a dot still shows its card.
+   Card text is in the HTML, so search engines read it too. */
+import { Image } from 'astro:assets';
+import { getEntries } from 'astro:content';
+import { PANTRY } from '../data/pantry';
+import { KIND_LABEL, SPICY_LABEL, type Meal } from '../lib/meals';
+
+interface Props {
+  meal: Meal;
+  /** smaller version for the home page */
+  compact?: boolean;
+  /** load the photo right away (top of the page) */
+  eager?: boolean;
+}
+const { meal, compact = false, eager = false } = Astro.props;
+const d = meal.data;
+const uid = `ms-${meal.id}`;
+const dishes = d.dishes.map((x, i) => ({ ...x, n: i + 1 }));
+const recipeIds = [...new Set(dishes.map((x) => x.recipe).filter((x): x is string => !!x))];
+const recipes = recipeIds.length ? (await getEntries(recipeIds.map((id) => ({ collection: 'recipes' as const, id })))).filter(Boolean) : [];
+const recipeTitle = new Map(recipes.map((r) => [r.id, r.data.title]));
+const pantryName = new Map(PANTRY.map((p) => [p.id, p.name]));
+const photoWidth = compact ? 960 : 1040;
+---
+<div class:list={['spread', { compact }]} data-spread id={uid}>
+  <div class="photos">
+    {d.photos.map((p, pi) => (
+      <figure class="table">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="frame">
+          <Image
+            src={p.photo}
+            alt={p.alt}
+            widths={[photoWidth, Math.min(photoWidth * 2, p.photo.width)]}
+            sizes={`(max-width: 1100px) 92vw, ${photoWidth}px`}
+            loading={eager && pi === 0 ? 'eager' : 'lazy'}
+            fetchpriority={eager && pi === 0 ? 'high' : undefined}
+            class="table-img"
+          />
+          {dishes.filter((x) => (x.onPhoto ?? 1) === pi + 1).map((x) => (
+            <div
+              class="spot"
+              data-n={x.n}
+              data-side={x.x > 52 ? 'left' : 'right'}
+              data-v={x.y > 58 ? 'up' : 'down'}
+              style={`--x:${x.x}%;--y:${x.y}%;--i:${x.n}`}
+            >
+              <button class="dot" type="button" aria-expanded="false" aria-controls={`${uid}-c${x.n}`} aria-label={`${x.n}. ${x.name}, ${x.korean}`}>
+                <span aria-hidden="true">{x.n}</span>
+              </button>
+              <span class="tag" aria-hidden="true"><span class="ko">{x.korean}</span> {x.name}</span>
+              <div class="card" id={`${uid}-c${x.n}`} role="group" aria-label={x.name}>
+                <div class="card-top">
+                  <span class={`kind k-${x.kind}`}>{KIND_LABEL[x.kind]}</span>
+                  <span class="heat" title={SPICY_LABEL[x.spicy ?? 0]}>
+                    {x.spicy ? <>{'🌶️'.repeat(x.spicy)}<span class="sr">{SPICY_LABEL[x.spicy]}</span></> : <span class="mild">{SPICY_LABEL[0]}</span>}
+                  </span>
+                  <button class="x" type="button" aria-label="Close">×</button>
+                </div>
+                <p class="card-ko ko" lang="ko">{x.korean}</p>
+                <p class="card-name">{x.name}</p>
+                <p class="card-say"><i>{x.romanized}</i>{x.say && <> · say “{x.say}”</>}</p>
+                <p class="card-about">{x.about}</p>
+                {x.mom && <p class="card-mom hand">Mom's way: {x.mom}</p>}
+                {x.tastes?.length ? <ul class="tastes" aria-label="Tastes">{x.tastes.map((t) => <li>{t}</li>)}</ul> : null}
+                {(x.pantry || x.recipe) && (
+                  <p class="card-links">
+                    {x.pantry && pantryName.has(x.pantry) && <a href={`/pantry/#${x.pantry}`}>About {pantryName.get(x.pantry)!.toLowerCase()} →</a>}
+                    {x.recipe && recipeTitle.has(x.recipe) && <a href={`/recipes/${x.recipe}/`}>My recipe: {recipeTitle.get(x.recipe)} →</a>}
+                  </p>
+                )}
+                <div class="card-nav">
+                  <button class="prev" type="button" aria-label="Previous dish">←</button>
+                  <span>{x.n} / {dishes.length}</span>
+                  <button class="next" type="button" aria-label="Next dish">→</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </figure>
+    ))}
+    <div class="under">
+      <button class="names" type="button" aria-pressed="false">
+        <span class="names-on">Show all names</span><span class="names-off">Hide names</span>
+      </button>
+      <p class="menu-hint hand"><span class="h-mouse">hover a number on the photo</span><span class="h-touch">tap a number on the photo</span> ↑</p>
+    </div>
+  </div>
+
+  <div class="menu-card">
+    <p class="menu-kicker hand">What's on the table</p>
+    <ol class="menu">
+      {dishes.map((x) => (
+        <li>
+          <button class="row" type="button" data-n={x.n} aria-controls={`${uid}-c${x.n}`}>
+            <span class="row-n" aria-hidden="true">{x.n}</span>
+            <span class="row-text">
+              <span class="row-name">{x.name}</span>
+              <span class="row-ko ko" lang="ko">{x.korean}</span>
+              {!compact && <span class="row-about">{x.about.split(/(?<=\.)\s/)[0]}</span>}
+            </span>
+            <span class="row-heat" aria-label={SPICY_LABEL[x.spicy ?? 0]}>{x.spicy ? '🌶️'.repeat(x.spicy) : ''}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <slot />
+  </div>
+</div>
+
+<style>
+  /* photo on top (landscape works best), the numbered menu underneath */
+  .spread { display: grid; gap: clamp(28px, 4vw, 48px); max-width: 1040px; }
+  .spread.compact { max-width: 960px; }
+
+  /* the photo, taped to the page like everything else on the site */
+  .photos { position: relative; display: grid; gap: 28px; }
+  .table { position: relative; margin: 0; background: var(--card); padding: 12px; transform: rotate(-1deg); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 22px 40px -20px rgba(40, 25, 10, 0.55); }
+  .table:nth-child(even) { transform: rotate(1deg); }
+  .table .tape { top: -14px; left: 50%; transform: translateX(-50%) rotate(-3deg); z-index: 2; }
+  .frame { position: relative; }
+  .table-img { width: 100%; height: auto; display: block; background: var(--paper-2); }
+
+  /* numbered dots */
+  .spot { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; z-index: 3; }
+  .spot:hover, .spot.open, .spot:focus-within { z-index: 6; }
+  .dot {
+    position: absolute; left: 0; top: 0; translate: -50% -50%; z-index: 2;
+    width: 40px; height: 40px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center;
+    font: 400 19px/1 var(--display); color: var(--ink);
+    background: #fffdf8; border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: background 0.18s, color 0.18s, transform 0.18s;
+  }
+  .dot span { translate: 0 1px; }
+  /* a soft ring that breathes so people notice the dots are tappable */
+  .dot::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid rgba(255, 253, 248, 0.9); box-shadow: 0 0 0 2px rgba(224, 69, 42, 0.55); animation: ring 2.4s ease-out infinite; animation-delay: calc(var(--i) * 0.35s); pointer-events: none; }
+  @keyframes ring { 0% { transform: scale(0.75); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+  .spot:hover .dot, .spot.open .dot, .spot.hl .dot, .dot:focus-visible { background: var(--red); color: #fff; transform: scale(1.12) rotate(-6deg); }
+  .spot.open .dot::before, .spot:hover .dot::before { animation: none; opacity: 0; }
+
+  /* name tags ("Show all names") */
+  .tag {
+    position: absolute; top: 0; translate: 0 -50%; white-space: nowrap; pointer-events: none;
+    font: 700 13px/1 var(--body); background: var(--ink); color: var(--paper);
+    padding: 6px 10px 6px 26px; border-radius: 999px; opacity: 0; transition: opacity 0.2s, translate 0.2s;
+  }
+  .tag .ko { font-size: 15px; color: #ffd36b; margin-right: 2px; }
+  .spot[data-side='right'] .tag { left: 4px; }
+  .spot[data-side='left'] .tag { right: 4px; padding: 6px 26px 6px 10px; }
+  .names-shown .tag { opacity: 1; }
+  .names-shown .spot.open .tag, .names-shown .spot:hover .tag { opacity: 0; }
+
+  /* the dish card: an index card pinned next to the dot */
+  .card {
+    position: absolute; width: min(300px, 74vw); padding: 16px 18px 14px;
+    background: var(--card); border: 2px solid var(--ink); border-radius: 6px;
+    box-shadow: 6px 6px 0 var(--ink);
+    background-image: linear-gradient(transparent 31px, rgba(36, 71, 209, 0.12) 31px, rgba(36, 71, 209, 0.12) 32px, transparent 32px);
+    background-size: 100% 32px; background-position: 0 66px; background-repeat: repeat-y;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(6px) rotate(var(--tilt, -1.2deg)) scale(0.96);
+    transition: opacity 0.18s, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3), visibility 0s 0.2s;
+  }
+  .card::before { content: ''; position: absolute; top: -12px; left: 34px; width: 70px; height: 22px; background: var(--tape); transform: rotate(-4deg); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%); }
+  .spot[data-side='right'] .card { left: 30px; }
+  .spot[data-side='left'] .card { right: 30px; --tilt: 1.2deg; }
+  .spot[data-v='down'] .card { top: -26px; }
+  .spot[data-v='up'] .card { bottom: -26px; }
+  .spot.open .card { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+  @media (hover: hover) and (min-width: 701px) {
+    .spot:hover .card { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+  }
+
+  .card p { margin: 0; }
+  .card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .kind { font: 700 12px/1 var(--body); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 9px; border-radius: 999px; border: 2px solid var(--ink); background: #ffe680; }
+  .k-soup { background: #c8eac2; } .k-kimchi { background: #ffc4b5; } .k-rice { background: #fff; } .k-main { background: #ffd8a8; }
+  .heat { font-size: 14px; letter-spacing: -2px; }
+  .mild { font: 700 12px/1 var(--body); color: var(--ink-soft); letter-spacing: 0; }
+  .x { margin-left: auto; display: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); font: 700 22px/1 var(--body); padding: 0; }
+  .card-ko { font-size: 38px; line-height: 1; }
+  .card-name { font: 400 22px/1.05 var(--display); margin-top: 4px !important; }
+  .card-say { font-size: 14px; color: var(--ink-soft); margin-top: 4px !important; }
+  .card-about { font-size: 15px; line-height: 1.5; margin-top: 10px !important; }
+  .card-mom { font-size: 21px; line-height: 1.15; margin-top: 8px !important; }
+  .tastes { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0 0; }
+  .tastes li { font: 700 12px/1 var(--body); padding: 5px 9px; border-radius: 4px; background: var(--paper-2); }
+  .card-links { display: grid; gap: 4px; margin-top: 12px !important; font: 700 14px/1.3 var(--body); }
+  .card-links a { color: var(--pen); }
+  .card-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 2px dashed rgba(27, 24, 20, 0.18); font: 600 18px/1 var(--hand); color: var(--ink-soft); }
+  .card-nav button { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); font: 700 16px/1 var(--body); padding: 0; }
+  .card-nav button:hover { background: #ffe680; }
+
+  .names {
+    justify-self: start; min-height: 40px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 999px;
+    background: var(--card); font: 700 14px/1 var(--body); box-shadow: 3px 3px 0 var(--ink); margin-top: -8px;
+  }
+  .names[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .names-off, .names[aria-pressed='true'] .names-on { display: none; }
+  .names[aria-pressed='true'] .names-off { display: inline; }
+
+  /* the menu beside the photo, like a handwritten "tonight's menu" card */
+  .under { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: -6px; }
+  .menu-hint { font-size: 22px; margin: 0; }
+  .h-touch { display: none; }
+  @media (hover: none) { .h-mouse { display: none; } .h-touch { display: inline; } }
+
+  /* the menu: one small numbered card per dish, in a row under the photo */
+  .menu-kicker { font-size: 30px; margin: 0 0 14px; transform: rotate(-2deg); transform-origin: left; }
+  /* flex, not grid: a short last row stretches to fill the width instead of leaving a lone card */
+  .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+  .menu li { display: flex; flex: 1 1 190px; }
+  .row {
+    width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 6px 10px; align-content: start;
+    text-align: left; background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 14px 14px 12px;
+    box-shadow: 4px 4px 0 var(--ink); transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+  }
+  .row:hover, .row.hl, .row[aria-expanded='true'] { background: #fff8e3; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  .row-n { grid-row: 1; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--ink); font: 400 16px/1 var(--display); background: var(--card); transition: background 0.18s, color 0.18s; }
+  .row:hover .row-n, .row.hl .row-n, .row[aria-expanded='true'] .row-n { background: var(--red); color: #fff; }
+  .row-heat { grid-row: 1; grid-column: 2; justify-self: end; align-self: center; font-size: 14px; letter-spacing: -2px; }
+  .row-text { grid-column: 1 / -1; display: grid; gap: 2px; align-content: start; }
+  .row-name { font: 400 21px/1.05 var(--display); }
+  .row-ko { font-size: 20px; color: var(--ink-soft); }
+  .row-about { font-size: 14px; color: var(--ink-soft); line-height: 1.4; margin-top: 6px; }
+
+  /* dots pop in when the photo scrolls into view (only when JS is on, so they never stay hidden) */
+  .js-ready .spot .dot { opacity: 0; transform: scale(0.3); }
+  .js-ready.in .spot .dot { opacity: 1; transform: none; transition: opacity 0.3s, transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); transition-delay: calc(var(--i) * 90ms); }
+  .js-ready.in .spot:hover .dot, .js-ready.in .spot.open .dot, .js-ready.in .spot.hl .dot { transform: scale(1.12) rotate(-6deg); transition-delay: 0s; }
+
+  /* phones: the card becomes a sheet at the bottom of the screen */
+  @media (max-width: 700px) {
+    .dot { width: 34px; height: 34px; font-size: 16px; }
+    /* a fixed sheet inside a rotated parent would be placed relative to that parent */
+    .table, .table:nth-child(even) { transform: none; }
+    .spot.open { z-index: 45; }
+    .table { padding: 8px; }
+    .card, .spot[data-side] .card {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; top: auto; width: auto; max-height: 70vh; overflow-y: auto;
+      z-index: 45; --tilt: 0deg; transform: translateY(30px); box-shadow: 0 -2px 0 var(--ink), 0 20px 60px -10px rgba(0, 0, 0, 0.5);
+    }
+    .spot.open .card { transform: none; }
+    .x { display: inline-block; }
+    .tag { font-size: 11px; padding-block: 5px; }
+    .tag .ko { font-size: 13px; }
+    /* phones: a compact list, number + name on one line */
+    .menu { flex-direction: column; gap: 10px; }
+    .menu li { flex: none; }
+    .row { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; padding: 10px 12px; box-shadow: 3px 3px 0 var(--ink); }
+    .row-text { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+    .row-heat { grid-column: 3; }
+    .row-name { font-size: 19px; }
+    .row-ko { font-size: 17px; }
+    .row-about { display: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-spread]').forEach((root) => {
+    const spots = [...root.querySelectorAll<HTMLElement>('.spot')].sort((a, b) => +a.dataset.n! - +b.dataset.n!);
+    const rows = [...root.querySelectorAll<HTMLButtonElement>('.row')];
+    const names = root.querySelector<HTMLButtonElement>('.names');
+    const phone = window.matchMedia('(max-width: 700px)');
+    let open: HTMLElement | null = null;
+
+    const spotOf = (n: number) => spots.find((s) => +s.dataset.n! === n);
+    const rowOf = (n: number) => rows.find((r) => +r.dataset.n! === n);
+
+    const close = () => {
+      if (!open) return;
+      open.classList.remove('open');
+      open.querySelector('.dot')?.setAttribute('aria-expanded', 'false');
+      rowOf(+open.dataset.n!)?.setAttribute('aria-expanded', 'false');
+      open = null;
+    };
+    const show = (n: number, focusCard = false) => {
+      const s = spotOf(n);
+      if (!s) return;
+      if (open !== s) close();
+      open = s;
+      s.classList.add('open');
+      s.querySelector('.dot')?.setAttribute('aria-expanded', 'true');
+      rowOf(n)?.setAttribute('aria-expanded', 'true');
+      if (focusCard) s.querySelector<HTMLButtonElement>(phone.matches ? '.x' : '.next')?.focus({ preventScroll: true });
+      // phones: the sheet covers the bottom of the screen, so move the page until the dish sits above it
+      if (phone.matches) {
+        requestAnimationFrame(() => {
+          const sheet = s.querySelector<HTMLElement>('.card')!.offsetHeight;
+          const room = window.innerHeight - sheet - 24;
+          const top = s.getBoundingClientRect().top;
+          if (top < 90 || top > room - 30) window.scrollBy({ top: top - Math.max(90, room * 0.55), behavior: 'smooth' });
+        });
+      }
+    };
+    const step = (by: number) => {
+      if (!open) return;
+      const i = spots.indexOf(open);
+      const next = spots[(i + by + spots.length) % spots.length];
+      show(+next.dataset.n!);
+      next.querySelector<HTMLButtonElement>(by > 0 ? '.next' : '.prev')?.focus({ preventScroll: true });
+    };
+
+    spots.forEach((s) => {
+      const n = +s.dataset.n!;
+      s.querySelector('.dot')!.addEventListener('click', (e) => {
+        e.stopPropagation();
+        open === s ? close() : show(n);
+      });
+      s.querySelector('.x')?.addEventListener('click', (e) => { e.stopPropagation(); close(); });
+      s.querySelector('.prev')?.addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+      s.querySelector('.next')?.addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+      s.querySelector('.card')?.addEventListener('click', (e) => e.stopPropagation());
+      // hovering a dot lights up its menu row
+      s.addEventListener('mouseenter', () => rowOf(n)?.classList.add('hl'));
+      s.addEventListener('mouseleave', () => rowOf(n)?.classList.remove('hl'));
+    });
+
+    rows.forEach((r) => {
+      const n = +r.dataset.n!;
+      r.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (open === spotOf(n)) return close();
+        show(n, true);
+        // on narrow screens the photo is above the menu: bring the dot into view (the sheet is fixed anyway)
+        // the photo is above the menu: bring the dot into view (on phones the sheet logic in show() does it)
+        if (!phone.matches) spotOf(n)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+      r.addEventListener('mouseenter', () => spotOf(n)?.classList.add('hl'));
+      r.addEventListener('mouseleave', () => spotOf(n)?.classList.remove('hl'));
+    });
+
+    names?.addEventListener('click', () => {
+      const on = root.classList.toggle('names-shown');
+      names.setAttribute('aria-pressed', String(on));
+    });
+
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => {
+      if (!open) return;
+      if (e.key === 'Escape') { const s = open; close(); s.querySelector<HTMLButtonElement>('.dot')?.focus(); }
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+
+    // dots pop in once the photo is on screen
+    root.classList.add('js-ready');
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) { root.classList.add('in'); io.disconnect(); }
+    }, { threshold: 0.25 });
+    io.observe(root.querySelector('.photos')!);
+    // safety: never leave the dots hidden (background tab, odd browsers)
+    window.setTimeout(() => root.classList.add('in'), 2500);
+  });
+</script>

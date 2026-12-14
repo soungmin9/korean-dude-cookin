@@ -34,6 +34,11 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   - `src/pages/recipes/[id].astro`: recipe page and Google recipe data (JSON-LD)
   - `src/layouts/Base.astro`: head tags (share image, Pinterest verification)
   - `scripts/check-posts.mjs`: the checker; `docs/post-check.md`: the review checklist
+  - `src/content/meals/<date>-dinner.mdoc`: **Mom's Table** (/moms-table/), his mom's home meals.
+    He sends 1–2 photos and the dish names; photo goes in `src/assets/meals/<slug>/`. Each dish
+    gets a numbered dot (`x`/`y` = % from the photo's top-left; check the placement in the
+    preview) and a short card. `about` is general info about the dish only; never invent what
+    mom put in. `mom:` is only for things he told you. Component: `src/components/MealSpread.astro`.
 
 ## Three ways to write a post
 
@@ -97,6 +102,15 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-14 · New section **Mom's Table** (엄마 밥상): his mom's home dinners from above, with
+  numbered dots on each dish. Mouse: hover/click a dot for a card; phones: tap opens a bottom sheet
+  with ← →; "Show all names" labels every dish; numbered dish cards under the photo.
+  Top-down table photos are turned to **landscape** (no up/down in an overhead shot; fits screens better). Pages
+  `/moms-table/` and `/moms-table/<slug>/`, homepage section after "Fresh off the stove", nav and
+  footer link, Keystatic "엄마 밥상" collection. First entry: 2026-12-14 dinner. Files:
+  `src/content.config.ts`, `keystatic.config.tsx`, `src/lib/meals.ts`,
+  `src/components/MealSpread.astro`, `src/pages/moms-table/*`, `src/pages/index.astro`,
+  `src/layouts/Base.astro`.
 - 2026-12-14 · New recipe **Crab Egg Drop Soup** (게살스프, nailed, ~400 kcal / 25 g protein
   estimated), `src/content/recipes/crab-egg-drop-soup.mdoc`. Story photo rows with **3 or more photos**
   now show as small same-size thumbnails, 3 across (used for the ingredient photos at the top);

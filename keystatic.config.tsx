@@ -30,6 +30,7 @@ const CATEGORY_OPTIONS = [
 
 const PHOTOS = { directory: 'src/assets/recipes', publicPath: '../../assets/recipes/' };
 const PLACE_PHOTOS = { directory: 'src/assets/places', publicPath: '../../assets/places/' };
+const MEAL_PHOTOS = { directory: 'src/assets/meals', publicPath: '../../assets/meals/' };
 
 /** the verdict stamp on a restaurant (same idea as Nailed / Edible / Disaster on recipes) */
 const VERDICT_OPTIONS = [
@@ -331,6 +332,82 @@ export default config({
         ),
         tips: fields.array(fields.text({ label: '팁 (영어)' }), { label: '외국인 팁', itemLabel: (p) => p.value || '새 팁' }),
         recipes: fields.multiRelationship({ label: '관련 레시피', description: '집에서 만들어 볼 수 있는 레시피를 연결해요.', collection: 'recipes' }),
+      },
+    }),
+
+    meals: collection({
+      label: '엄마 밥상 (Mom\'s Table)',
+      slugField: 'title',
+      path: 'src/content/meals/*',
+      format: { contentField: 'content' },
+      entryLayout: 'form',
+      columns: ['title', 'date'],
+      schema: {
+        title: fields.slug({
+          name: { label: '제목 (영어)', description: '예: Bean sprout soup night. 사이트에 제목으로 보여요.' },
+          slug: { label: '페이지 주소', description: '예: 2026-12-14-dinner → koreandudecookin.com/moms-table/2026-12-14-dinner/' },
+        }),
+        content: fields.markdoc({
+          label: '본문 (선택)',
+          description: '하고 싶은 이야기가 있으면 (영어). 비워둬도 돼요.',
+          extension: 'mdoc',
+          options: { heading: [2, 3], image: MEAL_PHOTOS, table: false, codeBlock: false },
+          components: storyComponents,
+        }),
+        draft: fields.checkbox({ label: '아직 숨기기 (초안)', defaultValue: false }),
+        date: fields.date({ label: '날짜', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
+        meal: fields.select({
+          label: '끼니',
+          options: [
+            { label: '아침', value: 'breakfast' },
+            { label: '점심', value: 'lunch' },
+            { label: '저녁', value: 'dinner' },
+          ],
+          defaultValue: 'dinner',
+        }),
+        description: fields.text({ label: '짧은 소개 (영어)', description: '구글 검색 결과와 링크 미리보기에 보여요.', multiline: true, validation: { isRequired: true } }),
+        note: fields.text({ label: '내 한마디 (영어, 선택)', description: '사진 옆에 손글씨로 보여요.' }),
+        photos: fields.array(
+          fields.object({
+            photo: fields.image({ label: '사진', ...MEAL_PHOTOS, validation: { isRequired: true } }),
+            alt: fields.text({ label: '사진 설명 (영어)', description: '눈이 안 보이는 사람과 구글을 위한 설명', validation: { isRequired: true } }),
+          }),
+          { label: '밥상 사진 (1~2장)', itemLabel: (p) => p.fields.alt.value || '사진' },
+        ),
+        dishes: fields.array(
+          fields.object({
+            name: fields.text({ label: '음식 이름 (영어)', description: '예: Soybean sprout soup', validation: { isRequired: true } }),
+            korean: fields.text({ label: '음식 이름 (한글)', validation: { isRequired: true } }),
+            romanized: fields.text({ label: '로마자', description: '예: kongnamul-guk', validation: { isRequired: true } }),
+            say: fields.text({ label: '읽는 법 (선택)', description: '예: kong-nah-mool-gook' }),
+            kind: fields.select({
+              label: '종류',
+              options: [
+                { label: '밥', value: 'rice' },
+                { label: '국·찌개', value: 'soup' },
+                { label: '김치', value: 'kimchi' },
+                { label: '반찬', value: 'side' },
+                { label: '메인', value: 'main' },
+                { label: '기타', value: 'other' },
+              ],
+              defaultValue: 'side',
+            }),
+            about: fields.text({ label: '어떤 음식인지 (영어)', description: '일반적인 설명. 엄마가 실제로 넣은 재료를 지어내지 않기.', multiline: true, validation: { isRequired: true } }),
+            mom: fields.text({ label: '엄마 버전 한 줄 (영어, 선택)', description: '내가 아는 엄마만의 특징이 있을 때만', multiline: true }),
+            spicy: fields.integer({ label: '매운 정도 (0~3)', defaultValue: 0 }),
+            tastes: fields.array(fields.text({ label: '맛 (영어)' }), { label: '맛 꼬리표', description: '예: Savory, Sweet, Crunchy', itemLabel: (p) => p.value || '맛' }),
+            onPhoto: fields.integer({ label: '몇 번째 사진에 있는지', defaultValue: 1 }),
+            x: fields.number({ label: '점 위치: 왼쪽에서 % (0~100)', validation: { isRequired: true } }),
+            y: fields.number({ label: '점 위치: 위에서 % (0~100)', validation: { isRequired: true } }),
+            pantry: fields.select({
+              label: 'Pantry 101 연결 (선택)',
+              options: [{ label: '— 없음 —', value: '' }, ...PANTRY.map((p) => ({ label: `${p.korean} (${p.name})`, value: p.id }))],
+              defaultValue: '',
+            }),
+            recipe: fields.relationship({ label: '내 레시피 연결 (선택)', collection: 'recipes' }),
+          }),
+          { label: '음식 (사진 위 번호 순서)', itemLabel: (p) => `${p.fields.korean.value || '새 음식'} · ${p.fields.name.value}` },
+        ),
       },
     }),
   },

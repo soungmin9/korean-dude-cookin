@@ -115,4 +115,41 @@ const places = defineCollection({
     }),
 });
 
-export const collections = { recipes, places };
+/* "Mom's Table" (/moms-table/): photos of dinners the owner's mom cooked.
+   Each dish gets a numbered dot on the photo (x/y in % of the photo) and a short card.
+   Dish facts are general ("what this dish is"), never guesses about how mom made it;
+   anything mom-specific goes in `mom`, and only when the owner said it. */
+const meals = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdoc}', base: './src/content/meals' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      draft: z.boolean().default(false),
+      date: z.coerce.date(),
+      meal: z.enum(['breakfast', 'lunch', 'dinner']).catch('dinner'),
+      description: z.string(),
+      note: z.string().nullish(),
+      photos: z.array(z.object({ photo: image(), alt: z.string() })).min(1),
+      dishes: z.array(
+        z.object({
+          name: z.string(),
+          korean: z.string(),
+          romanized: z.string(),
+          say: z.string().nullish(),
+          kind: z.enum(['rice', 'soup', 'kimchi', 'side', 'main', 'other']).catch('side'),
+          about: z.string(),
+          mom: z.string().nullish(),
+          spicy: z.number().int().min(0).max(3).catch(0),
+          tastes: z.array(z.string()).nullish(),
+          // which photo (1 = first) and where on it, in % from the top-left corner
+          onPhoto: z.number().int().min(1).catch(1),
+          x: z.number().min(0).max(100),
+          y: z.number().min(0).max(100),
+          pantry: z.string().nullish(),
+          recipe: z.string().nullish(),
+        }),
+      ),
+    }),
+});
+
+export const collections = { recipes, places, meals };

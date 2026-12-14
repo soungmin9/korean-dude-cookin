@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Photo from '../components/Photo.astro';
 import PlaceCard from '../components/PlaceCard.astro';
+import MealSpread from '../components/MealSpread.astro';
+import { getMeals, mealDate } from '../lib/meals';
 import { getRecipes, getStats, plural, RESULT_LABEL } from '../lib/recipes';
 import { getPlaces } from '../lib/places';
 
@@ -12,6 +14,8 @@ const pile = recipes.slice(0, 3);
 // newest restaurant visits first (by the date the facts were checked)
 const allPlaces = await getPlaces();
 const places = [...allPlaces].sort((a, b) => +b.data.checked - +a.data.checked).slice(0, 3);
+const meals = await getMeals();
+const latestMeal = meals[0];
 const latestWorking = recipes.find((r) => r.data.ingredients?.length) ?? recipes[0];
 const marquee = recipes.flatMap((r) => [r.data.romanized.toUpperCase(), r.data.korean]);
 const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
@@ -82,6 +86,19 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
       </div>
     </div>
   </section>
+
+  {latestMeal && (
+    <section class="section wrap mom-sec" aria-labelledby="mom-title">
+      <div class="mom-head">
+        <p class="kicker">What Koreans actually eat at home</p>
+        <h2 class="sec-title" id="mom-title">Mom's <span class="red">Table</span></h2>
+        <p class="mom-lede">A real dinner from my mom's kitchen, {mealDate(latestMeal.data.date)}. Tap a number to see what each dish is.</p>
+      </div>
+      <MealSpread meal={latestMeal} compact>
+        <a class="btn mom-cta" href="/moms-table/">{meals.length > 1 ? `See all ${meals.length} dinners` : "More from Mom's Table"}</a>
+      </MealSpread>
+    </section>
+  )}
 
   {places.length > 0 && (
     <section class="section wrap eat-sec" aria-labelledby="eat-title">
@@ -185,6 +202,10 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
   /* little arrows between the steps on wide screens */
   .how-list li + li::before { content: '→'; position: absolute; left: -8px; z-index: 1; top: 50%; transform: translate(-50%, -50%); font: 700 18px/1 var(--body); color: var(--ink-soft); }
 
+  .mom-head { margin-bottom: 36px; max-width: 640px; }
+  .mom-head .red { color: var(--red); }
+  .mom-lede { font-size: 18px; margin: 12px 0 0; }
+  .mom-cta { margin-top: 24px; }
   .wall-sec { background: var(--paper-2); border-block: 2px solid var(--ink); }
   /* "Where I eat in Korea": up to 3 restaurant polaroids; a sideways swipe row on phones */
   .eat-head { display: flex; justify-content: space-between; align-items: end; gap: 24px 40px; flex-wrap: wrap; margin-bottom: 44px; }
