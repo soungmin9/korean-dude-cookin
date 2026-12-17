@@ -102,6 +102,8 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-17 · New place **Chobap Jieum** (초밥지음, sushi, Hwajeong, Goyang; verdict solid). His 3 photos; menu, prices and hours from Diningcode and recent blog reviews because Naver Map is blocked for the browser tool. Omakase price ₩24,000 (one review said ₩18,000). Files: `src/content/places/chobap-jieum.mdoc`, `src/assets/places/chobap-jieum/`.
+
 - 2026-12-14 · Homepage order: "Where I eat in Korea" now comes before "Mom's Table" (owner's call).
   File: `src/pages/index.astro`.
 - 2026-12-14 · New section **Mom's Table** (엄마 밥상): his mom's home dinners from above, with
