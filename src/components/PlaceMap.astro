@@ -22,6 +22,7 @@ const { pins, zoom = 16, height = 'clamp(320px, 55vh, 560px)', label = 'Map' } =
 ---
 <div class="pmap-wrap">
   <div class="pmap" data-pins={JSON.stringify(pins)} data-zoom={zoom} style={`height:${height}`} role="region" aria-label={label}></div>
+  <p class="pmap-hint" aria-hidden="true">Click the map to zoom with the scroll wheel</p>
   <noscript><p class="pmap-nojs">Turn on JavaScript to see the map, or use the map buttons below.</p></noscript>
 </div>
 
@@ -45,6 +46,9 @@ const { pins, zoom = 16, height = 'clamp(320px, 55vh, 560px)', label = 'Map' } =
   .pop-ko { display: block; font: 700 17px/1.2 var(--ko); color: var(--ink-soft); margin-top: 2px; }
   .pop-meta { display: block; font: 600 19px/1.1 var(--hand); color: var(--pen); margin-top: 4px; }
   .pmap-nojs { padding: 24px; margin: 0; }
+  /* shown for a moment when someone scrolls over the map before clicking it */
+  .pmap-hint { position: absolute; z-index: 500; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(27, 24, 20, 0.82); color: #fffdf8; font: 700 15px/1.2 var(--body); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+  .pmap-hint.show { opacity: 1; }
 </style>
 
 <script>
@@ -57,8 +61,19 @@ const { pins, zoom = 16, height = 'clamp(320px, 55vh, 560px)', label = 'Map' } =
   for (const el of document.querySelectorAll<HTMLElement>('.pmap')) {
     const pins: Pin[] = JSON.parse(el.dataset.pins || '[]');
     if (!pins.length) continue;
-    // the mouse wheel keeps scrolling the page; zoom with the +/- buttons, a pinch or a double tap
+    // the wheel scrolls the page until the map is clicked, so scrolling past the map never gets stuck in it;
+    // after a click the wheel zooms, until the mouse leaves the map. +/- buttons, pinch and double tap always work.
     const map = L.map(el, { scrollWheelZoom: false });
+    const hint = el.parentElement?.querySelector<HTMLElement>('.pmap-hint');
+    let hintTimer = 0;
+    map.on('click focus', () => { map.scrollWheelZoom.enable(); hint?.classList.remove('show'); });
+    map.on('mouseout blur', () => map.scrollWheelZoom.disable());
+    el.addEventListener('wheel', () => {
+      if (map.scrollWheelZoom.enabled() || !hint) return;
+      hint.classList.add('show');
+      clearTimeout(hintTimer);
+      hintTimer = window.setTimeout(() => hint.classList.remove('show'), 1400);
+    }, { passive: true });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

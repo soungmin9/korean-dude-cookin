@@ -102,6 +102,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-18 · Maps (`src/components/PlaceMap.astro`, /eat/ and each place): the mouse wheel now zooms after
+  you click the map, and stops when the mouse leaves it (so scrolling the page never gets stuck).
+  Scrolling over the map before a click shows "Click the map to zoom with the scroll wheel".
 - 2026-12-18 · **Drawn icons replace emoji in Explained** (owner: the 🥢 emoji looked cheap on Windows).
   5 category stickers + a banchan table illustration made with the owner's Codex CLI (ChatGPT plan,
   `codex exec -m gpt-6.1-sol --enable image_generation`; gpt-6.2-sol is refused for ChatGPT
