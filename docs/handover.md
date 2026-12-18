@@ -106,7 +106,7 @@ commit: date, what changed, files. Use `git log` for the full detail.
   (`src/content/explained/are-banchan-free.mdoc`, was a sample draft). Owner's points: pricier
   sides (yangnyeom-gejang, gamja-jeon) now cost extra at some places, check the menu; hoetjip corn
   cheese always cost extra; leaving banchan is fine; his corn-cheese childhood story. Links the 3
-  places for "service". No photo.
+  places for "service". No photo. Later the same day: added that some places now let you add banchan on the ordering kiosk (owner).
 - 2026-12-18 · **Mom's Table folded into Explained** (owner: the separate section felt too
   complicated). New draft post `src/content/explained/korean-home-dinner.mdoc` ("What does a normal
   Korean dinner at home look like?") reuses the 2026-12-14 dinner photo and dish texts as a plain
