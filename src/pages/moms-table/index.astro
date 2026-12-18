@@ -12,7 +12,7 @@ const desc = "Real Korean home dinners my mom cooks, photographed from above. Ta
 <Base title="Mom's Table" description={desc}>
   <header class="wrap head">
     <p class="kicker">What Koreans actually eat at home</p>
-    <h1 class="title">Mom's <span class="red">Table</span> <span class="ko title-ko" lang="ko">엄마 밥상</span></h1>
+    <h1 class="title">Mom's <span class="red">Table</span> <span class="ko title-ko" lang="ko" translate="no">엄마 밥상</span></h1>
     <p class="lede">My mom cooks, I take the photo. No styling, no restaurant plating: just the rice, soup and side dishes that show up on a normal night. Every dish has a number you can tap to see what it is.</p>
   </header>
 
@@ -41,7 +41,7 @@ const desc = "Real Korean home dinners my mom cooks, photographed from above. Ta
               <figcaption>
                 <span class="old-date">{mealDateShort(m.data.date)}</span>
                 <span class="old-title">{m.data.title}</span>
-                <span class="old-ko ko" lang="ko">{m.data.dishes.map((x) => x.korean).join(' · ')}</span>
+                <span class="old-ko ko" lang="ko" translate="no">{m.data.dishes.map((x) => x.korean).join(' · ')}</span>
               </figcaption>
             </figure>
           </a>

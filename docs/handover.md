@@ -103,7 +103,7 @@ Newest first. **Whoever changes the site (any AI or person) adds a line here** i
 commit: date, what changed, files. Use `git log` for the full detail.
 
 - 2026-12-18 · Korean text is marked `lang="ko" translate="no"` (every `.ko` span, photo labels,
-  map popups, the taxi card's name/address/"여기로 가고 싶어요"), so a visitor's browser
+  map popups, Mom's Table dish names, the taxi card's name/address/"여기로 가고 싶어요"), so a visitor's browser
   translation (Chrome etc.) leaves restaurant names and addresses readable for drivers. English
   around them still translates. **New Korean text in pages: use `class="ko"` plus those two
   attributes.** Decided: no machine-translated language versions for now (browser translation
