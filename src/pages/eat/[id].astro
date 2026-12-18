@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import PlaceMap from '../../components/PlaceMap.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import { getPlaces, VERDICT_LABEL, VERDICT_TONE, MENU_TAG, LINE, won, mapLinks, verdictOf, type Place } from '../../lib/places';
 import '../../styles/story.css';
@@ -64,7 +65,7 @@ const jsonLd = {
       </div>
       <figure class="polaroid hero-photo">
         <span class="tape" aria-hidden="true"></span>
-        <Photo src={d.photo} alt={`${d.cuisine} at ${d.title}`} korean={d.korean} romanized={d.cuisine} tone={v ? VERDICT_TONE[v] : 'edible'} eager width={560} />
+        <Photo src={d.photo} alt={`${d.cuisine} at ${d.title}`} korean={d.korean} romanized={d.cuisine} tone={v ? VERDICT_TONE[v] : 'edible'} eager width={560} zoom />
       </figure>
     </header>
 
@@ -146,7 +147,7 @@ const jsonLd = {
         <div class="gallery">
           {d.gallery.map((g) => (
             <figure class="polaroid">
-              <Photo src={g.photo} alt={g.caption || d.title} korean={d.korean} romanized={d.cuisine} width={600} />
+              <Photo src={g.photo} alt={g.caption || d.title} korean={d.korean} romanized={d.cuisine} width={600} zoom />
               {g.caption && <figcaption>{g.caption}</figcaption>}
             </figure>
           ))}
@@ -157,6 +158,8 @@ const jsonLd = {
     <section class="wrap story">
       <Content />
     </section>
+
+    <Lightbox />
 
     {recipes.length ? (
       <section class="wrap sec">

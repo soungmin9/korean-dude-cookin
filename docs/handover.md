@@ -102,6 +102,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-19 · Place pages: tap a photo to see it big and uncropped (new `src/components/Lightbox.astro`,
+  `<Photo zoom />` in `src/pages/eat/[id].astro`). Close with ✕, Esc or a click outside; ← → keys,
+  buttons or a swipe step through the photos; the caption shows under the photo.
 - 2026-12-18 · Maps (`src/components/PlaceMap.astro`, /eat/ and each place): the mouse wheel now zooms after
   you click the map, and stops when the mouse leaves it (so scrolling the page never gets stuck).
   Scrolling over the map before a click shows "Click the map to zoom with the scroll wheel".
