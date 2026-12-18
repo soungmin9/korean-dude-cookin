@@ -102,6 +102,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-18 · Published Explained post **Are side dishes (banchan) free in Korea?**
+  (`src/content/explained/are-banchan-free.mdoc`, was a sample draft). Owner's points: pricier
+  sides (yangnyeom-gejang, gamja-jeon) now cost extra at some places, check the menu; hoetjip corn
+  cheese always cost extra; leaving banchan is fine; his corn-cheese childhood story. Links the 3
+  places for "service". No photo.
 - 2026-12-18 · **Mom's Table folded into Explained** (owner: the separate section felt too
   complicated). New draft post `src/content/explained/korean-home-dinner.mdoc` ("What does a normal
   Korean dinner at home look like?") reuses the 2026-12-14 dinner photo and dish texts as a plain
