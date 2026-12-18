@@ -69,6 +69,9 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   when a Pantry 101 item fits (adds a "swap?" tip).
 - Description 110–155 characters with the dish name. Temperatures in °C with °F.
 - When a Korean ingredient is new, consider adding it to Pantry 101 and linking it.
+- Place pages (맛집): **ask him which photos go on top** before publishing. Up to 3 sit at the
+  top in a pile (the main `photo` plus up to 2 gallery photos with `top: true`, mostly food); the
+  rest show under "More photos". The storefront and menu photos usually go below.
 
 ## Accounts and services (all his own; he logs in himself)
 
@@ -102,9 +105,17 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-19 · Place pages: up to 3 photos in a pile at the top (owner: one looked empty). Gallery
+  photos with the new `top` checkbox (Keystatic: 맨 위에 올리기, max 2) sit square and tilted over the
+  main photo's bottom corners; the rest stay under "More photos". A tap on a photo behind brings it
+  to the front, a tap on the front one opens the big viewer; with a mouse the photo under it lifts.
+  Set now: food photos on top for all 3 places; Chobap Jieum's storefront stays below. Files:
+  `src/pages/eat/[id].astro` (`tops`, `moreGallery`, `.hero-pile`), `src/content.config.ts`,
+  `keystatic.config.tsx`, the 3 place files. Rule added: ask him which photos go on top.
 - 2026-12-19 · Place pages: tap a photo to see it big and uncropped (new `src/components/Lightbox.astro`,
   `<Photo zoom />` in `src/pages/eat/[id].astro`). Close with ✕, Esc or a click outside; ← → keys,
-  buttons or a swipe step through the photos; the caption shows under the photo.
+  buttons or a swipe step through the photos; the caption shows under the photo. Same day, owner: too
+  big, so the photo is now at most 860px wide and 72% of the screen (max 760px) tall.
 - 2026-12-18 · Maps (`src/components/PlaceMap.astro`, /eat/ and each place): the mouse wheel now zooms after
   you click the map, and stops when the mouse leaves it (so scrolling the page never gets stuck).
   Scrolling over the map before a click shows "Click the map to zoom with the scroll wheel".

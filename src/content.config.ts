@@ -78,7 +78,8 @@ const places = defineCollection({
       visited: z.coerce.date().nullish(),
       checked: z.coerce.date(),
       photo: image().nullish(),
-      gallery: z.array(z.object({ photo: image(), caption: z.string().nullish() })).nullish(),
+      // top: shown with the main photo at the top of the page (up to 2, so 3 in all); the rest go to "More photos"
+      gallery: z.array(z.object({ photo: image(), caption: z.string().nullish(), top: z.boolean().nullish() })).nullish(),
       address: z.string(),
       lat: z.number(),
       lng: z.number(),

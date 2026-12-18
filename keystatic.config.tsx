@@ -280,6 +280,7 @@ export default config({
           fields.object({
             photo: fields.image({ label: '사진', ...PLACE_PHOTOS, validation: { isRequired: true } }),
             caption: fields.text({ label: '사진 설명 (영어, 선택)', description: '예: The storefront. Look for the white sign.' }),
+            top: fields.checkbox({ label: '맨 위에 올리기', description: '대표 사진 옆에 겹쳐 보여요. 최대 2장(대표 사진까지 3장), 주로 음식 사진. 나머지는 아래 More photos로 가요.' }),
           }),
           { label: '사진 더 (간판, 메뉴판, 가게 안 등)', itemLabel: (p) => p.fields.caption.value || '사진' },
         ),
