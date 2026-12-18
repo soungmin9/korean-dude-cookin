@@ -39,6 +39,8 @@ const cat = CATEGORY[d.category];
   .qc-arrow { display: inline-block; transition: transform 0.25s; }
   .qc:hover .qc-arrow { transform: translateX(6px); }
 
+  .qc:not(.big) .qc-emoji { font-size: 96px; right: -16px; bottom: -26px; opacity: 0.95; }
+  .qc:not(.big) .qc-title { padding-right: 34px; }
   .big { min-height: 420px; padding: 30px 30px 26px; gap: 16px; }
   .big .qc-title { font-size: clamp(36px, 4.4vw, 60px); max-width: 13ch; }
   .big .qc-emoji { font-size: clamp(170px, 20vw, 250px); right: -20px; bottom: -34px; }

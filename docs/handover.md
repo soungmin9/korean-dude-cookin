@@ -102,6 +102,15 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-18 · **Mom's Table folded into Explained** (owner: the separate section felt too
+  complicated). New draft post `src/content/explained/korean-home-dinner.mdoc` ("What does a normal
+  Korean dinner at home look like?") reuses the 2026-12-14 dinner photo and dish texts as a plain
+  photo + list (no tap dots). The meal entry is now `draft: true`, so `/moms-table/` pages, the
+  homepage section, menu/footer links (`hasMeals` in Base.astro) and sitemap entries
+  (`astro.config.mjs`) disappear on the live site; the code and Keystatic "엄마 밥상" collection are
+  kept, so setting a meal back to published brings it all back. Explained grid is now 3 columns.
+  Local note: on this Windows PC `pagefind` exits 1 with no output (even `--version`), so
+  `npm run build` reports failure after Astro succeeds; Cloudflare's build is not affected.
 - 2026-12-18 · New section **Korean Food, Explained** (`/explained/`): the owner's short answers to
   questions visitors have (how to order, drinks, ingredients, food culture). Each post: the question
   as title, a **short answer** box on top (good for Google snippets), the story, optional "Say it in

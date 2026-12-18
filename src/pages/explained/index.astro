@@ -61,11 +61,11 @@ const desc = 'Short, honest answers to the questions people ask about Korean foo
 
   .grid-wrap { padding-bottom: clamp(56px, 8vw, 110px); }
   /* bento grid: the newest question takes a 2×2 block */
-  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 22px; }
+  .qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 22px; }
   .cell { display: grid; }
   .cell.feat { grid-column: span 2; grid-row: span 2; }
   .cell[hidden] { display: none; }
-  @media (max-width: 1000px) { .qgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .qgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) {
     .qgrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .cell.feat { grid-column: auto; grid-row: auto; }
