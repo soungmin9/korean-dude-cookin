@@ -1,0 +1,204 @@
+---
+import { render } from 'astro:content';
+import { getImage, Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import QuestionCard from '../../components/QuestionCard.astro';
+import AskCard from '../../components/AskCard.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import { getExplainers, CATEGORY, emojiOf, readMinutes, fmtDate, type Explainer } from '../../lib/explained';
+import { getRecipes } from '../../lib/recipes';
+import { getPlaces } from '../../lib/places';
+import { pantryById } from '../../data/pantry';
+import '../../styles/story.css';
+
+export async function getStaticPaths() {
+  const items = await getExplainers();
+  return items.map((item) => ({ params: { id: item.id }, props: { item, all: items } }));
+}
+
+interface Props { item: Explainer; all: Explainer[] }
+const { item, all } = Astro.props;
+const d = item.data;
+const cat = CATEGORY[d.category];
+const { Content } = await render(item);
+const mins = readMinutes(item);
+
+const recipes = (await getRecipes()).filter((r) => d.recipes?.includes(r.id));
+const places = (await getPlaces()).filter((p) => d.places?.includes(p.id));
+const pantry = (d.pantry ?? []).flatMap((id) => (pantryById.get(id) ? [pantryById.get(id)!] : []));
+// more questions: same topic first, then the newest others
+const more = [...all.filter((o) => o.id !== item.id && o.data.category === d.category), ...all.filter((o) => o.id !== item.id && o.data.category !== d.category)].slice(0, 3);
+
+const ogImage = d.photo ? new URL((await getImage({ src: d.photo, width: 1200, format: 'jpg' })).src, Astro.site ?? Astro.url).href : undefined;
+const url = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  abstract: d.shortAnswer,
+  datePublished: d.date.toISOString().slice(0, 10),
+  ...(d.updated ? { dateModified: d.updated.toISOString().slice(0, 10) } : {}),
+  author: { '@type': 'Person', name: 'Korean Dude Cookin\'', url: Astro.site ? new URL('/about/', Astro.site).href : undefined },
+  ...(ogImage ? { image: [ogImage] } : {}),
+  ...(url ? { mainEntityOfPage: url } : {}),
+  articleSection: cat.label,
+};
+---
+<Base title={d.title} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.photoAlt ?? d.title}>
+  <div class="progress" aria-hidden="true"></div>
+
+  <article data-pagefind-body style={`--bg:${cat.bg};--fg:${cat.fg}`}>
+    <header class="wrap head">
+      <p class="crumbs"><a class="hand" href="/explained/">← all questions</a></p>
+      <div class="head-grid">
+        <div>
+          <p class="meta">
+            <span class="cat">{cat.label}</span>
+            <span>{mins} min read</span>
+            <span>{d.updated ? `Updated ${fmtDate(d.updated)}` : fmtDate(d.date)}</span>
+            {d.draft && <span class="draft">Draft: not on the live site yet</span>}
+          </p>
+          <h1 class="q">{d.title}</h1>
+        </div>
+        <div class="sticker" aria-hidden="true"><span>{emojiOf(item)}</span></div>
+      </div>
+    </header>
+
+    <section class="wrap">
+      <div class="answer">
+        <p class="answer-k">The short answer</p>
+        <p class="answer-t">{d.shortAnswer}</p>
+      </div>
+    </section>
+
+    {d.photo && (
+      <figure class="wrap hero-photo">
+        <div class="polaroid">
+          <span class="tape" aria-hidden="true"></span>
+          <Image src={d.photo} alt={d.photoAlt ?? ''} widths={[480, 760, 1100]} sizes="(max-width: 800px) 92vw, 760px" />
+          {d.photoAlt && <figcaption>{d.photoAlt}</figcaption>}
+        </div>
+      </figure>
+    )}
+
+    <section class="wrap body">
+      <p class="long-k hand">The longer story ↓</p>
+      <div class="story"><Content /></div>
+    </section>
+
+    {d.phrases?.length ? (
+      <section class="wrap sec">
+        <h2 class="sec-h">Say it in Korean</h2>
+        <p class="hand sec-note">Show the screen or read it out. Close enough is fine.</p>
+        <ul class="phrases">
+          {d.phrases.map((p) => (
+            <li class="phrase">
+              <p class="ph-ko ko" lang="ko" translate="no">{p.korean}</p>
+              <p class="ph-say hand">say "{p.romanized}"</p>
+              <p class="ph-en">{p.english}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null}
+
+    {pantry.length ? (
+      <section class="wrap sec">
+        <h2 class="sec-h">In the pantry</h2>
+        <ul class="jars">
+          {pantry.map((p) => (
+            <li><a class="jar" href={`/pantry/#${p.id}`}><span class="ko" lang="ko" translate="no">{p.korean}</span> {p.name} <span aria-hidden="true">→</span></a></li>
+          ))}
+        </ul>
+      </section>
+    ) : null}
+
+    {recipes.length ? (
+      <section class="wrap sec">
+        <h2 class="sec-h">Make it at home</h2>
+        <div class="cards">{recipes.map((r) => <RecipeCard recipe={r} />)}</div>
+      </section>
+    ) : null}
+
+    {places.length ? (
+      <section class="wrap sec">
+        <h2 class="sec-h">Eat it in Korea</h2>
+        <div class="cards">{places.map((p) => <PlaceCard place={p} />)}</div>
+      </section>
+    ) : null}
+  </article>
+
+  <section class="wrap sec more">
+    <h2 class="sec-h">More questions</h2>
+    <div class="more-grid">
+      {more.map((o) => <QuestionCard item={o} />)}
+      <AskCard />
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* reading progress bar (browsers without scroll timelines just don't show it) */
+  .progress { display: none; }
+  @supports (animation-timeline: scroll()) {
+    .progress { display: block; position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 45; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); animation: grow linear both; animation-timeline: scroll(root); }
+    @keyframes grow { to { transform: scaleX(1); } }
+  }
+
+  .head { padding-block: clamp(26px, 4vw, 48px) clamp(18px, 3vw, 30px); }
+  .crumbs { margin: 0 0 18px; }
+  .crumbs a { font-size: 22px; text-decoration: none; }
+  .head-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px clamp(20px, 4vw, 56px); align-items: center; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-weight: 700; font-size: 15px; color: var(--ink-soft); margin-bottom: 16px; }
+  .cat { background: var(--bg); color: var(--fg); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; }
+  .draft { color: var(--red); border: 2px dashed var(--red); border-radius: 6px; padding: 2px 8px; }
+  .q { font-size: clamp(40px, 6.6vw, 92px); line-height: 0.98; max-width: 16ch; }
+  .sticker { width: clamp(130px, 17vw, 220px); aspect-ratio: 1; border-radius: 50%; background: var(--bg); border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); display: grid; place-items: center; transform: rotate(8deg); }
+  .sticker span { font-size: clamp(70px, 9vw, 120px); line-height: 1; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.5); }
+  .sticker:hover span { transform: rotate(-16deg) scale(1.1); }
+
+  .answer { position: relative; max-width: 860px; background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 24px clamp(22px, 3vw, 36px) 26px clamp(30px, 4vw, 48px); box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+  .answer::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 12px; background: var(--bg); border-right: 3px solid var(--ink); }
+  .answer-k { font: 700 14px/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 12px; }
+  .answer-t { font-size: clamp(21px, 2.1vw, 27px); line-height: 1.4; font-weight: 500; margin: 0; text-wrap: pretty; }
+
+  .hero-photo { margin-block: clamp(36px, 5vw, 60px) 0; }
+  .hero-photo .polaroid { max-width: 760px; margin-inline: auto; transform: rotate(-1.2deg); }
+
+  .body { padding-top: clamp(40px, 6vw, 70px); }
+  .long-k { font-size: 26px; margin-bottom: 10px; }
+  .story { max-width: 720px; font-size: 18.5px; }
+
+  .sec { padding-top: clamp(48px, 7vw, 90px); }
+  .sec-h { font-size: clamp(32px, 4.5vw, 54px); margin-bottom: 8px; }
+  .sec-note { font-size: 22px; margin-bottom: 20px; }
+
+  .phrases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .phrase { background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 22px 22px 18px; box-shadow: 5px 5px 0 var(--ink); }
+  .phrase:nth-child(odd) { transform: rotate(-0.8deg); }
+  .phrase:nth-child(even) { transform: rotate(0.7deg); }
+  .ph-ko { font-size: clamp(30px, 3.4vw, 40px); line-height: 1.15; margin: 0 0 6px; }
+  .ph-say { font-size: 22px; margin: 0 0 4px; }
+  .ph-en { margin: 0; color: var(--ink-soft); }
+
+  .jars { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+  .jar { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 8px 16px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); font-weight: 700; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); }
+  .jar:hover { background: var(--bg); color: var(--fg); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; margin-top: 18px; }
+
+  .more { padding-bottom: clamp(60px, 8vw, 110px); }
+  .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; margin-top: 18px; }
+
+  @media (max-width: 700px) {
+    .head-grid { grid-template-columns: minmax(0, 1fr); }
+    .sticker { order: -1; width: 110px; justify-self: end; margin-bottom: -40px; }
+    .sticker span { font-size: 62px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress { display: none; }
+    .sticker span { transition: none; }
+  }
+</style>

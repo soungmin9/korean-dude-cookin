@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import QuestionCard from '../../components/QuestionCard.astro';
+import AskCard from '../../components/AskCard.astro';
+import { getExplainers, CATEGORY, type Category } from '../../lib/explained';
+
+const items = await getExplainers();
+const [featured, ...rest] = items;
+const used = Object.keys(CATEGORY).filter((c) => items.some((i) => i.data.category === c)) as Category[];
+const desc = 'Short, honest answers to the questions people ask about Korean food: how to order, what to drink, what things are and why Koreans eat them.';
+---
+<Base title="Korean Food, Explained" description={desc}>
+  <header class="wrap head">
+    <p class="kicker">Ask a Korean dude</p>
+    <h1 class="title">
+      Korean food,<br /><span class="red">explained</span><span class="qmark" aria-hidden="true">?</span>
+    </h1>
+    <p class="lede">The stuff nobody tells you before your first Korean meal. Are the side dishes free? Who pours the soju? Why is there a pair of scissors on the table? Short answers first, then the story.</p>
+  </header>
+
+  {used.length > 1 && (
+    <nav class="wrap chips" aria-label="Filter by topic">
+      <button class="chip on" type="button" data-filter="all" aria-pressed="true">All</button>
+      {used.map((c) => (
+        <button class="chip" type="button" data-filter={c} aria-pressed="false" style={`--bg:${CATEGORY[c].bg};--fg:${CATEGORY[c].fg}`}>
+          <span aria-hidden="true">{CATEGORY[c].emoji}</span> {CATEGORY[c].label}
+        </button>
+      ))}
+    </nav>
+  )}
+
+  <section class="wrap grid-wrap" aria-label="Questions">
+    {featured ? (
+      <div class="qgrid">
+        <div class="cell feat" data-cat={featured.data.category}><QuestionCard item={featured} big /></div>
+        {rest.map((i) => <div class="cell" data-cat={i.data.category}><QuestionCard item={i} /></div>)}
+        <div class="cell ask-cell"><AskCard /></div>
+      </div>
+    ) : (
+      <div class="empty">
+        <p class="hand">The first answer is on its way.</p>
+        <div class="empty-ask"><AskCard compact /></div>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .head { padding-block: clamp(36px, 6vw, 80px) clamp(20px, 3vw, 36px); position: relative; }
+  .title { font-size: clamp(54px, 10vw, 136px); line-height: 0.9; }
+  .red { color: var(--red); }
+  .qmark { display: inline-block; color: var(--ink); margin-left: 0.04em; transform-origin: 50% 90%; animation: wobble 3.2s ease-in-out infinite; }
+  @keyframes wobble { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(14deg); } 86% { transform: rotate(-10deg); } 93% { transform: rotate(5deg); } }
+  .lede { font-size: clamp(17px, 1.5vw, 20px); max-width: 52ch; margin-top: 22px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 28px; }
+  .chip { --bg: var(--card); --fg: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; min-height: 44px; font-weight: 700; background: var(--card); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transition: transform 0.15s; }
+  .chip:hover { transform: translate(-1px, -2px); }
+  .chip.on { background: var(--bg); color: var(--fg); }
+  .chip[data-filter='all'].on { background: var(--ink); color: var(--paper); }
+
+  .grid-wrap { padding-bottom: clamp(56px, 8vw, 110px); }
+  /* bento grid: the newest question takes a 2×2 block */
+  .qgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 22px; }
+  .cell { display: grid; }
+  .cell.feat { grid-column: span 2; grid-row: span 2; }
+  .cell[hidden] { display: none; }
+  @media (max-width: 1000px) { .qgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .qgrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .cell.feat { grid-column: auto; grid-row: auto; }
+  }
+
+  .empty { display: grid; gap: 22px; max-width: 520px; }
+  .empty .hand { font-size: 30px; margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) { .qmark { animation: none; } }
+</style>
+
+<script>
+  // topic chips: show only that category's cards (the "ask" card always stays)
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  const cells = document.querySelectorAll<HTMLElement>('.cell[data-cat]');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      cells.forEach((cell) => (cell.hidden = f !== 'all' && cell.dataset.cat !== f));
+    }),
+  );
+</script>

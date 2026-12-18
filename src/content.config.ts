@@ -152,4 +152,28 @@ const meals = defineCollection({
     }),
 });
 
-export const collections = { recipes, places, meals };
+/* Korean Food, Explained: short answers to questions visitors have about Korean food (owner writes them). */
+const explained = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdoc}', base: './src/content/explained' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      draft: z.boolean().default(false),
+      category: z.enum(['eating-out', 'home', 'drinks', 'ingredients', 'culture']).catch('culture'),
+      emoji: z.string().nullish(),
+      shortAnswer: z.string(),
+      description: z.string(),
+      date: z.coerce.date(),
+      updated: z.coerce.date().nullish(),
+      photo: image().nullish(),
+      photoAlt: z.string().nullish(),
+      phrases: z
+        .array(z.object({ korean: z.string(), romanized: z.string(), english: z.string() }))
+        .nullish(),
+      recipes: z.array(z.string()).nullish(),
+      places: z.array(z.string()).nullish(),
+      pantry: z.array(z.string()).nullish(),
+    }),
+});
+
+export const collections = { recipes, places, meals, explained };

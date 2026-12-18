@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { VOTE_FORM_URL } from '../data/next';
+import { getExplainers } from '../lib/explained';
 
 interface Props {
   title: string;
@@ -17,10 +18,13 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 const path = Astro.url.pathname;
 const shareImage = image ?? new URL('/og-default.png', Astro.site ?? Astro.url).href;
 const shareAlt = imageAlt ?? "Korean Dude Cookin': easy Korean cooking by a guy still learning";
+// "Explained" shows in the menu once at least one question is published (drafts count only locally).
+const hasExplained = (await getExplainers()).length > 0;
 const nav = [
   { href: '/recipes/', label: 'Attempts' },
   { href: '/eat/', label: 'Eat in Korea' },
   { href: '/moms-table/', label: "Mom's Table" },
+  ...(hasExplained ? [{ href: '/explained/', label: 'Explained' }] : []),
   { href: '/pantry/', label: 'Pantry 101' },
   { href: '/shame/', label: 'Wall of Shame' },
   // Voting only shows up once a vote form exists (VOTE_FORM_URL in src/data/next.ts).
@@ -91,6 +95,7 @@ const nav = [
           <li><a href="/recipes/">All attempts</a></li>
           <li><a href="/eat/">Eat in Korea</a></li>
           <li><a href="/moms-table/">Mom's Table</a></li>
+          {hasExplained && <li><a href="/explained/">Korean food, explained</a></li>}
           <li><a href="/pantry/">Korean Pantry 101</a></li>
           <li><a href="/glossary/">Food glossary</a></li>
           <li><a href="/shame/">Wall of Shame</a></li>

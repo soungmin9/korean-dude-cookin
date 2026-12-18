@@ -1,0 +1,23 @@
+---
+/* "Got a question?" card: opens an email to the owner's public address (his choice, see handover). */
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const mail = `mailto:soungmin9@gmail.com?subject=${encodeURIComponent('A question about Korean food')}`;
+---
+<a class:list={['ask', { compact }]} href={mail}>
+  <span class="ask-q" aria-hidden="true">?</span>
+  <span class="ask-k hand">Got a question about Korean food?</span>
+  <span class="ask-t">Ask me. I might write the answer up here.</span>
+  <span class="ask-go">Email me →</span>
+</a>
+
+<style>
+  .ask { position: relative; display: grid; align-content: end; gap: 6px; min-height: 100%; padding: 26px 24px 22px; border: 3px dashed var(--ink); border-radius: 22px; background: color-mix(in srgb, var(--card) 70%, transparent); text-decoration: none; overflow: hidden; transition: transform 0.25s, background 0.25s; }
+  .ask:hover { transform: rotate(-1deg) translateY(-3px); background: var(--card); }
+  .ask-q { position: absolute; top: -18px; right: 10px; font: 400 150px/1 var(--display); color: var(--red); opacity: 0.16; transform: rotate(12deg); transition: transform 0.4s, opacity 0.4s; }
+  .ask:hover .ask-q { transform: rotate(-6deg) scale(1.08); opacity: 0.3; }
+  .ask-k { font-size: 26px; line-height: 1.1; }
+  .ask-t { font-size: 17px; color: var(--ink-soft); }
+  .ask-go { font-weight: 700; margin-top: 6px; }
+  .compact { min-height: 0; }
+</style>

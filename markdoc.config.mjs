@@ -22,7 +22,8 @@ export default defineMarkdocConfig({
     redpen: textStyle('md-redpen'),
     big: textStyle('md-big'),
     small: textStyle('md-small'),
-    ko: textStyle('md-ko'),
+    // Korean in the story: browser translation leaves it alone (see handover, 2026-12-18)
+    ko: { render: 'span', attributes: { class: { type: String, default: 'md-ko' }, lang: { type: String, default: 'ko' }, translate: { type: String, default: 'no' } } },
     tip: box('aside', 'md-box md-tip'),
     warning: box('aside', 'md-box md-warning'),
     photos: box('div', 'md-photos'),

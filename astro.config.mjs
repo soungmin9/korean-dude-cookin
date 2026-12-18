@@ -7,6 +7,14 @@ import keystatic from '@keystatic/astro';
 import cloudflare from '@astrojs/cloudflare';
 
 import markdoc from '@astrojs/markdoc';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+
+// "Korean Food, Explained" stays out of the sitemap until at least one question is published
+// (an empty list page is not worth Google's time). Drafts have `draft: true` in their file.
+const explainedDir = './src/content/explained';
+const hasExplained =
+  existsSync(explainedDir) &&
+  readdirSync(explainedDir).some((f) => /\.(md|mdoc)$/.test(f) && !f.startsWith('_') && !/^draft:\s*true\s*$/m.test(readFileSync(`${explainedDir}/${f}`, 'utf8')));
 
 // The Keystatic admin (/keystatic) runs in two places:
 // - on your computer (`npm run dev`): it saves straight into these files (local mode)
@@ -30,5 +38,5 @@ export default defineConfig({
   // Keystatic keeps its sign-in in cookies, so no session storage (no extra Cloudflare KV) is needed
   session: false,
 
-  integrations: [sitemap({ filter: (page) => !page.includes('/keystatic') }), react(), keystatic(), markdoc()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/keystatic') && (hasExplained || !page.includes('/explained/')) }), react(), keystatic(), markdoc()],
 });

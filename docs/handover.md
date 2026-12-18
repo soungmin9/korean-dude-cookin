@@ -102,6 +102,20 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-18 · New section **Korean Food, Explained** (`/explained/`): the owner's short answers to
+  questions visitors have (how to order, drinks, ingredients, food culture). Each post: the question
+  as title, a **short answer** box on top (good for Google snippets), the story, optional "Say it in
+  Korean" phrase cards, links to recipes / places / Pantry items, Article JSON-LD, a reading
+  progress bar. List page: bento grid of coloured question cards (newest is 2×2), topic chips, and
+  an "Ask me" card (mailto his public email). Keystatic: "음식 이야기" (new posts start as drafts).
+  **The menu/footer link and the sitemap entry only appear once one post is published**
+  (`hasExplained` in `src/layouts/Base.astro` and `astro.config.mjs`). `are-banchan-free.mdoc` is a
+  **draft with SAMPLE text** for previewing the design: rewrite it in his words or delete it.
+  Also: `.ko` text no longer breaks mid-word (`word-break: keep-all`), and the story's 🇰🇷 text
+  style is marked not-to-translate. Files: `src/content.config.ts`, `keystatic.config.tsx`,
+  `src/lib/explained.ts`, `src/components/QuestionCard.astro`, `src/components/AskCard.astro`,
+  `src/pages/explained/*`, `src/layouts/Base.astro`, `astro.config.mjs`, `markdoc.config.mjs`,
+  `src/styles/global.css`.
 - 2026-12-18 · Korean text is marked `lang="ko" translate="no"` (every `.ko` span, photo labels,
   map popups, Mom's Table dish names, the taxi card's name/address/"여기로 가고 싶어요"), so a visitor's browser
   translation (Chrome etc.) leaves restaurant names and addresses readable for drivers. English

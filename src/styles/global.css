@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
 .section { padding-block: clamp(56px, 8vw, 120px); }
 .hand { font-family: var(--hand); font-weight: 600; color: var(--pen); }
-.ko { font-family: var(--ko); font-weight: 700; }
+.ko { font-family: var(--ko); font-weight: 700; word-break: keep-all; } /* wrap Korean between words, not mid-word */
 .kicker { font-family: var(--hand); font-size: 26px; color: var(--pen); margin: 0 0 6px; }
 .sec-title { font-size: clamp(40px, 6vw, 76px); }
 

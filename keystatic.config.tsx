@@ -31,6 +31,7 @@ const CATEGORY_OPTIONS = [
 const PHOTOS = { directory: 'src/assets/recipes', publicPath: '../../assets/recipes/' };
 const PLACE_PHOTOS = { directory: 'src/assets/places', publicPath: '../../assets/places/' };
 const MEAL_PHOTOS = { directory: 'src/assets/meals', publicPath: '../../assets/meals/' };
+const EXPLAINED_PHOTOS = { directory: 'src/assets/explained', publicPath: '../../assets/explained/' };
 
 /** the verdict stamp on a restaurant (same idea as Nailed / Edible / Disaster on recipes) */
 const VERDICT_OPTIONS = [
@@ -408,6 +409,65 @@ export default config({
           }),
           { label: '음식 (사진 위 번호 순서)', itemLabel: (p) => `${p.fields.korean.value || '새 음식'} · ${p.fields.name.value}` },
         ),
+      },
+    }),
+    explained: collection({
+      label: '음식 이야기 (Korean Food, Explained)',
+      slugField: 'title',
+      path: 'src/content/explained/*',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'date'],
+      schema: {
+        title: fields.slug({
+          name: { label: '질문 (영어)', description: '제목이 곧 질문이에요. 예: Are side dishes (banchan) free in Korea?' },
+          slug: { label: '페이지 주소', description: '자동으로 채워져요. 한 번 올린 뒤에는 바꾸지 마세요.' },
+        }),
+        content: fields.markdoc({
+          label: '본문 (영어)',
+          description: '짧게, 3~5분 분량. 내 경험을 넣으면 좋아요. + 버튼으로 사진, 팁 상자를 넣을 수 있어요.',
+          extension: 'mdoc',
+          options: { heading: [2, 3], image: EXPLAINED_PHOTOS, table: false, codeBlock: false },
+          components: storyComponents,
+        }),
+        draft: fields.checkbox({ label: '아직 숨기기 (초안)', description: '체크하면 실제 사이트에 안 보여요.', defaultValue: true }),
+        category: fields.select({
+          label: '분류',
+          options: [
+            { label: '식당에서 (Eating out)', value: 'eating-out' },
+            { label: '집밥 (Home cooking)', value: 'home' },
+            { label: '술·음료 (Drinks)', value: 'drinks' },
+            { label: '재료 (Ingredients)', value: 'ingredients' },
+            { label: '음식 문화 (Food culture)', value: 'culture' },
+          ],
+          defaultValue: 'eating-out',
+        }),
+        emoji: fields.text({ label: '이모지 하나', description: '카드에 크게 보여요. 예: 🥢' }),
+        shortAnswer: fields.text({
+          label: '짧은 답 (영어, 1~2문장)',
+          description: '글 맨 위 큰 상자와 목록 카드에 보여요. 구글이 답으로 보여주기 좋은 문장.',
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        description: fields.text({ label: '검색용 소개 (영어)', description: '110~155자. 구글 결과와 링크 미리보기에 보여요.', multiline: true, validation: { isRequired: true } }),
+        date: fields.date({ label: '올린 날짜', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
+        updated: fields.date({ label: '고친 날짜 (선택)' }),
+        photo: fields.image({ label: '대표 사진 (선택)', ...EXPLAINED_PHOTOS }),
+        photoAlt: fields.text({ label: '사진 설명 (영어, 선택)' }),
+        phrases: fields.array(
+          fields.object({
+            korean: fields.text({ label: '한국어', validation: { isRequired: true } }),
+            romanized: fields.text({ label: '읽는 법', description: '예: ban-chan jom deo ju-se-yo', validation: { isRequired: true } }),
+            english: fields.text({ label: '뜻 (영어)', validation: { isRequired: true } }),
+          }),
+          { label: '이렇게 말해 보세요 (선택)', description: '식당에서 바로 쓸 수 있는 한국어 한 마디', itemLabel: (p) => p.fields.korean.value || '새 표현' },
+        ),
+        recipes: fields.multiRelationship({ label: '관련 내 레시피 (선택)', collection: 'recipes' }),
+        places: fields.multiRelationship({ label: '관련 맛집 (선택)', collection: 'places' }),
+        pantry: fields.multiselect({
+          label: '관련 Pantry 101 재료 (선택)',
+          options: PANTRY.map((p) => ({ label: `${p.korean} (${p.name})`, value: p.id })),
+        }),
       },
     }),
   },
