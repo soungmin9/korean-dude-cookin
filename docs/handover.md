@@ -109,6 +109,8 @@ commit: date, what changed, files. Use `git log` for the full detail.
   homepage section, menu/footer links (`hasMeals` in Base.astro) and sitemap entries
   (`astro.config.mjs`) disappear on the live site; the code and Keystatic "엄마 밥상" collection are
   kept, so setting a meal back to published brings it all back. Explained grid is now 3 columns.
+  Published the home-dinner post as the first Explained post (so the section is live); the old
+  `/moms-table/` page now just links to it.
   Local note: on this Windows PC `pagefind` exits 1 with no output (even `--version`), so
   `npm run build` reports failure after Astro succeeds; Cloudflare's build is not affected.
 - 2026-12-18 · New section **Korean Food, Explained** (`/explained/`): the owner's short answers to
