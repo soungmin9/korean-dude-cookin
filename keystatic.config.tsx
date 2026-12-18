@@ -442,7 +442,7 @@ export default config({
           ],
           defaultValue: 'eating-out',
         }),
-        emoji: fields.text({ label: '이모지 하나', description: '카드에 크게 보여요. 예: 🥢' }),
+        emoji: fields.text({ label: '이모지 (지금은 안 보임)', description: '카드와 스티커에는 분류별 그림이 자동으로 들어가요. 비워 둬도 돼요.' }),
         shortAnswer: fields.text({
           label: '짧은 답 (영어, 1~2문장)',
           description: '글 맨 위 큰 상자와 목록 카드에 보여요. 구글이 답으로 보여주기 좋은 문장.',

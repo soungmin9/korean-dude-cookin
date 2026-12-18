@@ -27,6 +27,7 @@ const widths = src ? [...new Set([width, width * 2].map((w) => Math.min(w, src.w
     alt={alt}
     widths={widths}
     sizes={`(max-width: 600px) 90vw, ${width}px`}
+    quality={85}
     style={`aspect-ratio:${ratio}`}
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : undefined}

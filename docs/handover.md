@@ -102,6 +102,18 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-18 · **Drawn icons replace emoji in Explained** (owner: the 🥢 emoji looked cheap on Windows).
+  5 category stickers + a banchan table illustration made with the owner's Codex CLI (ChatGPT plan,
+  `codex exec -m gpt-6.1-sol --enable image_generation`; gpt-6.2-sol is refused for ChatGPT
+  accounts). Style prompt: bold wobbly black outline, flat site colours, no text, transparent.
+  Files: `src/assets/explained/icons/*.png`, `src/assets/explained/are-banchan-free/illustration.jpg`;
+  `CATEGORY[].icon` + `iconOf()` in `src/lib/explained.ts`; QuestionCard, chips and the post sticker
+  (now cream) use them. The per-post `emoji` field is kept but no longer shown.
+- 2026-12-18 · Photo fixes: Explained post photo was stretched tall (the <img> had no `height: auto`)
+  and too wide; now max 620px, sizes up to 1280px for sharp phones (`src/pages/explained/[id].astro`).
+  Photo.astro and StoryPhoto.astro now compress at quality 85 instead of the default. Full image
+  check: no other stretched or upscaled photos; all source photos came through a messenger
+  (1600px, compressed), so ask the owner for originals for new posts.
 - 2026-12-18 · Published Explained post **Are side dishes (banchan) free in Korea?**
   (`src/content/explained/are-banchan-free.mdoc`, was a sample draft). Owner's points: pricier
   sides (yangnyeom-gejang, gamja-jeon) now cost extra at some places, check the menu; hoetjip corn

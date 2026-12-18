@@ -30,6 +30,7 @@ const ar = tall ? (src as ImageMetadata).width / (src as ImageMetadata).height :
       alt={alt}
       widths={[...new Set([640, 1280].map((w) => Math.min(w, src.width)))]}
       sizes="(max-width: 700px) 92vw, 640px"
+      quality={85}
       loading="lazy"
     />
   )}

@@ -6,7 +6,7 @@ import QuestionCard from '../../components/QuestionCard.astro';
 import AskCard from '../../components/AskCard.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import PlaceCard from '../../components/PlaceCard.astro';
-import { getExplainers, CATEGORY, emojiOf, readMinutes, fmtDate, type Explainer } from '../../lib/explained';
+import { getExplainers, CATEGORY, iconOf, readMinutes, fmtDate, type Explainer } from '../../lib/explained';
 import { getRecipes } from '../../lib/recipes';
 import { getPlaces } from '../../lib/places';
 import { pantryById } from '../../data/pantry';
@@ -62,7 +62,7 @@ const jsonLd = {
           </p>
           <h1 class="q">{d.title}</h1>
         </div>
-        <div class="sticker" aria-hidden="true"><span>{emojiOf(item)}</span></div>
+        <div class="sticker" aria-hidden="true"><Image src={iconOf(item)} alt="" width={180} densities={[1, 2]} /></div>
       </div>
     </header>
 
@@ -77,7 +77,7 @@ const jsonLd = {
       <figure class="wrap hero-photo">
         <div class="polaroid">
           <span class="tape" aria-hidden="true"></span>
-          <Image src={d.photo} alt={d.photoAlt ?? ''} widths={[480, 760, 1100]} sizes="(max-width: 800px) 92vw, 760px" />
+          <Image src={d.photo} alt={d.photoAlt ?? ''} widths={[480, 640, 960, 1280]} sizes="(max-width: 700px) 92vw, 620px" quality={85} />
           {d.photoAlt && <figcaption>{d.photoAlt}</figcaption>}
         </div>
       </figure>
@@ -155,9 +155,9 @@ const jsonLd = {
   .cat { background: var(--bg); color: var(--fg); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 12px; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; }
   .draft { color: var(--red); border: 2px dashed var(--red); border-radius: 6px; padding: 2px 8px; }
   .q { font-size: clamp(40px, 6.6vw, 92px); line-height: 0.98; max-width: 16ch; }
-  .sticker { width: clamp(130px, 17vw, 220px); aspect-ratio: 1; border-radius: 50%; background: var(--bg); border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); display: grid; place-items: center; transform: rotate(8deg); }
-  .sticker span { font-size: clamp(70px, 9vw, 120px); line-height: 1; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.5); }
-  .sticker:hover span { transform: rotate(-16deg) scale(1.1); }
+  .sticker { width: clamp(130px, 17vw, 220px); aspect-ratio: 1; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); display: grid; place-items: center; transform: rotate(8deg); }
+  .sticker img { width: 78%; height: auto; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.5); }
+  .sticker:hover img { transform: rotate(-16deg) scale(1.1); }
 
   .answer { position: relative; max-width: 860px; background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 24px clamp(22px, 3vw, 36px) 26px clamp(30px, 4vw, 48px); box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
   .answer::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 12px; background: var(--bg); border-right: 3px solid var(--ink); }
@@ -165,7 +165,9 @@ const jsonLd = {
   .answer-t { font-size: clamp(21px, 2.1vw, 27px); line-height: 1.4; font-weight: 500; margin: 0; text-wrap: pretty; }
 
   .hero-photo { margin-block: clamp(36px, 5vw, 60px) 0; }
-  .hero-photo .polaroid { max-width: 760px; margin-inline: auto; transform: rotate(-1.2deg); }
+  .hero-photo .polaroid { max-width: 620px; margin-inline: auto; transform: rotate(-1.2deg); }
+  /* the <img> has width/height attributes: without height:auto it keeps its full pixel height and stretches */
+  .hero-photo .polaroid img { width: 100%; height: auto; }
 
   .body { padding-top: clamp(40px, 6vw, 70px); }
   .long-k { font-size: 26px; margin-bottom: 10px; }
@@ -195,10 +197,10 @@ const jsonLd = {
   @media (max-width: 700px) {
     .head-grid { grid-template-columns: minmax(0, 1fr); }
     .sticker { order: -1; width: 110px; justify-self: end; margin-bottom: -40px; }
-    .sticker span { font-size: 62px; }
+    .sticker img { width: 80%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .progress { display: none; }
-    .sticker span { transition: none; }
+    .sticker img { transition: none; }
   }
 </style>
