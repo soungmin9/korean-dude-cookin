@@ -1,0 +1,17 @@
+# Cloudflare reads this file and sends old addresses somewhere useful (it is not served as a page).
+# Format: old-address  new-address  status
+#
+# The 4 sample recipes deleted on 2026-12-12 are still in Google, so visitors from search landed
+# on a 404. They go to a live page for now. 302 (temporary) on purpose: when he really cooks one
+# of these dishes, publish the post at the SAME address (e.g. recipes/gyeran-jjim) and delete its
+# two lines here. The new post then takes over the old address and whatever rank Google gave it.
+# See docs/handover.md, change log 2026-12-19.
+
+/recipes/gyeran-jjim/          /recipes/  302
+/recipes/gyeran-jjim           /recipes/  302
+/recipes/gyeran-mari/          /recipes/  302
+/recipes/gyeran-mari           /recipes/  302
+/recipes/ganjang-gyeran-bap/   /recipes/  302
+/recipes/ganjang-gyeran-bap    /recipes/  302
+/recipes/kimchi-fried-rice/    /recipes/  302
+/recipes/kimchi-fried-rice     /recipes/  302

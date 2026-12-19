@@ -87,6 +87,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 
 ## Open items / ideas
 
+- **Old sample recipe addresses** (`public/_redirects`): /recipes/gyeran-jjim, gyeran-mari,
+  ganjang-gyeran-bap and kimchi-fried-rice are sent to /recipes/ (302) because Google still shows them.
+  When he writes one of these dishes for real, give the post that exact slug and delete its two lines
+  in `_redirects` in the same commit, so the post takes over the old address.
 - Voting on /next/ needs a form (Google Forms or Tally) and its link in `VOTE_FORM_URL`. Until then
   the "Vote next" links are hidden (nav, footer, Wall of Shame button); the page still exists.
 - Google recipe report: the 4 errors are deleted sample posts and will clear by themselves.
@@ -105,6 +109,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-19 · Search Console: 76 impressions, 0 clicks, average position 24.9 (Dec 7–17). 22 of
+  the 76 went to 4 deleted sample recipes that returned 404. New `public/_redirects` sends them to
+  /recipes/ (302, temporary, so a real post can take the address later; see Open items).
 - 2026-12-19 · Place pages: up to 3 photos in a pile at the top (owner: one looked empty). Gallery
   photos with the new `top` checkbox (Keystatic: 맨 위에 올리기, max 2) sit square and tilted over the
   main photo's bottom corners; the rest stay under "More photos". A tap on a photo behind brings it
