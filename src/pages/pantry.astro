@@ -2,6 +2,12 @@
 import Base from '../layouts/Base.astro';
 import { PANTRY } from '../data/pantry';
 import { getRecipes } from '../lib/recipes';
+import { Image } from 'astro:assets';
+
+// notebook-doodle drawings (Codex, 2026-12-20): src/assets/pantry/<item id>.png + hero.png
+const art = import.meta.glob<{ default: ImageMetadata }>('../assets/pantry/*.png', { eager: true });
+const pic = (name: string) => art[`../assets/pantry/${name}.png`]?.default;
+const hero = pic('hero');
 
 const recipes = await getRecipes();
 const usedIn = (id: string) => recipes.filter((r) => r.data.ingredients?.some((i) => i.pantry === id));
@@ -12,9 +18,14 @@ const groups = [
 ---
 <Base title="Korean Pantry 101" description="What gochujang, gochugaru, soy sauce, doenjang, sesame oil and other Korean pantry staples are, what they taste like, where to buy them abroad and what to use instead.">
   <section class="wrap head">
-    <p class="kicker">Shopping list for beginners</p>
-    <h1 class="sec-title">Korean Pantry 101</h1>
-    <p class="sub">What the Korean stuff in my recipes actually is, where to find it outside Korea, and what to use when you can't. I learned most of this by buying the wrong thing first.</p>
+    <div class="head-top">
+      <div>
+        <p class="kicker">Shopping list for beginners</p>
+        <h1 class="sec-title">Korean Pantry 101</h1>
+        <p class="sub">What the Korean stuff in my recipes actually is, where to find it outside Korea, and what to use when you can't. I learned most of this by buying the wrong thing first.</p>
+      </div>
+      {hero && <Image class="hero-art" src={hero} alt="Notebook doodle: the Dude in a grocery aisle with a basket, holding two look-alike tubs and not sure which one he needs" width={520} densities={[1, 2]} loading="eager" />}
+    </div>
     <nav class="jump" aria-label="Pantry items">
       {PANTRY.map((p) => <a href={`#${p.id}`}>{p.name}</a>)}
     </nav>
@@ -27,9 +38,11 @@ const groups = [
       <div class="jars">
         {g.items.map((p) => {
           const used = usedIn(p.id);
+          const icon = pic(p.id);
           return (
             <article class="jar" id={p.id}>
               <span class="tape" aria-hidden="true"></span>
+              {icon && <span class="jar-art" aria-hidden="true"><Image src={icon} alt="" width={180} densities={[1, 2]} /></span>}
               <header>
                 <h3>{p.name}</h3>
                 <p class="label"><span class="ko" lang="ko" translate="no">{p.korean}</span> · <span class="hand">say "{p.romanized}"</span></p>
@@ -59,6 +72,9 @@ const groups = [
 <style>
   .head { padding-block: clamp(40px, 6vw, 80px) 12px; }
   .sub { font-size: 19px; max-width: 58ch; margin-top: 12px; }
+  .head-top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 32px; }
+  .hero-art { width: clamp(240px, 32vw, 420px); height: auto; }
+  @media (max-width: 760px) { .head-top { grid-template-columns: 1fr; } .hero-art { justify-self: center; width: min(100%, 360px); } }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
   .jump a { border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; text-decoration: none; font-weight: 700; background: var(--card); font-size: 15px; }
   .jump a:hover { background: var(--ink); color: var(--paper); }
@@ -70,6 +86,8 @@ const groups = [
   .jar:target { outline: 4px solid var(--red); outline-offset: 4px; }
   .jar .tape { top: -14px; left: 24px; transform: rotate(-5deg); }
   .jar h3 { font-size: 30px; }
+  .jar-art { float: right; width: 92px; height: 92px; margin: -8px -4px 6px 12px; border: 3px solid var(--ink); border-radius: 50%; background: #fffdf8; display: grid; place-items: center; transform: rotate(8deg); }
+  .jar-art img { width: 76%; height: 76%; object-fit: contain; }
   .label { font-size: 21px; margin: 6px 0 12px; }
   dl { margin: 14px 0 0; display: grid; gap: 10px; }
   dt { font-weight: 700; font-size: 14px; color: var(--ink-soft); }

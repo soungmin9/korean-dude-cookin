@@ -121,6 +121,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-20 · **Pantry 101 pictures** (owner's idea). Codex drew 16 notebook doodles: a header picture
+  (the Dude in a grocery aisle, confused between two look-alike tubs) and one per item, shown as a round
+  tilted sticker at the top right of each card. Pictures are picked up by file name, so a new pantry item
+  gets its picture by adding `src/assets/pantry/<item id>.png` (no picture = no sticker). Files:
+  `src/pages/pantry.astro`, `src/assets/pantry/`.
 - 2026-12-20 · **Banchan post pictures** (owner: the picture looked odd, wanted more). Old one had a
   floating chopstick, odd hands, blue spinach and no Dude. Codex drew 6 new: new top picture (the Dude
   surprised by a table of banchan), a row of 5 banchan with labels, the Dude as a kid with corn cheese,
