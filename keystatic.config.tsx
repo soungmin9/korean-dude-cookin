@@ -99,6 +99,25 @@ const storyComponents = {
     schema: {},
     ContentView: (props) => <div style={{ border: '2px dashed #c9b89a', padding: 10, borderRadius: 8 }}>{props.children}</div>,
   }),
+  doodle: wrapper({
+    label: '낙서 그림 (손글씨 설명)',
+    description: '액자 없는 공책 낙서 그림. 안에 그림 1장과 "손글씨 메모"를 넣어요',
+    icon: icon('🖊'),
+    schema: {},
+    ContentView: (props) => <div style={{ border: '2px dashed #2447d1', padding: 10, borderRadius: 8 }}>{props.children}</div>,
+  }),
+  note: wrapper({
+    label: '손글씨 메모',
+    description: '낙서 그림 위에 얹는 손글씨. 위치는 그림의 % (왼쪽 x, 위쪽 y)',
+    icon: icon('📝'),
+    schema: {
+      x: fields.number({ label: '가로 위치 % (0=왼쪽)', validation: { isRequired: true } }),
+      y: fields.number({ label: '세로 위치 % (0=위)', validation: { isRequired: true } }),
+      to: fields.text({ label: '선이 가리킬 곳 "x,y" (선택)' }),
+      tone: fields.select({ label: '펜 색', options: [{ label: '파란 펜', value: 'pen' }, { label: '빨간 펜', value: 'red' }], defaultValue: 'pen' }),
+    },
+    ContentView: (props) => <div style={{ color: '#2447d1', fontFamily: 'Caveat, cursive', fontSize: '1.2em' }}>{props.children}</div>,
+  }),
   video: block({
     label: '유튜브 영상',
     description: '유튜브 영상이나 숏츠',

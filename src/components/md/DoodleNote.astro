@@ -1,0 +1,38 @@
+---
+/* A handwritten note on a {% doodle %} picture. Write it on three lines (open tag, words, close tag):
+     {% note x=63 y=44 to="51,49" %}
+     beer × 1 {% ko %}맥주{% /ko %}
+     {% /note %}
+   On one line it can break the whole post ("missing closing" errors): Astro blanks the front matter
+   with spaces, and Markdoc then misreads a paragraph that is nothing but an inline tag pair.
+   x / y: where the note's top-left corner sits, in % of the picture's width / height.
+   to: optional "x,y" (also in %) that a pen line points at; it starts just left of the note.
+   tone: "pen" (blue, default) or "red". The words are real text, so they never get garbled the way
+   AI-drawn letters do, they can be translated, and they're easy to change. */
+interface Props {
+  x: number;
+  y: number;
+  to?: string;
+  tone?: 'pen' | 'red';
+}
+const { x, y, to, tone = 'pen' } = Astro.props;
+const target = to?.split(',').map((n) => Number(n.trim()));
+const hasLine = target?.length === 2 && target.every((n) => Number.isFinite(n));
+let d = '';
+if (hasLine) {
+  const [tx, ty] = target!;
+  // start beside the note (left of it when the target is to the left, otherwise below it)
+  const sx = tx < x ? x - 0.8 : x + 3;
+  const sy = tx < x ? y + 3.2 : y + 7;
+  // a gentle hand-drawn curve: the control point is pushed a little off the straight line
+  const cx = (sx + tx) / 2 + (ty - sy) * 0.15;
+  const cy = (sy + ty) / 2 - Math.abs(tx - sx) * 0.12;
+  d = `M${sx} ${sy} Q ${cx.toFixed(2)} ${cy.toFixed(2)} ${tx} ${ty}`;
+}
+---
+{hasLine && (
+  <svg class:list={['dn-line', tone]} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)}
+<div class:list={['dn', tone]} style={`left:${x}%;top:${y}%`}><slot /></div>

@@ -27,6 +27,17 @@ export default defineMarkdocConfig({
     tip: box('aside', 'md-box md-tip'),
     warning: box('aside', 'md-box md-warning'),
     photos: box('div', 'md-photos'),
+    // a notebook drawing without the polaroid frame, with handwritten notes on it (see story.css)
+    doodle: box('div', 'md-doodle'),
+    note: {
+      render: component('./src/components/md/DoodleNote.astro'),
+      attributes: {
+        x: { type: Number, required: true },
+        y: { type: Number, required: true },
+        to: { type: String },
+        tone: { type: String, default: 'pen', matches: ['pen', 'red'] },
+      },
+    },
     video: {
       render: component('./src/components/md/Video.astro'),
       selfClosing: true,

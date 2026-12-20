@@ -69,6 +69,16 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   when a Pantry 101 item fits (adds a "swap?" tip).
 - Description 110–155 characters with the dish name. Temperatures in °C with °F.
 - When a Korean ingredient is new, consider adding it to Pantry 101 and linking it.
+- **Drawings: "notebook doodle" style + the mascot "the Dude"** (owner's pick, 2026-12-20). Blue ballpoint
+  lines (#2447d1), only red pen (#e0452a) and yellow highlighter (#f2c14e) as accents, no text in the
+  picture, transparent background. Any person drawn is the Dude: messy hair with one singed curl, a
+  crooked grin, red apron with two burn marks. Reference files: `docs/art/dude-sheet.png` and
+  `docs/art/style-sample.png`; pass both to Codex with `-i`. How to order: `codex exec
+  --skip-git-repo-check -m gpt-6.1-sol -s workspace-write --enable image_generation -i docs/art/dude-sheet.png
+  -i docs/art/style-sample.png - < prompt.txt`. Codex often fails to save the file; the pictures are still
+  in `~/.codex/generated_images/<newest folder>/` in the order they were made. Labels go on with
+  `{% doodle %}` + `{% note %}` (real text, never drawn by the AI; write each note on 3 lines, see
+  `src/components/md/DoodleNote.astro`). Show him the list of pictures before ordering.
 - Place pages (맛집): **ask him which photos go on top** before publishing. Up to 3 sit at the
   top in a pile (the main `photo` plus up to 2 gallery photos with `top: true`, mostly food); the
   rest show under "More photos". The storefront and menu photos usually go below.
@@ -109,6 +119,16 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-20 · **New drawing style**: notebook doodle + mascot "the Dude" (rules under Post format).
+  Redrawn with Codex: the 5 Explained category icons (cards now put them on a round cream sticker; the
+  filter chips get a small cream circle), the banchan table and all somaek pictures. New Markdoc tags
+  `{% doodle %}` (picture straight on the page, no polaroid) and `{% note x y to tone %}` (handwritten
+  label + pen line, in % of the picture) in `markdoc.config.mjs`, `keystatic.config.tsx`,
+  `src/components/md/DoodleNote.astro`, `src/styles/story.css`. A one-line `{% note %}...{% /note %}`
+  broke the build ("missing closing") because Astro blanks the front matter with spaces; 3 lines works.
+- 2026-12-20 · Published Explained post **How do Koreans make somaek?** (`src/content/explained/how-to-make-somaek.mdoc`)
+  from the owner's notes: first glass soju 1 : beer 1 : a splash of cider (cider last, one shot), then
+  soju 1 : beer 2 to sip; chopstick tap; Chamisul + Cass or Terra ("Tesla"); order by brand; manners.
 - 2026-12-19 · Search Console: 76 impressions, 0 clicks, average position 24.9 (Dec 7–17). 22 of
   the 76 went to 4 deleted sample recipes that returned 404. New `public/_redirects` sends them to
   /recipes/ (302, temporary, so a real post can take the address later; see Open items).

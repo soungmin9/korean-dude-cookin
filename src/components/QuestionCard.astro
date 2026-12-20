@@ -14,7 +14,7 @@ const cat = CATEGORY[d.category];
   data-cat={d.category}
   style={`--bg:${cat.bg};--fg:${cat.fg}`}
 >
-  <Image class="qc-emoji" src={iconOf(item)} alt="" width={big ? 500 : 260} densities={[1, 2]} aria-hidden="true" />
+  <span class="qc-emoji" aria-hidden="true"><Image src={iconOf(item)} alt="" width={big ? 400 : 220} densities={[1, 2]} /></span>
   <span class="qc-top">
     <span class="qc-cat">{cat.label}</span>
     {d.draft && <span class="qc-draft">Draft</span>}
@@ -28,8 +28,9 @@ const cat = CATEGORY[d.category];
   .qc { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 12px; min-height: 240px; padding: 22px 22px 20px; border: 3px solid var(--ink); border-radius: 22px; background: var(--bg); color: var(--fg); text-decoration: none; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.2), box-shadow 0.25s; }
   .qc:hover, .qc:focus-visible { transform: translate(-3px, -4px) rotate(-0.6deg); box-shadow: 10px 11px 0 var(--ink); }
   .qc:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-  /* the big drawn sticker, half hidden in the corner; the cream drop-shadows make a die-cut sticker edge so it reads on every card colour */
-  .qc-emoji { position: absolute; z-index: -1; right: -14px; bottom: -22px; width: 140px; height: auto; transform: rotate(-12deg); filter: drop-shadow(3px 0 0 #fffdf8) drop-shadow(-3px 0 0 #fffdf8) drop-shadow(0 3px 0 #fffdf8) drop-shadow(0 -3px 0 #fffdf8) drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.22)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
+  /* the drawn icon on a round cream sticker, half hidden in the corner (blue pen lines need a light background on every card colour) */
+  .qc-emoji { position: absolute; z-index: -1; right: -18px; bottom: -24px; width: 150px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.22); transform: rotate(-12deg); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
+  .qc-emoji :global(img) { width: 74%; height: auto; }
   .qc:hover .qc-emoji { transform: rotate(6deg) scale(1.12) translate(-8px, -10px); }
   .qc-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .qc-cat, .qc-draft { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 2px solid currentColor; }
@@ -40,11 +41,11 @@ const cat = CATEGORY[d.category];
   .qc-arrow { display: inline-block; transition: transform 0.25s; }
   .qc:hover .qc-arrow { transform: translateX(6px); }
 
-  .qc:not(.big) .qc-emoji { width: 118px; right: -16px; bottom: -22px; }
+  .qc:not(.big) .qc-emoji { width: 122px; right: -18px; bottom: -22px; }
   .qc:not(.big) .qc-title { padding-right: 34px; }
   .big { min-height: 420px; padding: 30px 30px 26px; gap: 16px; }
   .big .qc-title { font-size: clamp(36px, 4.4vw, 60px); max-width: 13ch; }
-  .big .qc-emoji { width: clamp(190px, 22vw, 270px); right: -20px; bottom: -30px; }
+  .big .qc-emoji { width: clamp(190px, 21vw, 250px); right: -22px; bottom: -30px; }
 
   @media (prefers-reduced-motion: reduce) {
     .qc, .qc-emoji, .qc-arrow { transition: none; }
