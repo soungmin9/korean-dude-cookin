@@ -119,6 +119,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-20 · New place **Charlie Jungsik Pocha** (찰리중식포차, Korean-Chinese pub, Isu exit 13;
+  verdict worth). His 3 photos (stone-pot jjajang on top, then jjamppong hot pot, fried rice) and
+  notes (2nd visit, 7 people, 20 min wait at 7 pm, kiosk, birthday cake candles allowed). Prices and
+  corkage from the Naver menu he pasted (Naver Map is blocked for the browser tool; address from
+  DiningCode). Hours: only "opens at 5 pm" (closing times differ by source). Files:
+  `src/content/places/charlie-jungsik-pocha.mdoc`, `src/assets/places/charlie-jungsik-pocha/`.
 - 2026-12-20 · **New drawing style**: notebook doodle + mascot "the Dude" (rules under Post format).
   Redrawn with Codex: the 5 Explained category icons (cards now put them on a round cream sticker; the
   filter chips get a small cream circle), the banchan table and all somaek pictures. New Markdoc tags
