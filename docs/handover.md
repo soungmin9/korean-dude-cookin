@@ -78,7 +78,9 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   -i docs/art/style-sample.png - < prompt.txt`. Codex often fails to save the file; the pictures are still
   in `~/.codex/generated_images/<newest folder>/` in the order they were made. Labels go on with
   `{% doodle %}` + `{% note %}` (real text, never drawn by the AI; write each note on 3 lines, see
-  `src/components/md/DoodleNote.astro`). Show him the list of pictures before ordering.
+  `src/components/md/DoodleNote.astro`). Square doodles get `{% doodle size="small" %}` (440px wide;
+  Keystatic: 크기 > 작게). A note line must not start with a tag like `{% ko %}`, and a line starting
+  with `+ ` becomes a list: write text first. Show him the list of pictures before ordering.
 - Place pages (맛집): **ask him which photos go on top** before publishing. Up to 3 sit at the
   top in a pile (the main `photo` plus up to 2 gallery photos with `top: true`, mostly food); the
   rest show under "More photos". The storefront and menu photos usually go below.
@@ -119,6 +121,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-20 · **Banchan post pictures** (owner: the picture looked odd, wanted more). Old one had a
+  floating chopstick, odd hands, blue spinach and no Dude. Codex drew 6 new: new top picture (the Dude
+  surprised by a table of banchan), a row of 5 banchan with labels, the Dude as a kid with corn cheese,
+  calling a server, pricey sides with "extra ₩" tags, service soup. New `size="small"` option for
+  square doodles (`markdoc.config.mjs`, `keystatic.config.tsx`, `src/styles/story.css`). Files:
+  `src/content/explained/are-banchan-free.mdoc`, `src/assets/explained/are-banchan-free/`.
 - 2026-12-20 · New place **Charlie Jungsik Pocha** (찰리중식포차, Korean-Chinese pub, Isu exit 13;
   verdict worth). His 3 photos (stone-pot jjajang on top, then jjamppong hot pot, fried rice) and
   notes (2nd visit, 7 people, 20 min wait at 7 pm, kiosk, birthday cake candles allowed). Prices and

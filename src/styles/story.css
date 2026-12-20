@@ -57,6 +57,7 @@
    The notes are positioned in % of the picture, and their size follows the picture's width (cqi). */
 .md-doodle { position: relative; container-type: inline-size; max-width: 620px; margin: 44px auto 32px; }
 .md-doodle > p { margin: 0; }
+.md-doodle[size='small'] { max-width: 440px; }
 .story .md-doodle .story-photo { background: none; box-shadow: none; padding: 0; margin: 0; max-width: none; transform: none; }
 .story .md-doodle .story-photo.story-photo img { background: none; }
 .story .md-doodle .story-photo .tape { display: none; }

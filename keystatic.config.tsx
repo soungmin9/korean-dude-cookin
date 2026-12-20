@@ -103,7 +103,16 @@ const storyComponents = {
     label: '낙서 그림 (손글씨 설명)',
     description: '액자 없는 공책 낙서 그림. 안에 그림 1장과 "손글씨 메모"를 넣어요',
     icon: icon('🖊'),
-    schema: {},
+    schema: {
+      size: fields.select({
+        label: '크기',
+        options: [
+          { label: '넓게 (가로로 긴 그림)', value: 'full' },
+          { label: '작게 (정사각형 그림)', value: 'small' },
+        ],
+        defaultValue: 'full',
+      }),
+    },
     ContentView: (props) => <div style={{ border: '2px dashed #2447d1', padding: 10, borderRadius: 8 }}>{props.children}</div>,
   }),
   note: wrapper({

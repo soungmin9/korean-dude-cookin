@@ -28,7 +28,8 @@ export default defineMarkdocConfig({
     warning: box('aside', 'md-box md-warning'),
     photos: box('div', 'md-photos'),
     // a notebook drawing without the polaroid frame, with handwritten notes on it (see story.css)
-    doodle: box('div', 'md-doodle'),
+    // size="small": narrower box for square doodles (they look huge at full width)
+    doodle: { render: 'div', attributes: { class: { type: String, default: 'md-doodle' }, size: { type: String, matches: ['full', 'small'] } } },
     note: {
       render: component('./src/components/md/DoodleNote.astro'),
       attributes: {
