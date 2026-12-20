@@ -78,7 +78,8 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   -i docs/art/style-sample.png - < prompt.txt`. Codex often fails to save the file; the pictures are still
   in `~/.codex/generated_images/<newest folder>/` in the order they were made. Labels go on with
   `{% doodle %}` + `{% note %}` (real text, never drawn by the AI; write each note on 3 lines, see
-  `src/components/md/DoodleNote.astro`). Square doodles get `{% doodle size="small" %}` (440px wide;
+  `src/components/md/DoodleNote.astro`). Ingredient pictures (Pantry stickers) are the exception: blue
+  pen outlines, but the food in its real colours (coloured pencil). Square doodles get `{% doodle size="small" %}` (440px wide;
   Keystatic: 크기 > 작게). A note line must not start with a tag like `{% ko %}`, and a line starting
   with `+ ` becomes a list: write text first. Show him the list of pictures before ordering.
 - Place pages (맛집): **ask him which photos go on top** before publishing. Up to 3 sit at the
@@ -121,6 +122,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-20 · Pantry item stickers redrawn in **real food colours** (owner: blue soy sauce, seaweed and
+  chives don't show what the food looks like). Blue pen outlines stay; the food is coloured in with
+  soft coloured pencil. Exception to the blue-pen-only rule, for ingredient pictures only. The header
+  picture (the Dude) stays blue. Files: `src/assets/pantry/*.png` (all but hero.png).
 - 2026-12-20 · **Pantry 101 pictures** (owner's idea). Codex drew 16 notebook doodles: a header picture
   (the Dude in a grocery aisle, confused between two look-alike tubs) and one per item, shown as a round
   tilted sticker at the top right of each card. Pictures are picked up by file name, so a new pantry item
