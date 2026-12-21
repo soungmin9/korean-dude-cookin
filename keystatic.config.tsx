@@ -268,6 +268,12 @@ export default config({
           },
         ),
         wentWrong: fields.text({ label: '실수 정리: 독자가 피할 수 있게 (영어)', multiline: true }),
+        photoSize: fields.select({
+          label: '본문 사진 크기',
+          description: '작게: 이 글의 본문 사진만 작게 보여요.',
+          options: [{ label: '보통', value: 'normal' }, { label: '작게', value: 'small' }],
+          defaultValue: 'normal',
+        }),
       },
     }),
 

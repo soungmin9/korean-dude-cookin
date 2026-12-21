@@ -130,7 +130,7 @@ const jsonLd = hasRecipe
           <li class="sticky g"><span>Make it again?</span><b class="sm">{rating.again}</b></li>
         </ul>
       )}
-      <div class="story"><Content /></div>
+      <div class:list={["story", { "small-photos": recipe.data.photoSize === "small" }]}><Content /></div>
     </section>
 
     {hasRecipe ? (

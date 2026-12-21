@@ -54,6 +54,8 @@ const recipes = defineCollection({
         .array(z.object({ text: z.string(), timerSec: z.number().int().positive().nullish() }))
         .nullish(),
       wentWrong: z.string().nullish(),
+      // 'small': this post's story photos are shown smaller (owner's call, samchi steak 2026-12-21)
+      photoSize: z.enum(['normal', 'small']).catch('normal').default('normal'),
     }),
 });
 

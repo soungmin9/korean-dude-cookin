@@ -48,7 +48,7 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
    (`sharp`, `.rotate()` first). Chat apps send photos already shrunk to ~2000px; ask for originals
    only if needed. Show him the local page before publishing. **After a new post is live:** ask
    Google to index it (Search Console > URL inspection > Request indexing) and make 1–2 Pinterest
-   pins (Easy Korean Recipes for wins, Korean Cooking Fails for fails). Both need his browser login
+   pins (Easy Korean Recipes for wins, Korean Cooking Fails for fails, Where to Eat in Korea for places). Both need his browser login
    (Claude in Chrome).
 2. **Online admin**: https://koreandudecookin.com/keystatic, GitHub login, saves straight to `main`.
    So **always `git pull` before you start**: posts may have arrived from the website.
@@ -98,7 +98,7 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
 | Cloudflare | Worker `korean-dude-cookin`; runtime secrets `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` under Settings > Variables and Secrets (not Build); build variable `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`; Web Analytics on |
 | Google Search Console | domain property, sitemap `https://koreandudecookin.com/sitemap-index.xml` submitted |
 | Bing Webmaster Tools | imported from Search Console, sitemap submitted |
-| Pinterest | business account `koreandudecookin`, site verified; boards "Easy Korean Recipes" and "Korean Cooking Fails"; make 1–3 pins per new post |
+| Pinterest | business account `koreandudecookin`, site verified; boards "Easy Korean Recipes", "Korean Cooking Fails" and "Where to Eat in Korea" (restaurants, made 2026-12-17); make 1–3 pins per new post |
 
 Never ask him to paste passwords or secret keys into a chat. Browser logins are his to do.
 
@@ -125,6 +125,15 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
+
+- 2026-12-21 · New recipe **Samchi Steak** (삼치 스테이크, nailed, breakfast). His 13 photos; the 2 plated ones
+  cropped and warmed up at his request, pairs cropped to the same shape. He did not time it, so step times
+  (skin side ~4 min, butter ~2 min, flipped ~3 min) are typical times from other recipes, said so in a tip.
+  Guessed: ~450 kcal / 40 g protein (fish weight unknown, ~200 g), $6. New front-matter option
+  `photoSize: small` (Keystatic: 본문 사진 크기 > 작게) shows one post's story photos smaller (he asked for
+  this post only): `src/content.config.ts`, `keystatic.config.tsx`, `src/pages/recipes/[id].astro`,
+  `src/styles/story.css`. Also: Pinterest board "Where to Eat in Korea" noted (made 2026-12-17).
+  Files: `src/content/recipes/samchi-steak.mdoc`, `src/assets/recipes/samchi-steak/`.
 
 - 2026-12-21 · Banchan post, price-tag picture (owner: looked broken): "extra ₩" stuck out of the signs.
   Labels centred on the signs, stray smudges and empty space cut from `pricey-sides.png`. A note's x/y is

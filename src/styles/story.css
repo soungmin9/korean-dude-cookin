@@ -73,3 +73,10 @@
 .dn-line.red path { stroke: var(--red); }
 /* two doodles side by side inside {% photos %} */
 .md-photos > .md-doodle { margin: 0; }
+
+/* photoSize: small (a recipe's front matter): smaller story photos for that one post */
+.story.small-photos .story-photo { max-width: 440px; }
+.story.small-photos .story-photo.tall { max-width: min(300px, 100%, calc(60vh * var(--ar) + 24px)); }
+.story.small-photos .md-photos { max-width: 560px; margin-left: auto; margin-right: auto; }
+.story.small-photos .md-photos .story-photo,
+.story.small-photos .md-photos .story-photo.tall { max-width: min(100%, calc(50vh * var(--ar) + 24px)); }
