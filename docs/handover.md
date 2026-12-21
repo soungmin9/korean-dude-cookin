@@ -126,6 +126,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-21 · Banchan post, price-tag picture (owner: looked broken): "extra ₩" stuck out of the signs.
+  Labels centred on the signs, stray smudges and empty space cut from `pricey-sides.png`. A note's x/y is
+  the text's top-left corner, so centre it by eye and check at full width before publishing.
 - 2026-12-20 · **The Dude made consistent** (owner, after a picture review: he looked like a different
   person in each drawing). New strict model sheets `docs/art/dude-model.png` and
   `docs/art/dude-model-hands.png` (rule updated under Post format). Redrawn from them: the banchan
