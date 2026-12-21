@@ -72,10 +72,14 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
 - **Drawings: "notebook doodle" style + the mascot "the Dude"** (owner's pick, 2026-12-20). Blue ballpoint
   lines (#2447d1), only red pen (#e0452a) and yellow highlighter (#f2c14e) as accents, no text in the
   picture, transparent background. Any person drawn is the Dude: messy hair with one singed curl, a
-  crooked grin, red apron with two burn marks. Reference files: `docs/art/dude-sheet.png` and
-  `docs/art/style-sample.png`; pass both to Codex with `-i`. How to order: `codex exec
-  --skip-git-repo-check -m gpt-6.1-sol -s workspace-write --enable image_generation -i docs/art/dude-sheet.png
-  -i docs/art/style-sample.png - < prompt.txt`. Codex often fails to save the file; the pictures are still
+  crooked grin, red apron with two burn marks. Since 2026-12-20 the Dude is locked by STRICT model
+  sheets (owner: he looked like a different person in every picture): `docs/art/dude-model.png` (front,
+  3/4, side + 6 expressions) and `docs/art/dude-model-hands.png` (4 common poses). Young adult about
+  25, normal proportions (no chibi, no big anime eyes, no stubble), one singed curl, lopsided grin.
+  Pass both plus `docs/art/style-sample.png` with `-i` and repeat those traits in the prompt
+  (`docs/art/dude-sheet.png` is the older, looser sheet). How to order: `codex exec
+  --skip-git-repo-check -m gpt-6.1-sol -s workspace-write --enable image_generation -i docs/art/dude-model.png
+  -i docs/art/dude-model-hands.png -i docs/art/style-sample.png - < prompt.txt`. Codex often fails to save the file; the pictures are still
   in `~/.codex/generated_images/<newest folder>/` in the order they were made. Labels go on with
   `{% doodle %}` + `{% note %}` (real text, never drawn by the AI; write each note on 3 lines, see
   `src/components/md/DoodleNote.astro`). Ingredient pictures (Pantry stickers) are the exception: blue
@@ -122,6 +126,49 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-20 · **The Dude made consistent** (owner, after a picture review: he looked like a different
+  person in each drawing). New strict model sheets `docs/art/dude-model.png` and
+  `docs/art/dude-model-hands.png` (rule updated under Post format). Redrawn from them: the banchan
+  post's top picture, service soup, calling a server, and the kid with corn cheese (now in a small hot
+  pan, as the text says; "more, please!" label moved next to the pan). The 4 somaek-mixer faces are now
+  cut straight out of dude-model.png (`src/assets/mixer/dude-*.png`).
+- 2026-12-20 · **Two interactive features** (owner asked for ideas, picked these):
+  1. "Show big" + "Listen" on every Korean phrase card (Explained "Say it in Korean") and on the taxi card
+     of each place page. Show big = full-screen Korean for holding up a phone to staff or a driver;
+     Listen = the browser reads it in a Korean voice (Web Speech API, free; the button hides when the
+     device has no Korean voice). New `src/components/ShowSay.astro` (put once per page; any element
+     with `data-ko` gets it), used in `src/pages/explained/[id].astro` and `src/pages/eat/[id].astro`.
+  2. **Somaek mixer** in the somaek post: hold buttons to pour soju / beer / cider into a glass, a
+     verdict from the owner's own ratios (first glass 1:1 + splash of cider, cider last; then 1:2),
+     then tap the chopstick for foam. Markdoc `{% mixer /%}` (Keystatic: 소맥 제조기), file
+     `src/components/md/SomaekMixer.astro`; `markdoc.config.mjs`, `keystatic.config.tsx`.
+     Same day: the glass, chopstick, tap, foam, 4 Dude faces and the bottle buttons are Codex doodles
+     (`src/assets/mixer/`); only the drink level is SVG, clipped to the glass (inside measured in
+     glass.png pixels, `GLASS` in the component; re-measure if glass.png changes). A tap pours half a
+     soju glass, holding keeps pouring; the chopstick tap mixes the layers. Live alcohol % with brand
+     picks (owner's idea), checked 2026-12-20: Chamisul Fresh / Chum Churum / Jinro / Saero 15.7%,
+     Chamisul Original 20.1%, Cass 4.5%, Terra 4.6%, Kelly 4.5%, plus an "Other %" box. Hite left out
+     (only old, conflicting numbers). These change; re-check now and then (`SOJU`, `BEER` in the file).
+     2026-12-21: tapping turns the whole drink cloudy white, then it clears from the bottom up and
+     leaves thick foam (owner pointed to a YouTube short, "소맥 젓치기").
+     2026-12-21, later: the hit was rebuilt after a frame-by-frame look at that video (owner: "no feeling
+     of a hit"). One hand holds the upright chopstick, the other hits it FROM THE SIDE (owner chose this
+     over hitting the top; the post's sentence and tap-steps.png were changed to match). `scene(n, t)`
+     in SomaekMixer.astro draws hit n at t ms: wind up, fast swing, short freeze, ringing stick and
+     shaking glass, milky colour bursting from the tip, foam climbing to the rim, clearing from the
+     bottom. One press plays two hits,
+     1.4 s apart as in the video (owner's choice): half mixed, then all white. "Tak" sound made with Web Audio + an on/off button.
+     Milky colour is cream on purpose (pure white looks like an empty glass on the card). To check a
+     single frame in the browser console: `document.querySelector('.mx').mxScene(2, 900)`.
+     New art: `src/assets/mixer/strike-hand.png`, `hold-hand.png` (lines thickened after Codex).
+     Then the foam (owner: looked off): the cloud picture over a white area read as an empty gap, so
+     foam.png is gone and `drawFoam()` draws one body in code: outlined uneven top that wobbles, side
+     hatching, scattered bubbles that swell and pop, a hand-drawn line between foam and drink.
+     Code check before publishing (same day): a swipe that starts on a bottle now scrolls the page and
+     pours nothing; pouring works from a plain click (screen readers); emptying "Other %" returns to the
+     first brand; svg ids differ per mixer; drinking-age note added; "Listen" shows a note when the
+     device stays silent. All brand % confirmed in news (Saero Jan, Jinro Feb, Chamisul Fresh June, Chum
+     Churum Sept 2026; Kelly 4.5). Do not write `font: 700 16px/1 inherit`: browsers drop the whole line.
 - 2026-12-20 · Pantry item stickers redrawn in **real food colours** (owner: blue soy sauce, seaweed and
   chives don't show what the food looks like). Blue pen outlines stay; the food is coloured in with
   soft coloured pencil. Exception to the blue-pen-only rule, for ingredient pictures only. The header

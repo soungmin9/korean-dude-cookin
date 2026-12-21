@@ -6,6 +6,7 @@ import QuestionCard from '../../components/QuestionCard.astro';
 import AskCard from '../../components/AskCard.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import PlaceCard from '../../components/PlaceCard.astro';
+import ShowSay from '../../components/ShowSay.astro';
 import { getExplainers, CATEGORY, iconOf, readMinutes, fmtDate, type Explainer } from '../../lib/explained';
 import { getRecipes } from '../../lib/recipes';
 import { getPlaces } from '../../lib/places';
@@ -91,16 +92,21 @@ const jsonLd = {
     {d.phrases?.length ? (
       <section class="wrap sec">
         <h2 class="sec-h">Say it in Korean</h2>
-        <p class="hand sec-note">Show the screen or read it out. Close enough is fine.</p>
+        <p class="hand sec-note">Tap "Show big" and hold up your phone, or let it speak for you.</p>
         <ul class="phrases">
           {d.phrases.map((p) => (
-            <li class="phrase">
+            <li class="phrase" data-ko={p.korean} data-say={p.romanized} data-en={p.english}>
               <p class="ph-ko ko" lang="ko" translate="no">{p.korean}</p>
               <p class="ph-say hand">say "{p.romanized}"</p>
               <p class="ph-en">{p.english}</p>
+              <div class="ss-row">
+                <button type="button" data-show>⤢ Show big</button>
+                <button type="button" data-say-btn hidden>🔊 Listen</button>
+              </div>
             </li>
           ))}
         </ul>
+        <ShowSay />
       </section>
     ) : null}
 

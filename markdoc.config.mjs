@@ -39,6 +39,8 @@ export default defineMarkdocConfig({
         tone: { type: String, default: 'pen', matches: ['pen', 'red'] },
       },
     },
+    // interactive somaek glass (src/components/md/SomaekMixer.astro)
+    mixer: { render: component('./src/components/md/SomaekMixer.astro'), selfClosing: true },
     video: {
       render: component('./src/components/md/Video.astro'),
       selfClosing: true,

@@ -127,6 +127,13 @@ const storyComponents = {
     },
     ContentView: (props) => <div style={{ color: '#2447d1', fontFamily: 'Caveat, cursive', fontSize: '1.2em' }}>{props.children}</div>,
   }),
+  mixer: block({
+    label: '소맥 제조기 (놀이)',
+    description: '버튼을 꾹 눌러 소주·맥주·사이다를 붓고 젓가락으로 탁! 치는 놀이',
+    icon: icon('🍺'),
+    schema: {},
+    ContentView: () => <div style={{ border: '2px dashed #e0452a', padding: 12, borderRadius: 10, textAlign: 'center' }}>🍺 소맥 제조기</div>,
+  }),
   video: block({
     label: '유튜브 영상',
     description: '유튜브 영상이나 숏츠',

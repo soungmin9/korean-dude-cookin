@@ -1,0 +1,612 @@
+---
+/* Somaek mixer (added 2026-12-20): pour soju, beer and cider into a glass by holding the buttons,
+   get a verdict based on the owner's own ratios (first glass soju 1 : beer 1 + a splash of cider,
+   cider always last; after that soju 1 : beer 2, no cider), then hit the chopstick for foam.
+   Use in a story with {% mixer /%} (Keystatic: "소맥 제조기"). No libraries.
+   Pictures (Codex notebook doodles) are in src/assets/mixer/. The drink itself is drawn in SVG under
+   glass.png and clipped to the inside of the glass; GLASS below is that inside, measured in the
+   picture's own pixels (357 x 900). If glass.png is ever redrawn, measure again. */
+import { Image, getImage } from 'astro:assets';
+import glass from '../../assets/mixer/glass.png';
+import chopstick from '../../assets/mixer/chopstick.png';
+import strikeHand from '../../assets/mixer/strike-hand.png';
+import holdHand from '../../assets/mixer/hold-hand.png';
+import sojuBottle from '../../assets/mixer/soju-bottle.png';
+import beerBottle from '../../assets/mixer/beer-bottle.png';
+import ciderCan from '../../assets/mixer/cider-can.png';
+import dPerfect from '../../assets/mixer/dude-perfect.png';
+import dCheers from '../../assets/mixer/dude-cheers.png';
+import dDizzy from '../../assets/mixer/dude-dizzy.png';
+import dShocked from '../../assets/mixer/dude-shocked.png';
+
+const face = async (src: ImageMetadata) => (await getImage({ src, width: 300, format: 'webp' })).src;
+const FACES = { perfect: await face(dPerfect), cheers: await face(dCheers), dizzy: await face(dDizzy), shocked: await face(dShocked) };
+const url = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp' })).src;
+const ART = { glass: await url(glass, 357), stick: await url(chopstick, 27), strike: await url(strikeHand, 700), hold: await url(holdHand, 400) };
+const uid = 'mx' + Math.random().toString(36).slice(2, 8); // svg ids must differ if a page has two mixers
+const GLASS = { w: 357, h: 900, top: 54, bottom: 820, topL: 10, topR: 346, botL: 52, botR: 296 };
+
+// Brands and alcohol % (checked 2026-12-20 in news and the makers' pages; these change, so re-check
+// now and then). Hite is left out: only old, conflicting numbers were found (4.3 vs 4.5, 2017).
+const SOJU = [
+  { id: 'chamisul', name: 'Chamisul Fresh', ko: '참이슬 후레쉬', abv: 15.7 },
+  { id: 'original', name: 'Chamisul Original', ko: '참이슬 오리지널', abv: 20.1 },
+  { id: 'chumchurum', name: 'Chum Churum', ko: '처음처럼', abv: 15.7 },
+  { id: 'jinro', name: 'Jinro', ko: '진로', abv: 15.7 },
+  { id: 'saero', name: 'Saero', ko: '새로', abv: 15.7 },
+];
+const BEER = [
+  { id: 'cass', name: 'Cass', ko: '카스', abv: 4.5 },
+  { id: 'terra', name: 'Terra', ko: '테라', abv: 4.6 },
+  { id: 'kelly', name: 'Kelly', ko: '켈리', abv: 4.5 },
+];
+---
+<figure class="mx" aria-label="Somaek mixer: hold the buttons to pour, then hit the chopstick">
+  <div class="mx-stage">
+    <div class="mx-glasswrap">
+      <svg class="mx-scene" viewBox={`0 0 ${GLASS.w} ${GLASS.h}`} aria-hidden="true">
+        <defs>
+          <pattern id={`${uid}-hatch`} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="16" height="16" fill="#eef1ff" />
+            <line x1="0" y1="0" x2="0" y2="16" stroke="#2447d1" stroke-width="2.4" opacity=".45" />
+          </pattern>
+          <pattern id={`${uid}-beerpat`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+            <rect width="14" height="14" fill="#f5cf6b" />
+            <line x1="0" y1="0" x2="0" y2="14" stroke="#e0a91e" stroke-width="3" opacity=".55" />
+          </pattern>
+          <linearGradient id={`${uid}-white`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="900" y2="1000">
+            {/* milky, not pure white: on the white card pure white looks like an empty glass */}
+            <stop offset="0" stop-color="#f4e6c2" /><stop offset="1" stop-color="#f4e6c2" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id={`${uid}-clip`}><path d={`M${GLASS.topL} ${GLASS.top} L${GLASS.topR} ${GLASS.top} L${GLASS.botR} ${GLASS.bottom} L${GLASS.botL} ${GLASS.bottom} Z`} /></clipPath>
+          <clipPath id={`${uid}-level`}><rect class="mx-levelr" x="-50" y="900" width="460" height="900" /></clipPath>
+        </defs>
+        <g class="mx-shake">
+          <g clip-path={`url(#${uid}-clip)`}>
+            <rect class="mx-soju" x="0" y={GLASS.bottom} width={GLASS.w} height="0" fill={`url(#${uid}-hatch)`} />
+            <rect class="mx-beer" x="0" y={GLASS.bottom} width={GLASS.w} height="0" fill={`url(#${uid}-beerpat)`} opacity=".85" />
+            <rect class="mx-cider" x="0" y={GLASS.bottom} width={GLASS.w} height="0" fill="#e6ecff" opacity=".95" />
+            <g class="mx-bubbles" fill="none" stroke="#2447d1" stroke-width="2.5" opacity="0">
+              <circle cx="120" r="7" /><circle cx="200" r="5" /><circle cx="160" r="9" /><circle cx="250" r="6" /><circle cx="95" r="4" /><circle cx="220" r="8" />
+            </g>
+          </g>
+          <path class="mx-surface" d="" fill="none" stroke="#2447d1" stroke-width="4" stroke-linecap="round" />
+          <line class="mx-l1" x1="0" x2="0" y1="0" y2="0" stroke="#e0452a" stroke-width="4" stroke-dasharray="14 10" stroke-linecap="round" />
+          <text class="mx-l1t" x="0" y="0" fill="#e0452a">1 soju glass</text>
+          <image class="mx-stick" href={ART.stick} x="163" y="-150" width="34" height="880" preserveAspectRatio="none" opacity="0" />
+          <g clip-path={`url(#${uid}-clip)`}>
+            <g clip-path={`url(#${uid}-level)`}>
+              {/* cream = what the last hit left behind; burst = the white spreading out from the tip */}
+              <rect class="mx-cream" x="0" y="0" width={GLASS.w} height={GLASS.h} fill={`url(#${uid}-white)`} opacity="0" />
+              <circle class="mx-burst" cx="180" cy="725" r="0" fill={`url(#${uid}-white)`} opacity="0" />
+              <g class="mx-dots" fill="#fffefa" stroke="#2447d1" stroke-width="1.6">{Array.from({ length: 120 }, () => <circle r="0" />)}</g>
+              <g class="mx-fizz" fill="#fffefa" stroke="#2447d1" stroke-width="2.4">{Array.from({ length: 40 }, () => <circle r="0" />)}</g>
+            </g>
+            {/* the foam is one body, drawn here and not a picture, so it can fill the glass, swell and wobble */}
+            <g class="mx-foam" opacity="0">
+              <path class="mx-fbody" fill="#fcf7ec" stroke="none" />
+              <path class="mx-fhatch" fill="none" stroke="#2447d1" stroke-width="2" stroke-linecap="round" opacity=".3" />
+              <g class="mx-fbub" fill="#fffefa" stroke="#2447d1" stroke-width="2">{Array.from({ length: 130 }, () => <circle r="0" />)}</g>
+              <path class="mx-fbase" fill="none" stroke="#2447d1" stroke-width="2.6" stroke-linecap="round" opacity=".55" />
+              <path class="mx-fcrest" fill="none" stroke="#2447d1" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </g>
+          <image href={ART.glass} x="0" y="0" width={GLASS.w} height={GLASS.h} />
+        </g>
+        <image class="mx-hold" href={ART.hold} opacity="0" />
+        <image class="mx-strike" href={ART.strike} opacity="0" />
+        <g class="mx-impact" stroke-width="9" stroke-linecap="round" opacity="0">
+          <path d="M-34 -34 L-62 -62 M-46 0 L-86 0 M-34 34 L-62 62 M34 -40 L58 -70" stroke="#e0452a" />
+          <path d="M0 -48 L0 -88 M0 46 L0 78" stroke="#f2c14e" />
+        </g>
+      </svg>
+    </div>
+    <div class="mx-side">
+      <p class="mx-title">Try it: pour your own somaek</p>
+      <div>
+        <img class="mx-face" src={FACES.cheers} alt="" width="150" height="167" data-perfect={FACES.perfect} data-cheers={FACES.cheers} data-dizzy={FACES.dizzy} data-shocked={FACES.shocked} />
+        <p class="mx-read" aria-live="polite">Tap or hold a bottle to pour.</p>
+        <p class="mx-ratio hand"></p>
+        <p class="mx-abv"><b class="mx-abv-n">0%</b> <span>alcohol, roughly</span></p>
+      </div>
+    </div>
+  </div>
+  <p class="mx-how">Tap a bottle for a little, hold it to keep pouring. Pick your brands below.</p>
+  <div class="mx-btns pour">
+    <button type="button" class="mx-b" data-pour="soju"><Image src={sojuBottle} alt="" width={28} densities={[1, 2]} /> <span class="mx-bt">Soju <span lang="ko" translate="no">소주</span></span></button>
+    <button type="button" class="mx-b" data-pour="beer"><Image src={beerBottle} alt="" width={28} densities={[1, 2]} /> <span class="mx-bt">Beer <span lang="ko" translate="no">맥주</span></span></button>
+    <button type="button" class="mx-b" data-pour="cider"><Image src={ciderCan} alt="" width={36} densities={[1, 2]} /> <span class="mx-bt">Cider <span lang="ko" translate="no">사이다</span></span></button>
+  </div>
+  <div class="mx-btns">
+    <button type="button" class="mx-b red" data-tap disabled>Hit the chopstick!</button>
+    <button type="button" class="mx-b ghost" data-reset>Empty the glass</button>
+    <button type="button" class="mx-b ghost mx-snd" data-sound aria-pressed="true">Sound: on</button>
+  </div>
+  <div class="mx-pick">
+    <fieldset class="mx-row" data-kind="soju">
+      <legend>Soju</legend>
+      {SOJU.map((b, i) => <button type="button" class="mx-chip" aria-pressed={i === 0 ? 'true' : 'false'} data-abv={b.abv} data-name={b.name} data-id={b.id}>{b.name} <span lang="ko" translate="no">{b.ko}</span> <small>{b.abv}%</small></button>)}
+      <label class="mx-own">Other: <input type="number" inputmode="decimal" min="0" max="60" step="0.1" placeholder="%" aria-label="Other soju, alcohol %" /></label>
+    </fieldset>
+    <fieldset class="mx-row" data-kind="beer">
+      <legend>Beer</legend>
+      {BEER.map((b, i) => <button type="button" class="mx-chip" aria-pressed={i === 0 ? 'true' : 'false'} data-abv={b.abv} data-name={b.name} data-id={b.id}>{b.name} <span lang="ko" translate="no">{b.ko}</span> <small>{b.abv}%</small></button>)}
+      <label class="mx-own">Other: <input type="number" inputmode="decimal" min="0" max="60" step="0.1" placeholder="%" aria-label="Other beer, alcohol %" /></label>
+    </fieldset>
+    <p class="mx-tesla hand" hidden>Terra + Chamisul = "Tesla" (<span lang="ko" translate="no">테슬라</span>)! That's my pick.</p>
+  </div>
+  <figcaption class="mx-cap">The short red line is one soju glass. My rules: first glass 1 soju : 1 beer + a splash of cider (cider last). After that, 1 soju : 2 beer. Alcohol % is a rough guess from the labels (December 2026); brands change it now and then, so check your bottle.</figcaption>
+  <p class="mx-note">The legal drinking age in Korea is 19. Go slow, and drink some water too.</p>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.mx').forEach((root) => {
+    const TOP = 54, BOTTOM = 820, H = BOTTOM - TOP; // inside of glass.png, in its pixels (see GLASS)
+    // alcohol by volume: Chamisul Fresh 15.7% (since June 2026), Cass about 4.5%, cider 0
+    const ABV = { soju: 15.7, beer: 4.5, cider: 0 };
+    const pick = { soju: 'chamisul', beer: 'cass' };
+    root.querySelectorAll<HTMLFieldSetElement>('.mx-row').forEach((row) => {
+      const kind = row.dataset.kind as 'soju' | 'beer';
+      const chips = [...row.querySelectorAll<HTMLButtonElement>('.mx-chip')];
+      const own = row.querySelector<HTMLInputElement>('input')!;
+      chips.forEach((c) => c.addEventListener('click', () => {
+        chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+        own.value = '';
+        ABV[kind] = Number(c.dataset.abv);
+        pick[kind] = c.dataset.id!;
+        draw();
+      }));
+      own.addEventListener('input', () => {
+        const v = parseFloat(own.value);
+        if (own.value === '' && pick[kind] === 'own') {
+          const c = chips[0]; // box emptied: back to the first brand
+          c.setAttribute('aria-pressed', 'true');
+          ABV[kind] = Number(c.dataset.abv);
+          pick[kind] = c.dataset.id!;
+          draw();
+          return;
+        }
+        if (!(v >= 0 && v <= 60)) return;
+        chips.forEach((x) => x.setAttribute('aria-pressed', 'false'));
+        ABV[kind] = v;
+        pick[kind] = 'own';
+        draw();
+      });
+    });
+    const SHOT = 110; // one soju glass, in the same units (roughly a 50 ml shot in a beer glass)
+    const amt = { soju: 0, beer: 0, cider: 0 };
+    let order: string[] = [];
+    let hits = 0; // chopstick hits since the last pour: 1 = half mixed, 2 = all white (one press plays both)
+    let pouring: string | null = null;
+    let timer = 0;
+    let last = 0;
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const read = $<HTMLElement>('.mx-read'), ratio = $<HTMLElement>('.mx-ratio');
+    const tapBtn = $<HTMLButtonElement>('[data-tap]');
+
+    // inside edges of the glass at height y (it narrows toward the bottom)
+    const edge = (y: number) => {
+      const t = (y - TOP) / (BOTTOM - TOP);
+      return [10 + (52 - 10) * t, 346 + (296 - 346) * t];
+    };
+    {
+      const ly = BOTTOM - SHOT, [l, r] = edge(ly);
+      const line = $<SVGLineElement>('.mx-l1');
+      line.setAttribute('x1', String(l + 6)); line.setAttribute('x2', String(r - 6));
+      line.setAttribute('y1', String(ly)); line.setAttribute('y2', String(ly));
+      const tx = $<SVGTextElement>('.mx-l1t');
+      tx.setAttribute('x', String(l + 14)); tx.setAttribute('y', String(ly - 12));
+    }
+
+    const total = () => amt.soju + amt.beer + amt.cider;
+    function draw() {
+      let y = BOTTOM;
+      for (const k of ['soju', 'beer', 'cider'] as const) {
+        const r = $<SVGRectElement>('.mx-' + k);
+        y -= amt[k];
+        r.setAttribute('y', String(y));
+        r.setAttribute('height', String(amt[k]));
+      }
+      // a wobbly pen line on the surface, a few bubbles in the beer
+      const t = total();
+      const [l, r] = edge(y);
+      const surf = $<SVGPathElement>('.mx-surface');
+      if (t > 2) {
+        let d = `M${l + 3} ${y}`;
+        for (let x = l + 3; x <= r - 3; x += 24) d += ` Q${x + 12} ${y + (Math.round((x - l) / 24) % 2 ? 3 : -3)} ${Math.min(x + 24, r - 3)} ${y}`;
+        surf.setAttribute('d', d);
+      } else surf.setAttribute('d', '');
+      const bub = $<SVGGElement>('.mx-bubbles');
+      const beerTop = BOTTOM - amt.soju - amt.beer, beerBot = BOTTOM - amt.soju;
+      bub.style.opacity = amt.beer > 25 ? '0.7' : '0';
+      const lo = beerTop, hi = beerBot;
+      bub.querySelectorAll('circle').forEach((c, i) => c.setAttribute('cy', String(lo + 14 + ((i * 37) % 100) / 100 * Math.max(0, hi - lo - 28))));
+      tapBtn.disabled = amt.beer < 10 || hits > 0;
+      verdict();
+    }
+
+    function verdict() {
+      const s = amt.soju, b = amt.beer, c = amt.cider, t = total();
+      const shots = (v: number) => (v / SHOT).toFixed(1).replace(/\.0$/, '');
+      const abv = t ? (s * ABV.soju + b * ABV.beer + c * ABV.cider) / t : 0;
+      $<HTMLElement>('.mx-tesla').hidden = !(pick.beer === 'terra' && (pick.soju === 'chamisul' || pick.soju === 'original'));
+      $<HTMLElement>('.mx-abv-n').textContent = t ? `≈ ${abv.toFixed(1)}%` : '0%';
+      ratio.textContent = t ? `soju ${shots(s)} : beer ${shots(b)}${c ? ' + cider' : ''}` : '';
+      let msg = 'Tap or hold a bottle to pour.';
+      let mood = 'cheers';
+      if (t >= H - 1) { msg = "It's full! Drink up or empty it."; mood = 'shocked'; }
+      else if (!t) msg = 'Tap or hold a bottle to pour.';
+      else if (c && order[order.length - 1] !== 'cider') { msg = 'Cider goes in last! Empty it and try again.'; mood = 'shocked'; }
+      else if (!b) msg = s ? "That's just soju so far." : "That's just cider.";
+      else if (!s) msg = "That's just beer so far.";
+      else {
+        const r = b / s;
+        if (r < 0.7) { msg = 'Way too strong. Tomorrow you will regret this.'; mood = 'dizzy'; }
+        else if (r <= 1.4) { if (c > SHOT * 0.6) { msg = 'Too much cider. Just a splash.'; mood = 'shocked'; } else msg = c ? 'The first glass! 1 : 1 with a splash of cider. One shot.' : 'Strong, 1 : 1. Add a splash of cider for the first glass.'; }
+        else if (r < 1.6) msg = 'Almost. A bit more beer for 1 : 2.';
+        else if (r <= 2.5) { msg = c ? 'Good ratio, but after the first glass I skip the cider.' : 'Perfect 1 : 2. The everyday glass. Sip this one.'; if (!c) mood = 'perfect'; }
+        else msg = 'Mostly beer. Add a little soju.';
+      }
+      if (hits === 1) msg = 'Dang! One more...';
+      if (hits >= 2) { msg = 'Dang! All white, and the foam comes up. Drink before it dies.'; mood = mood === 'dizzy' ? 'dizzy' : 'perfect'; }
+      read.textContent = msg;
+      const faceEl = $<HTMLImageElement>('.mx-face');
+      const want = faceEl.dataset[mood]!;
+      if (!faceEl.src.endsWith(want)) faceEl.src = want;
+    }
+
+    // pour speed: 200 units a second (a soju glass in ~0.55 s), measured by the clock
+    function step() {
+      if (!pouring) return;
+      const now = performance.now();
+      const add = Math.min((now - last) * 0.2, 22);
+      last = now;
+      const k = pouring as keyof typeof amt;
+      if (total() < H) {
+        amt[k] = Math.min(amt[k] + add, amt[k] + (H - total()));
+        draw();
+      }
+    }
+    function start(kind: string) {
+      hitsAtPress = hits;
+      unmix();
+      orderAtPress = [...order];
+      if (order[order.length - 1] !== kind) order.push(kind);
+      pouring = kind;
+      pressedAt = performance.now();
+      atPress = amt[kind as keyof typeof amt];
+      clearInterval(timer);
+      last = performance.now();
+      timer = window.setInterval(step, 30);
+    }
+    let pressedAt = -1e4, atPress = 0, orderAtPress: string[] = [], releasedAt = -1e4, hitsAtPress = 0;
+    // cancelled = the browser took the finger over to scroll the page. Right at the start that means
+    // it never was a pour: take it back (and bring the foam back). After a longer hold, keep it.
+    function stop(cancelled = false) {
+      if (!pouring) return;
+      if (cancelled && performance.now() - pressedAt < 400) {
+        amt[pouring as keyof typeof amt] = atPress;
+        order = orderAtPress;
+        pouring = null;
+        clearInterval(timer);
+        if (hitsAtPress === 2) { hits = 2; scene(2, END[2]); }
+        draw();
+        return;
+      }
+      step();
+      // a quick tap pours at least half a soju glass
+      if (pouring && performance.now() - pressedAt < 250) {
+        const k = pouring as keyof typeof amt;
+        const want = atPress + SHOT / 2;
+        if (amt[k] < want) { amt[k] = Math.min(want, amt[k] + (H - total())); draw(); }
+      }
+      pouring = null;
+      releasedAt = performance.now();
+      clearInterval(timer);
+    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-pour]').forEach((b) => {
+      const k = b.dataset.pour!;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} start(k); });
+      b.addEventListener('pointerup', () => stop());
+      b.addEventListener('lostpointercapture', () => { if (pouring) stop(); });
+      b.addEventListener('pointercancel', () => stop(true));
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      // keyboard, screen readers and voice control: each press pours half a soju glass
+      const little = () => {
+        unmix();
+        if (total() >= H) return;
+        if (order[order.length - 1] !== k) order.push(k);
+        const kk = k as keyof typeof amt;
+        amt[kk] = Math.min(amt[kk] + SHOT / 2, amt[kk] + (H - total()));
+        draw();
+      };
+      // a mouse or finger already poured on pointerdown; those clicks come within a moment of it
+      b.addEventListener('click', () => { if (performance.now() - pressedAt > 700 && performance.now() - releasedAt > 700) little(); });
+    });
+
+    /* ---- the hit ----
+       scene(n, t) draws the picture for hit n at t ms, so the whole thing is one timeline:
+       hands in > wind up > fast swing > a short freeze on contact > the stick rings, the glass
+       shakes, white bursts out of the tip > (2nd hit) foam climbs up the glass, then the drink
+       clears from the bottom. Timing follows a slow look at a real somaek video. */
+    const TIP = { x: 180, y: 725 }, GRIP = { x: 180, y: -118 }, HIT = { x: 197, y: -48 };
+    const WIND = 240, SWING = 80, FREEZE = 70, END = [0, 1820, 6800]; // the 2nd hit starts at 1820, so the two contacts are 1.4 s apart, as in the video
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const out = (v: number) => 1 - (1 - clamp(v)) ** 3;
+    const inn = (v: number) => clamp(v) ** 3;
+    const inOut = (v: number) => { const c = clamp(v); return c * c * (3 - 2 * c); };
+    const mix = (a: number, b: number, v: number) => a + (b - a) * v;
+    const el = Object.fromEntries(['shake', 'stick', 'levelr', 'cream', 'burst', 'foam', 'fbody', 'fhatch', 'fbase', 'fcrest', 'hold', 'strike', 'impact'].map((k) => [k, $<SVGElement>('.mx-' + k)]));
+    const fizz = [...root.querySelectorAll<SVGCircleElement>('.mx-fizz circle')];
+    const white = $<SVGLinearGradientElement>('linearGradient');
+    const dots = [...root.querySelectorAll<SVGCircleElement>('.mx-dots circle')];
+    const fbub = [...root.querySelectorAll<SVGCircleElement>('.mx-fbub circle')];
+    // steady "random" numbers, so nothing jumps between frames and nothing lines up in rows
+    const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+
+    /* foam between surface `top` and lower edge `base`; live 1 = boiling, 0 = still */
+    function drawFoam(top: number, base: number, t: number, live: number, swell: number) {
+      const [l, r] = edge(Math.max(TOP, top)), [lb, rb] = edge(base);
+      const W = r - l, N = 9;
+      // uneven bumps along an almost flat, slightly domed top
+      const xs = [0];
+      for (let i = 0; i < N; i++) xs.push(xs[i] + 0.35 + 1.5 * rnd(i, 1) ** 1.4);
+      const sum = xs[N];
+      const at = (i: number) => {
+        const u = xs[i] / sum;
+        return [l + u * W, top - Math.sin(Math.PI * u) * 15 * swell + (rnd(i, 17) - 0.5) * 9 + Math.sin(t / 210 + i * 1.9) * 2.5 * live];
+      };
+      let crest = '';
+      for (let i = 0; i < N; i++) {
+        const [x0, y0] = at(i), [x1, y1] = at(i + 1);
+        const h = (4 + 17 * Math.min(1, (xs[i + 1] - xs[i]) / 1.4) + 6 * rnd(i, 2)) * (0.55 + 0.45 * swell) * (1 + 0.3 * live * Math.sin(t / 150 + i * 2.3));
+        const lean = (rnd(i, 3) - 0.5) * 16;
+        crest += `${i ? '' : `M${x0.toFixed(1)} ${y0.toFixed(1)}`} C${(x0 + lean * 0.4).toFixed(1)} ${(y0 - h * 1.25).toFixed(1)} ${(x1 + lean * 0.4).toFixed(1)} ${(y1 - h * 1.25).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      }
+      // lower edge: a loose hand-drawn wave
+      let low = '';
+      const M = 7;
+      for (let i = 0; i < M; i++) {
+        const x0 = rb - ((rb - lb) * i) / M, x1 = rb - ((rb - lb) * (i + 1)) / M;
+        const dip = (i % 2 ? -1 : 1) * (4 + 5 * rnd(i, 4)) + Math.sin(t / 260 + i) * 2 * live;
+        low += ` Q${((x0 + x1) / 2).toFixed(1)} ${(base + dip).toFixed(1)} ${x1.toFixed(1)} ${base.toFixed(1)}`;
+      }
+      set(el.fcrest, { d: crest });
+      set(el.fbase, { d: `M${rb.toFixed(1)} ${base.toFixed(1)}${low}` });
+      set(el.fbody, { d: `${crest} L${rb.toFixed(1)} ${base.toFixed(1)}${low} Z` });
+      const tall = base - top;
+      // pen shading along both sides, so the foam reads as something round inside the glass
+      let hatch = '';
+      for (let i = 0; i * 13 < tall - 12; i++) {
+        const y = top + 10 + i * 13, [a, b] = edge(y), len = 16 + 14 * rnd(i, 5);
+        hatch += `M${(a + 5).toFixed(1)} ${y.toFixed(1)}l${len.toFixed(1)} -9M${(b - 5).toFixed(1)} ${(y - 6).toFixed(1)}l${(-len * 0.75).toFixed(1)} 8`;
+      }
+      set(el.fhatch, { d: hatch });
+      // bubbles: big near the top, fine near the drink; while it boils they swell, pop and come back
+      const show = Math.min(fbub.length, Math.round(tall * 0.62));
+      fbub.forEach((c, i) => {
+        if (i >= show) { c.setAttribute('r', '0'); return; }
+        const v = (rnd(i, 6) + i * 0.618) % 1, y = top + 4 + v * Math.max(0, tall - 12), [a, b] = edge(y);
+        const x = a + 14 + rnd(i, 7) * (b - a - 28);
+        const size = mix(10.5, 3, v ** 0.6) * (0.3 + 0.9 * rnd(i, 8) ** 2.6);
+        const beat = (t / (700 + 900 * rnd(i, 9)) + rnd(i, 10)) % 1;
+        const pulse = beat < 0.85 ? 0.45 + 0.65 * (beat / 0.85) : 1.1 * (1 - (beat - 0.85) / 0.15);
+        set(c, { cx: x.toFixed(1), cy: y.toFixed(1), r: (size * mix(1, pulse, live)).toFixed(2), opacity: (0.4 + 0.5 * rnd(i, 11)).toFixed(2) });
+      });
+    }
+    const set = (e: Element, a: Record<string, string | number>) => { for (const k in a) e.setAttribute(k, String(a[k])); };
+    // hand pictures: size, and where the chopstick tip / the fingertips are inside them
+    const STRIKE = { w: 520, h: 133, tipY: 0.545 }, HOLD = { w: 280, h: 280, pinchX: 0.476 };
+    set(el.strike, { x: 0, y: -STRIKE.h * STRIKE.tipY, width: STRIKE.w, height: STRIKE.h });
+    set(el.hold, { x: -HOLD.w * HOLD.pinchX, y: -HOLD.h * 0.97, width: HOLD.w, height: HOLD.h });
+
+    function scene(n: number, t: number) {
+      const intro = n === 1 ? 420 : 0;
+      const contact = intro + WIND + SWING;
+      const a = t - contact - FREEZE; // time after the freeze
+      const touching = t >= contact;
+      const tot = total(), y = BOTTOM - tot;
+
+      // hands and stick
+      const gone = n === 2 ? inOut((a - 420) / 380) : 0;
+      const come = n === 1 ? out((t - 120) / 300) : 1;
+      const back = inOut((t - intro) / WIND), go = inn((t - intro - WIND) / SWING);
+      const recoil = touching ? out(a / 140) : 0;
+      const sx = mix(mix(mix(46, 120, back), 0, go), 46, recoil) + (1 - come) * 240 + gone * 300;
+      const sr = mix(mix(mix(3, 20, back), 0, go), 3, recoil);
+      set(el.strike, { transform: `translate(${HIT.x + sx} ${HIT.y}) rotate(${sr} ${STRIKE.w} 0)`, opacity: clamp(come * 1.6) * (1 - gone) });
+      const ring = a > 0 ? Math.exp(-a / 170) * Math.cos(a / 13) : touching ? 1 : 0;
+      set(el.hold, { transform: `translate(${GRIP.x - (1 - come) * 160 - gone * 160 - ring * 5} ${GRIP.y - (1 - come) * 160 - gone * 200})`, opacity: clamp(come * 1.6) * (1 - gone) });
+      const drop = n === 1 ? inn(t / 260) : 1;
+      set(el.stick, { transform: `translate(0 ${(1 - drop) * -620 - gone * 760}) rotate(${ring * 6.5} ${GRIP.x} ${GRIP.y})`, opacity: clamp(t / 90 + (n - 1)) * (1 - inOut(gone * 1.4 - 0.4)) });
+
+      // contact: star, shake
+      const star = touching ? 1 - inOut((a - 60) / 190) : 0;
+      set(el.impact, { transform: `translate(${HIT.x - 6} ${HIT.y}) scale(${0.75 + 0.55 * out((t - contact) / 160)})`, opacity: star });
+      const sh = a > 0 ? Math.exp(-a / 120) * Math.sin(a / 12) : 0;
+      set(el.shake, { transform: `translate(${sh * -9} 0) rotate(${sh * -0.9} 178 890)` });
+
+      // white bursting out of the tip, on top of what the first hit left
+      const grow = a > 0 ? 1 - (1 - clamp(a / 760)) ** 2 : 0;
+      set(el.cream, { opacity: n === 1 ? 0 : 0.6 });
+      set(el.burst, { r: grow * 600, opacity: a > 0 ? (n === 1 ? 0.6 : 0.97) : 0, cy: Math.min(TIP.y, BOTTOM - 40) });
+      root.classList.toggle('mixed', n === 2 || grow > 0.75);
+
+      // foam: hardly any after the first hit; after the second it climbs up the glass
+      const room = Math.max(0, y - TOP - 46);
+      const low = Math.min(room, 18), high = Math.min(room, tot * 0.75 + 60);
+      const climb = out((a - 120) / 1250), settle = inOut((a - 2100) / 4000);
+      const level = n === 1 ? low * out(a / 600) : low + (high - low) * climb * (1 - 0.45 * settle);
+      const top = y - level;
+      set(el.levelr, { y: top });
+      // it eats into the drink below while it swells
+      const base = y + (n === 1 ? 20 * out(a / 600) : mix(20, 24 + tot * 0.1, climb));
+      const boil = clamp(1 - (a - 1700) / 2600);
+      if (a > 0 || n === 2) drawFoam(top, base, n === 2 ? t + END[1] : t, boil, n === 1 ? 0.35 : mix(0.35, 1, climb) * (1 - 0.4 * settle));
+      set(el.foam, { opacity: n === 1 ? clamp(a / 200) : 1 });
+
+      // then it clears from the bottom up and leaves a thick head
+      const clear = n === 2 ? inOut((a - 1900) / 4300) : 0;
+      const line = mix(BOTTOM + 90, base + 6, clear);
+      set(white, { y1: line - 90, y2: line });
+      // fine fizz inside the milky part only, scattered, drifting up a little
+      const reach = grow * 600;
+      dots.forEach((c, i) => {
+        const y0 = TOP + 20 + rnd(i, 12) * (BOTTOM - TOP - 30), cy = y0 - (n === 2 ? Math.max(0, a) + 1010 : Math.max(0, a)) * 0.012 * (0.5 + rnd(i, 13)), [lx, rx] = edge(cy);
+        const cx = lx + 8 + rnd(i, 14) * (rx - lx - 16);
+        const inside = (n === 2 && rnd(i, 15) < 0.4) || Math.hypot(cx - TIP.x, cy - TIP.y) < reach;
+        const on = inside && cy > base && (n === 2 || rnd(i, 15) < 0.4) ? clamp((line - 70 - cy) / 60) : 0;
+        set(c, { cx: cx.toFixed(1), cy: cy.toFixed(1), r: (1.6 + 2.8 * rnd(i, 16)).toFixed(1), opacity: (on * 0.5).toFixed(2) });
+      });
+
+      // bubbles: shoot out of the tip, then rise into the foam
+      const life = (n === 1 ? clamp(1 - (a - 450) / 500) : clamp(1 - (a - 1500) / 1800)) * (a > 0 ? 1 : 0);
+      fizz.forEach((c, i) => {
+        const h1 = ((i * 73) % 97) / 97, h2 = ((i * 41) % 89) / 89, h3 = ((i * 29) % 83) / 83;
+        const ang = -Math.PI * (0.02 + 0.96 * h1), far = out(a / 330) * (90 + 260 * h2);
+        const up = Math.max(0, a - 160) * (0.16 + 0.3 * h3);
+        const bx = TIP.x + Math.cos(ang) * far * 0.55 + Math.sin(a / 130 + i) * 5;
+        let by = TIP.y + Math.sin(ang) * far - up;
+        const span = Math.max(60, BOTTOM - top - 10);
+        by = BOTTOM - 10 - ((((BOTTOM - 10 - by) % span) + span) % span);
+        set(c, { cx: bx.toFixed(1), cy: by.toFixed(1), r: (2.5 + 6 * h2) * clamp(a / 90 - 0.4), opacity: life * (0.35 + 0.5 * h3) });
+      });
+    }
+
+    function clearScene() {
+      for (const k of ['stick', 'cream', 'burst', 'foam', 'hold', 'strike', 'impact']) el[k].setAttribute('opacity', '0');
+      el.shake.removeAttribute('transform');
+      fizz.forEach((c) => c.setAttribute('opacity', '0'));
+      root.classList.remove('mixed');
+    }
+
+    // a short wooden "tak" and, on the second hit, a soft fizz; made in the browser, no sound files
+    const sndBtn = $<HTMLButtonElement>('[data-sound]');
+    let sound = true, ac: AudioContext | null = null;
+    sndBtn.addEventListener('click', () => {
+      sound = !sound;
+      sndBtn.setAttribute('aria-pressed', String(sound));
+      sndBtn.textContent = sound ? 'Sound: on' : 'Sound: off';
+    });
+    function noise(at: number, dur: number, vol: number, freq: number, type: BiquadFilterType) {
+      const buf = ac!.createBuffer(1, Math.ceil(ac!.sampleRate * dur), ac!.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+      const src = ac!.createBufferSource(), f = ac!.createBiquadFilter(), g = ac!.createGain();
+      src.buffer = buf; f.type = type; f.frequency.value = freq; g.gain.value = vol;
+      src.connect(f).connect(g).connect(ac!.destination); src.start(at);
+    }
+    function tak(delay: number, withFizz: boolean) {
+      if (!sound) return;
+      try {
+        ac ??= new AudioContext();
+        ac.resume();
+        const at = ac.currentTime + delay / 1000;
+        for (const [f0, v] of [[1750, 0.28], [2900, 0.12]]) {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f0 * 0.6, at + 0.05);
+          g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.07);
+          o.connect(g).connect(ac.destination); o.start(at); o.stop(at + 0.08);
+        }
+        noise(at, 0.03, 0.35, 2200, 'bandpass');
+        if (withFizz) noise(at + 0.12, 1.6, 0.05, 5200, 'highpass');
+      } catch { /* no audio: the picture is enough */ }
+    }
+
+    let play = 0;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    // one press = "tak, tak!": both hits, one after the other
+    function hit() {
+      if (hits || amt.beer < 10) return;
+      const id = ++play;
+      if (calm.matches) { hits = 2; scene(2, END[2]); draw(); return; }
+      let n = 0, t0 = performance.now(), said = false;
+      const next = () => {
+        hits = ++n;
+        t0 = performance.now(); said = false;
+        tapBtn.disabled = true;
+        tak((n === 1 ? 420 : 0) + WIND + SWING, n === 2);
+      };
+      next();
+      const tick = () => {
+        if (id !== play) return;
+        const t = performance.now() - t0;
+        scene(n, Math.min(t, END[n]));
+        if (!said && t >= (n === 1 ? 420 : 0) + WIND + SWING) { said = true; draw(); navigator.vibrate?.(18); }
+        if (t >= END[n]) { if (n === 2) return; next(); }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+    function unmix() {
+      if (!hits) return;
+      hits = 0; play++;
+      clearScene();
+    }
+    tapBtn.addEventListener('click', hit);
+    $<HTMLButtonElement>('[data-reset]').addEventListener('click', () => {
+      unmix();
+      amt.soju = amt.beer = amt.cider = 0;
+      order = [];
+      draw();
+    });
+    // for checking single frames in the dev tools: figure.mxScene(hit, ms)
+    (root as any).mxScene = (n: number, t: number) => { play++; hits = n; draw(); scene(n, t); };
+    draw();
+  });
+</script>
+
+<style>
+  .mx { margin: 44px auto 36px; max-width: 620px; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; padding: 22px 20px 18px; box-shadow: 6px 6px 0 var(--ink); }
+  .mx-title { font: 700 clamp(26px, 4vw, 32px)/1.1 var(--hand); color: var(--pen); margin: 0 0 8px; }
+  .mx-stage { display: grid; grid-template-columns: 150px 1fr; gap: 22px; }
+  .mx-how { margin: 12px 0 0; font-size: 15px; color: var(--ink-soft); }
+  /* the hands work above the glass, next to the title */
+  .mx-glasswrap { padding-top: 124px; position: relative; z-index: 1; pointer-events: none; }
+  .mx-scene { display: block; width: 100%; height: auto; overflow: visible; }
+  .mx.mixed .mx-soju, .mx.mixed .mx-beer, .mx.mixed .mx-cider { fill: #f5cf6b; opacity: 0.85; }
+  .mx.mixed .mx-bubbles { opacity: 0 !important; }
+  .mx.mixed .mx-surface { opacity: 0; }
+  .mx-l1t { font: 700 30px var(--hand); }
+  .mx-side { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .mx-face { display: block; width: 150px; height: auto; margin-bottom: 8px; }
+  .mx-read { font-size: 20px; font-weight: 700; margin: 0 0 6px; min-height: 3em; }
+  .mx-ratio { font-size: 24px; margin: 0; }
+  .mx-abv { margin: 8px 0 0; font-size: 15px; color: var(--ink-soft); }
+  .mx-abv b { font-size: 30px; color: var(--red); font-variant-numeric: tabular-nums; }
+  .mx-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .mx-b { flex: 1 1 150px; min-height: 52px; font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.1; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .mx-b:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .mx-b span { font-weight: 700; }
+  .pour .mx-b { touch-action: pan-y; flex: 1 1 0; min-width: 0; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 64px; border-radius: 18px; }
+  .pour .mx-b :global(img) { height: 58px; width: auto; pointer-events: none; }
+  @media (max-width: 520px) { .pour .mx-b { font-size: 14px; flex-direction: column; gap: 2px; } .pour .mx-b span { display: block; } }
+  .mx-b.red { background: var(--red); color: #fff; }
+  .mx-b.ghost { background: transparent; }
+  .mx-snd { flex: 0 0 auto; }
+  .mx-b:disabled { opacity: 0.45; cursor: default; transform: none; }
+  .mx-pick { margin-top: 10px; }
+  .mx-row { border: 0; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .mx-row legend { font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 6px; padding: 0; }
+  .mx-chip { font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.1; padding: 7px 11px; min-height: 36px; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .mx-chip small { color: var(--ink-soft); font-weight: 700; }
+  .mx-chip[aria-pressed='true'] { background: var(--pen); border-color: var(--pen); color: #fff; }
+  .mx-chip[aria-pressed='true'] small { color: #dfe6ff; }
+  .mx-own { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+  .mx-own input { width: 72px; min-height: 36px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 10px; font: inherit; background: var(--card); }
+  .mx-tesla { font-size: 22px; color: var(--red); margin: 8px 0 0; }
+  @media (max-width: 520px) { .mx-chip { font-size: 13px; padding: 6px 9px; min-height: 34px; } .mx-chip span { display: none; } }
+  .mx-note { margin: 8px 0 0; font-size: 15px; font-weight: 700; }
+  .mx-cap { font-size: 15px; color: var(--ink-soft); margin-top: 14px; }
+  @media (max-width: 520px) {
+    .mx-stage { grid-template-columns: 108px 1fr; gap: 16px; }
+    .mx-glasswrap { padding-top: 96px; }
+    .mx-title { font-size: 23px; }
+    .mx-face { width: 74px; margin-bottom: 4px; }
+    .mx-ratio { font-size: 21px; }
+    .mx-abv span { display: block; }
+    .mx-b.red { flex-basis: 100%; }
+    .mx-b.ghost { font-size: 14px; flex: 1 1 auto; white-space: nowrap; }
+    .mx-read { font-size: 16px; line-height: 1.35; }
+  }
+</style>

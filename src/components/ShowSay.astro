@@ -1,0 +1,144 @@
+---
+/* "Show it / hear it" for Korean phrases (added 2026-12-20).
+   Put this component once on a page. Any element with data-ko="…" becomes a host:
+     data-ko        the Korean text, shown huge
+     data-ko-extra  optional smaller Korean lines under it (use \n between lines), e.g. an address
+     data-en        English meaning, shown small
+     data-say       romanization, shown small
+   Inside the host, a <button data-show> opens the full-screen card (for showing a phone to staff
+   or a taxi driver) and a <button data-say-btn hidden> reads the Korean out loud with the
+   browser's built-in voice (Web Speech API, free, no key). The listen button stays hidden when
+   the browser has no Korean voice. */
+---
+<dialog class="ss" aria-label="Korean phrase, full screen">
+  <div class="ss-in">
+    <p class="ss-tip hand">Show this screen</p>
+    <p class="ss-ko" lang="ko" translate="no"></p>
+    <p class="ss-extra" lang="ko" translate="no"></p>
+    <p class="ss-say hand"></p>
+    <p class="ss-en"></p>
+    <div class="ss-btns">
+      <button type="button" class="ss-btn ss-listen" hidden>🔊 Play it out loud</button>
+      <button type="button" class="ss-btn ss-close">✕ Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.ss');
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  let current = '';
+
+  const koVoice = () => synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('ko'));
+  const canSpeak = () => {
+    if (!synth) return false;
+    const voices = synth.getVoices();
+    // voices load late in some browsers: until then, assume yes; once loaded, need a Korean one
+    return voices.length === 0 || !!koVoice();
+  };
+  const showListen = () => {
+    const ok = canSpeak();
+    document.querySelectorAll<HTMLElement>('[data-say-btn], .ss-listen').forEach((b) => (b.hidden = !ok));
+  };
+  showListen();
+  synth?.addEventListener?.('voiceschanged', showListen);
+
+  let turn = 0;
+  // the note goes under the button that was pressed; null clears it
+  function silent(where: HTMLElement | null) {
+    document.querySelectorAll('.ss-mute').forEach((n) => n.remove());
+    if (!where) return;
+    const p = document.createElement('p');
+    p.className = 'ss-mute';
+    p.setAttribute('role', 'status');
+    p.textContent = "No sound? This device has no Korean voice. Show the big text instead.";
+    where.after(p);
+  }
+
+  function speak(text: string, where: HTMLElement) {
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = 0.85;
+    const v = koVoice();
+    if (v) u.voice = v;
+    // some phones have the button but no Korean voice installed: they stay silent without an error
+    let heard = false;
+    const ok = () => { heard = true; };
+    u.onstart = ok; u.onboundary = ok; u.onend = ok;
+    u.onerror = (e) => { if (e.error === 'canceled' || e.error === 'interrupted') ok(); else silent(where); };
+    silent(null);
+    synth.speak(u);
+    const mine = ++turn;
+    setTimeout(() => { if (mine === turn && !heard && !synth.speaking) silent(where); }, 3000);
+  }
+
+  // shrink the big Korean text until it fits the screen
+  function fit(el: HTMLElement) {
+    let size = Math.min(window.innerWidth * 0.2, window.innerHeight * 0.18, 180);
+    el.style.fontSize = size + 'px';
+    const maxH = window.innerHeight * 0.45;
+    while (size > 28 && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > maxH)) {
+      size -= 4;
+      el.style.fontSize = size + 'px';
+    }
+  }
+
+  function open(host: HTMLElement) {
+    if (!dlg) return;
+    const ko = host.dataset.ko || '';
+    const extra = (host.dataset.koExtra || '').replace(/\\n/g, '\n');
+    current = [ko, extra].filter(Boolean).join('. ');
+    const set = (sel: string, t: string) => {
+      const el = dlg.querySelector<HTMLElement>(sel)!;
+      el.textContent = t;
+      el.hidden = !t;
+    };
+    set('.ss-ko', ko);
+    set('.ss-extra', extra);
+    set('.ss-say', host.dataset.say ? `say "${host.dataset.say}"` : '');
+    set('.ss-en', host.dataset.en || '');
+    dlg.showModal();
+    fit(dlg.querySelector<HTMLElement>('.ss-ko')!);
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const btn = t.closest<HTMLElement>('[data-show], [data-say-btn]');
+    if (!btn) return;
+    const host = btn.closest<HTMLElement>('[data-ko]');
+    if (!host) return;
+    if (btn.hasAttribute('data-show')) open(host);
+    else speak([host.dataset.ko, (host.dataset.koExtra || '').replace(/\\n/g, ' ')].filter(Boolean).join('. '), btn.parentElement!);
+  });
+
+  dlg?.querySelector('.ss-close')?.addEventListener('click', () => dlg.close());
+  dlg?.querySelector('.ss-listen')?.addEventListener('click', (e) => speak(current, (e.currentTarget as HTMLElement).parentElement!));
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg?.addEventListener('close', () => { turn++; synth?.cancel(); silent(null); });
+  window.addEventListener('resize', () => { if (dlg?.open) fit(dlg.querySelector<HTMLElement>('.ss-ko')!); });
+</script>
+
+<style is:global>
+  /* the two small buttons inside a phrase card / taxi card */
+  .ss-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .show-card .ss-row { justify-content: center; }
+  .ss-row button { font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1; min-height: 40px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+  .ss-row button:hover { background: var(--ink); color: var(--paper); }
+  .ss-row button:active { transform: translate(2px, 2px); box-shadow: none; }
+
+  .ss-mute { margin: 10px 0 0; font-size: 15px; font-weight: 700; color: #b8321a; }
+
+  dialog.ss { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fffdf8; color: #1b1814; }
+  dialog.ss::backdrop { background: rgba(27, 24, 20, 0.6); }
+  .ss-in { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 5vw; text-align: center; box-sizing: border-box; }
+  .ss-tip { font-size: 22px; margin: 0; opacity: 0.8; }
+  .ss-ko { width: 100%; margin: 0; font-weight: 800; line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
+  .ss-extra { margin: 0; font-size: clamp(22px, 5vw, 40px); font-weight: 700; white-space: pre-line; word-break: keep-all; }
+  .ss-say { font-size: clamp(20px, 4vw, 30px); margin: 4px 0 0; }
+  .ss-en { font-size: clamp(16px, 3vw, 22px); margin: 0; color: #5a524a; }
+  .ss-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
+  .ss-btn { font-family: inherit; font-weight: 700; font-size: 18px; line-height: 1; min-height: 52px; padding: 12px 22px; border: 3px solid #1b1814; border-radius: 999px; background: #fffdf8; color: #1b1814; cursor: pointer; box-shadow: 3px 3px 0 #1b1814; }
+  .ss-listen { background: #f2c14e; }
+</style>
