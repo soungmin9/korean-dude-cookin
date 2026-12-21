@@ -130,6 +130,8 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-22 · Explained cards: polaroid picture taken off again (owner); each card shows only the post's
+  own round icon. `src/components/QuestionCard.astro`.
 - 2026-12-22 · Published Explained post **How do you order at a Korean BBQ restaurant?**
   (`src/content/explained/how-to-order-korean-bbq.mdoc`), all from the owner's own answers (무한리필,
   2-serving minimum, 180 g, ssam, 멜젓, 볶음밥 2개). 6 Codex doodles (lettuce recoloured green at his

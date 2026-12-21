@@ -17,14 +17,7 @@ const cat = CATEGORY[d.category];
   style={`--bg:${cat.bg};--fg:${cat.fg}`}
 >
   <span class="qc-tape" aria-hidden="true"></span>
-  {d.photo ? (
-    <span class="qc-pic" aria-hidden="true">
-      <span class="qc-polaroid"><Image src={d.photo} alt="" width={big ? 720 : 520} densities={[1, 2]} /></span>
-      <span class="qc-icon"><Image src={iconOf(item)} alt="" width={big ? 260 : 180} densities={[1, 2]} /></span>
-    </span>
-  ) : (
-    <span class="qc-icon solo" aria-hidden="true"><Image src={iconOf(item)} alt="" width={big ? 360 : 220} densities={[1, 2]} /></span>
-  )}
+  <span class="qc-icon solo" aria-hidden="true"><Image src={iconOf(item)} alt="" width={big ? 360 : 220} densities={[1, 2]} /></span>
   <span class="qc-body">
     <span class="qc-top">
       <span class="qc-cat">{cat.label}</span>
@@ -43,13 +36,6 @@ const cat = CATEGORY[d.category];
 
   /* the washi tape strip holding the card to the page, in the category colour */
   .qc-tape { position: absolute; top: -15px; left: 50%; width: 108px; height: 30px; background: color-mix(in srgb, var(--bg) 78%, transparent); transform: translateX(-50%) rotate(calc(var(--tilt, 0deg) * -2.2 - 3deg)); clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%); }
-
-  /* the post's main picture as a polaroid, its own icon stuck on the corner as a round sticker */
-  .qc-pic { position: relative; display: block; margin: 0 6px 14px; }
-  .qc-polaroid { display: block; padding: 8px 8px 26px; background: #fff; border: 1.5px solid rgba(27, 24, 20, 0.25); box-shadow: 2px 3px 0 rgba(27, 24, 20, 0.18); transform: rotate(calc(var(--tilt, 0deg) * -1.6)); transition: transform 0.35s; }
-  .qc-polaroid :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-  .qc:hover .qc-polaroid { transform: rotate(0deg); }
-  .qc-pic .qc-icon { position: absolute; right: -14px; bottom: -18px; width: 86px; box-shadow: 2px 3px 0 rgba(27, 24, 20, 0.25); }
 
   /* the post's own drawing on a round sticker */
   .qc-icon { width: 104px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); transform: rotate(-8deg); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
@@ -70,14 +56,11 @@ const cat = CATEGORY[d.category];
   .big { flex-direction: row; align-items: center; gap: clamp(20px, 3vw, 40px); padding: 40px clamp(24px, 3vw, 40px) 30px; }
   .big .qc-tape { width: 150px; height: 36px; top: -18px; }
   .big .qc-icon.solo { width: clamp(170px, 19vw, 240px); flex: none; }
-  .big .qc-pic { flex: 0 0 44%; margin: 0 8px 10px 0; }
-  .big .qc-pic .qc-icon { width: clamp(96px, 10vw, 130px); }
   .big .qc-title { font-size: clamp(32px, 3.6vw, 50px); }
 
   @media (max-width: 900px) {
     .big { flex-direction: column; align-items: flex-start; }
     .big .qc-icon.solo { width: 150px; }
-    .big .qc-pic { flex: none; width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .qc, .qc-icon, .qc-arrow { transition: none; }
