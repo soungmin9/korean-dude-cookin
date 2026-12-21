@@ -494,6 +494,7 @@ export default config({
         description: fields.text({ label: '검색용 소개 (영어)', description: '110~155자. 구글 결과와 링크 미리보기에 보여요.', multiline: true, validation: { isRequired: true } }),
         date: fields.date({ label: '올린 날짜', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
         updated: fields.date({ label: '고친 날짜 (선택)' }),
+        icon: fields.image({ label: '동그란 그림 (선택)', description: '목록 카드와 글 맨 위 동그란 스티커 그림. 비우면 분류 그림이 들어가요.', ...EXPLAINED_PHOTOS }),
         photo: fields.image({ label: '대표 사진 (선택)', ...EXPLAINED_PHOTOS }),
         photoAlt: fields.text({ label: '사진 설명 (영어, 선택)' }),
         phrases: fields.array(

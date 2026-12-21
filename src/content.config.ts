@@ -168,6 +168,8 @@ const explained = defineCollection({
       description: z.string(),
       date: z.coerce.date(),
       updated: z.coerce.date().nullish(),
+      // own round sticker icon for this post (owner, BBQ post 2026-12-22); empty = the category icon
+      icon: image().nullish(),
       photo: image().nullish(),
       photoAlt: z.string().nullish(),
       phrases: z

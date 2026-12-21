@@ -39,6 +39,6 @@ export function readMinutes(e: Explainer): number {
 }
 
 /** the drawn icon shown on the card and the post's sticker (the old per-post emoji field is no longer shown) */
-export const iconOf = (e: Explainer) => CATEGORY[e.data.category].icon;
+export const iconOf = (e: Explainer) => e.data.icon ?? CATEGORY[e.data.category].icon;
 
 export const fmtDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });

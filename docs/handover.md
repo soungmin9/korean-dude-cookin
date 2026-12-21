@@ -86,6 +86,10 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   pen outlines, but the food in its real colours (coloured pencil). Square doodles get `{% doodle size="small" %}` (440px wide;
   Keystatic: 크기 > 작게). A note line must not start with a tag like `{% ko %}`, and a line starting
   with `+ ` becomes a list: write text first. Show him the list of pictures before ordering.
+- **Every Explained post gets its own round icon** (`icon` field, Keystatic: 동그란 그림), drawn with Codex
+  in the same style as `src/assets/explained/icons/*.png` (pass one of those with `-i`), white background
+  made transparent, 600px, saved as `src/assets/explained/<post>/icon.png`. Without it the card falls back
+  to the category icon, and same-category cards then look alike on the scrapbook board.
 - Place pages (맛집): **ask him which photos go on top** before publishing. Up to 3 sit at the
   top in a pile (the main `photo` plus up to 2 gallery photos with `top: true`, mostly food); the
   rest show under "More photos". The storefront and menu photos usually go below.
@@ -126,6 +130,19 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-22 · Published Explained post **How do you order at a Korean BBQ restaurant?**
+  (`src/content/explained/how-to-order-korean-bbq.mdoc`), all from the owner's own answers (무한리필,
+  2-serving minimum, 180 g, ssam, 멜젓, 볶음밥 2개). 6 Codex doodles (lettuce recoloured green at his
+  request). **Explained list redesigned as a scrapbook board** (owner's pick after a trends review: card
+  colour by category got repetitive as posts pile up): cream cards at alternating tilts, washi tape in the
+  category colour, the post's main picture as a polaroid with its own icon stuck on the corner (cards
+  without a photo show the icon alone), newest card across the full row. New optional
+  `icon` field per post (`src/content.config.ts`, `keystatic.config.tsx`, `iconOf()` in
+  `src/lib/explained.ts`); the 3 older posts got their own icons too. Files: `src/components/QuestionCard.astro`,
+  `src/pages/explained/index.astro`, `src/pages/explained/[id].astro`, `src/assets/explained/*/icon.png`.
+  Home-dinner post: new Dude illustration as its main picture (the real photo moved into the story),
+  plus 4 doodles (dish lineup, table map, hangover soup, before/after) and a short "Before and after"
+  section built from its existing phrases.
 - 2026-12-21 · New recipe **Samchi Steak** (삼치 스테이크, nailed, breakfast). His 13 photos; the 2 plated ones
   cropped and warmed up at his request, pairs cropped to the same shape. He did not time it, so step times
   (skin side ~4 min, butter ~2 min, flipped ~3 min) are typical times from other recipes, said so in a tip.

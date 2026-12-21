@@ -198,7 +198,9 @@ const jsonLd = {
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; margin-top: 18px; }
 
   .more { padding-bottom: clamp(60px, 8vw, 110px); }
-  .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; margin-top: 18px; }
+  .more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px 28px; margin-top: 34px; }
+  .more-grid > :global(*:nth-child(odd)) { --tilt: -1.2deg; }
+  .more-grid > :global(*:nth-child(even)) { --tilt: 1deg; }
 
   @media (max-width: 700px) {
     .head-grid { grid-template-columns: minmax(0, 1fr); }
