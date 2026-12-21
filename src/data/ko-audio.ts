@@ -1,0 +1,28 @@
+/* Recorded Korean voice for the "Listen" buttons (owner's pick, 2026-12-22): ElevenLabs, voice
+   "Jiyun - Warm Korean Narrator" (8VhJU5k7djO6qvH8aqTO), model eleven_v4, on his own account.
+   Files live in public/audio/ko/. The key is the exact Korean text on the page:
+     Explained phrase: the phrase's `korean`
+     place taxi card:  "<place korean>|<address>" (so a changed address falls back to the browser voice)
+   A phrase with no file here still works: the button falls back to the browser's own voice.
+   New phrase? Make the clip with the same voice, save it here, add one line. */
+const FILES: Record<string, string> = {
+  '반찬 좀 더 주세요': 'banchan-more',
+  '이거 좀 더 주세요': 'this-more',
+  '여기요!': 'yeogiyo',
+  '참이슬 하나, 카스 하나 주세요': 'chamisul-cass',
+  '소맥 말아 줄게': 'somaek-mal',
+  '짠!': 'jjan',
+  '삼겹살 2인분 주세요': 'samgyeopsal-2',
+  '불판 좀 갈아 주세요': 'bulpan-change',
+  '된장찌개 나와요?': 'doenjang-comes',
+  '볶음밥 2개 주세요': 'bokkeumbap-2',
+  '잘 먹겠습니다': 'jal-meokget',
+  '잘 먹었습니다': 'jal-meogeot',
+  '찰리중식포차|서울 동작구 동작대로27다길 20 2층': 'place-charlie-jungsik-pocha',
+  '초밥지음|경기 고양시 덕양구 은빛로 53 105호': 'place-chobap-jieum',
+  '낙성곱창|서울 동작구 동작대로19길 60': 'place-nakseong-gopchang',
+  '스시온기|서울 마포구 신촌로 160 101호': 'place-sushi-ongi',
+};
+
+export const koAudio = (key: string): string | undefined =>
+  FILES[key] ? `/audio/ko/${FILES[key]}.mp3` : undefined;

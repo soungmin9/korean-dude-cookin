@@ -1,6 +1,7 @@
 ---
 import { render, getEntries } from 'astro:content';
 import { getImage } from 'astro:assets';
+import { koAudio } from '../../data/ko-audio';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import PlaceMap from '../../components/PlaceMap.astro';
@@ -138,7 +139,7 @@ const jsonLd = {
       <h2 class="sec-title">Find it</h2>
       <div class="find-grid">
         <PlaceMap pins={[{ id: place.id, title: d.title, korean: d.korean, emoji: d.emoji || '🍽️', lat: d.lat, lng: d.lng }]} label={`Map: ${d.title}`} height="clamp(280px, 45vh, 420px)" />
-        <div class="show-card" data-ko={d.korean} data-ko-extra={`${d.address}\n여기로 가고 싶어요`} data-en="I'd like to go here.">
+        <div class="show-card" data-ko={d.korean} data-ko-extra={`${d.address}\n여기로 가고 싶어요`} data-en="I'd like to go here." data-audio={koAudio(`${d.korean}|${d.address}`)}>
           <span class="tape" aria-hidden="true"></span>
           <p class="show-head hand">Show this to a taxi driver or a passer-by</p>
           <p class="show-ko ko" lang="ko" translate="no">{d.korean}</p>

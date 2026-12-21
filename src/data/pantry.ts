@@ -194,6 +194,18 @@ export const PANTRY: PantryItem[] = [
     sub: 'Plain salt with a tiny pinch of MSG (sold in US supermarkets as Accent). Plain salt alone also works, just a little flatter.',
     essential: false,
   },
+  {
+    id: 'meljeot',
+    name: 'Meljeot (anchovy sauce)',
+    korean: '멜젓',
+    romanized: 'mel-jeot',
+    what: 'Salted, fermented anchovies the way Jeju Island makes them. At Korean BBQ places it comes in a little metal dish as a dip for pork belly.',
+    taste: 'Very salty, fishy and funky. Plenty of Koreans can\'t eat it. Boil it on the grill with garlic, chili and a splash of soju, then dip the meat in deep.',
+    where: 'Korean grocery stores or online, in jars. Look for 멜젓 or 멸치젓 (fermented anchovies).',
+    keep: 'Fridge, lid on tight. It\'s heavily salted, so it lasts a long time.',
+    sub: 'Fish sauce with a little minced garlic and chopped chili. Thinner and milder, but the same salty, fishy idea.',
+    essential: false,
+  },
 ];
 
 export const pantryById = new Map(PANTRY.map((p) => [p.id, p]));

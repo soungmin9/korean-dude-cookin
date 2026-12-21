@@ -90,6 +90,11 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   in the same style as `src/assets/explained/icons/*.png` (pass one of those with `-i`), white background
   made transparent, 600px, saved as `src/assets/explained/<post>/icon.png`. Without it the card falls back
   to the category icon, and same-category cards then look alike on the scrapbook board.
+- **Listen buttons play recorded ElevenLabs clips** (his account, connector "ElevenLabs"): voice
+  "Jiyun - Warm Korean Narrator" (`8VhJU5k7djO6qvH8aqTO`), model `eleven_v4`, 1 take. A new Korean phrase
+  (Explained `phrases`) or a new place's taxi card needs a clip: generate it, download the mp3 to
+  `public/audio/ko/<name>.mp3` and add one line to `src/data/ko-audio.ts` (place key: `korean|address`).
+  Without a clip it falls back to the browser voice, which misreads numbers ("2인분").
 - Place pages (맛집): **ask him which photos go on top** before publishing. Up to 3 sit at the
   top in a pile (the main `photo` plus up to 2 gallery photos with `top: true`, mostly food); the
   rest show under "More photos". The storefront and menu photos usually go below.
@@ -130,6 +135,15 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-22 · **Recorded Korean voice for Listen** (owner: the browser voice read 삼겹살 2인분 wrong, and he
+  wanted ElevenLabs). 16 clips (12 Explained phrases + 4 taxi cards), voice Jiyun (his pick of 9),
+  ~200 credits. `src/data/ko-audio.ts`, `public/audio/ko/*.mp3`, `data-audio` in
+  `src/pages/explained/[id].astro` and `src/pages/eat/[id].astro`; `src/components/ShowSay.astro` plays the
+  clip and falls back to the browser voice when there is none.
+- 2026-12-22 · **Meljeot (멜젓) added to Pantry 101** with a Codex sticker (`src/data/pantry.ts`,
+  `src/assets/pantry/meljeot.png`), linked from the BBQ post (`pantry: meljeot` + a text link). Pantry's
+  "Used in" now also lists Explained posts that name the item under `pantry:` (`src/pages/pantry.astro`).
+  BBQ post: the owner adds a splash of soju to the meljeot with the garlic and chili.
 - 2026-12-22 · Explained cards: polaroid picture taken off again (owner); each card shows only the post's
   own round icon. `src/components/QuestionCard.astro`.
 - 2026-12-22 · Published Explained post **How do you order at a Korean BBQ restaurant?**

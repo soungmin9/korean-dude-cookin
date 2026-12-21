@@ -8,7 +8,10 @@
    Inside the host, a <button data-show> opens the full-screen card (for showing a phone to staff
    or a taxi driver) and a <button data-say-btn hidden> reads the Korean out loud with the
    browser's built-in voice (Web Speech API, free, no key). The listen button stays hidden when
-   the browser has no Korean voice. */
+   the browser has no Korean voice.
+     data-audio     optional recorded clip (ElevenLabs, see src/data/ko-audio.ts). When set, Listen
+                    plays it instead, so it sounds the same on every phone and reads numbers right
+                    (the browser voice misread "2인분"). Its button always shows. */
 ---
 <dialog class="ss" aria-label="Korean phrase, full screen">
   <div class="ss-in">
@@ -28,6 +31,8 @@
   const dlg = document.querySelector<HTMLDialogElement>('dialog.ss');
   const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
   let current = '';
+  let currentAudio = '';
+  let clip: HTMLAudioElement | null = null;
 
   const koVoice = () => synth?.getVoices().find((v) => v.lang.toLowerCase().startsWith('ko'));
   const canSpeak = () => {
@@ -38,7 +43,9 @@
   };
   const showListen = () => {
     const ok = canSpeak();
-    document.querySelectorAll<HTMLElement>('[data-say-btn], .ss-listen').forEach((b) => (b.hidden = !ok));
+    document.querySelectorAll<HTMLElement>('[data-say-btn]').forEach((b) => (b.hidden = !ok && !b.closest<HTMLElement>('[data-ko]')?.dataset.audio));
+    const big = document.querySelector<HTMLElement>('.ss-listen');
+    if (big) big.hidden = !ok && !currentAudio;
   };
   showListen();
   synth?.addEventListener?.('voiceschanged', showListen);
@@ -55,9 +62,23 @@
     where.after(p);
   }
 
+  function stopAll() {
+    synth?.cancel();
+    if (clip) { clip.pause(); clip = null; }
+  }
+
+  // recorded clip first; if it can't play, fall back to the browser voice
+  function say(text: string, audio: string, where: HTMLElement) {
+    stopAll();
+    silent(null);
+    if (!audio) return speak(text, where);
+    clip = new Audio(audio);
+    clip.play().catch(() => speak(text, where));
+  }
+
   function speak(text: string, where: HTMLElement) {
     if (!synth) return;
-    synth.cancel();
+    stopAll();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'ko-KR';
     u.rate = 0.85;
@@ -90,6 +111,8 @@
     const ko = host.dataset.ko || '';
     const extra = (host.dataset.koExtra || '').replace(/\\n/g, '\n');
     current = [ko, extra].filter(Boolean).join('. ');
+    currentAudio = host.dataset.audio || '';
+    showListen();
     const set = (sel: string, t: string) => {
       const el = dlg.querySelector<HTMLElement>(sel)!;
       el.textContent = t;
@@ -110,13 +133,13 @@
     const host = btn.closest<HTMLElement>('[data-ko]');
     if (!host) return;
     if (btn.hasAttribute('data-show')) open(host);
-    else speak([host.dataset.ko, (host.dataset.koExtra || '').replace(/\\n/g, ' ')].filter(Boolean).join('. '), btn.parentElement!);
+    else say([host.dataset.ko, (host.dataset.koExtra || '').replace(/\\n/g, ' ')].filter(Boolean).join('. '), host.dataset.audio || '', btn.parentElement!);
   });
 
   dlg?.querySelector('.ss-close')?.addEventListener('click', () => dlg.close());
-  dlg?.querySelector('.ss-listen')?.addEventListener('click', (e) => speak(current, (e.currentTarget as HTMLElement).parentElement!));
+  dlg?.querySelector('.ss-listen')?.addEventListener('click', (e) => say(current, currentAudio, (e.currentTarget as HTMLElement).parentElement!));
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg?.addEventListener('close', () => { turn++; synth?.cancel(); silent(null); });
+  dlg?.addEventListener('close', () => { turn++; stopAll(); silent(null); });
   window.addEventListener('resize', () => { if (dlg?.open) fit(dlg.querySelector<HTMLElement>('.ss-ko')!); });
 </script>
 

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { PANTRY } from '../data/pantry';
 import { getRecipes } from '../lib/recipes';
+import { getExplainers } from '../lib/explained';
 import { Image } from 'astro:assets';
 
 // notebook-doodle drawings (Codex, 2026-12-20): src/assets/pantry/<item id>.png + hero.png
@@ -10,7 +11,12 @@ const pic = (name: string) => art[`../assets/pantry/${name}.png`]?.default;
 const hero = pic('hero');
 
 const recipes = await getRecipes();
-const usedIn = (id: string) => recipes.filter((r) => r.data.ingredients?.some((i) => i.pantry === id));
+const explainers = await getExplainers();
+// recipes that use it, then Explained posts that list it under `pantry:` (meljeot ↔ BBQ post, 2026-12-22)
+const usedIn = (id: string) => [
+  ...recipes.filter((r) => r.data.ingredients?.some((i) => i.pantry === id)).map((r) => ({ href: `/recipes/${r.id}/`, title: r.data.title })),
+  ...explainers.filter((e) => e.data.pantry?.includes(id)).map((e) => ({ href: `/explained/${e.id}/`, title: e.data.title })),
+];
 const groups = [
   { title: 'Buy these first', note: 'Six things that cover most beginner Korean cooking.', items: PANTRY.filter((p) => p.essential) },
   { title: 'Nice to have', note: 'Pick these up when a recipe needs them.', items: PANTRY.filter((p) => !p.essential) },
@@ -55,7 +61,7 @@ const groups = [
                 <div class="swap"><dt>Can't find it?</dt><dd>{p.sub}</dd></div>
               </dl>
               {used.length > 0 && (
-                <p class="used">Used in: {used.map((r, i) => <>{i > 0 && ', '}<a href={`/recipes/${r.id}/`}>{r.data.title}</a></>)}</p>
+                <p class="used">Used in: {used.map((r, i) => <>{i > 0 && ', '}<a href={r.href}>{r.title}</a></>)}</p>
               )}
             </article>
           );

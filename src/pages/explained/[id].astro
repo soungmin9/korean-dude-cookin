@@ -11,6 +11,7 @@ import { getExplainers, CATEGORY, iconOf, readMinutes, fmtDate, type Explainer }
 import { getRecipes } from '../../lib/recipes';
 import { getPlaces } from '../../lib/places';
 import { pantryById } from '../../data/pantry';
+import { koAudio } from '../../data/ko-audio';
 import '../../styles/story.css';
 
 export async function getStaticPaths() {
@@ -95,7 +96,7 @@ const jsonLd = {
         <p class="hand sec-note">Tap "Show big" and hold up your phone, or let it speak for you.</p>
         <ul class="phrases">
           {d.phrases.map((p) => (
-            <li class="phrase" data-ko={p.korean} data-say={p.romanized} data-en={p.english}>
+            <li class="phrase" data-ko={p.korean} data-say={p.romanized} data-en={p.english} data-audio={koAudio(p.korean)}>
               <p class="ph-ko ko" lang="ko" translate="no">{p.korean}</p>
               <p class="ph-say hand">say "{p.romanized}"</p>
               <p class="ph-en">{p.english}</p>
