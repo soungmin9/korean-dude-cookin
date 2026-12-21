@@ -22,6 +22,23 @@ const FILES: Record<string, string> = {
   '초밥지음|경기 고양시 덕양구 은빛로 53 105호': 'place-chobap-jieum',
   '낙성곱창|서울 동작구 동작대로19길 60': 'place-nakseong-gopchang',
   '스시온기|서울 마포구 신촌로 160 101호': 'place-sushi-ongi',
+  // Pantry 101: each ingredient's Korean name
+  '고추장': 'pantry-gochujang',
+  '고춧가루': 'pantry-gochugaru',
+  '간장': 'pantry-ganjang',
+  '김치': 'pantry-kimchi',
+  '참기름': 'pantry-sesame-oil',
+  '쌀': 'pantry-rice',
+  '떡': 'pantry-tteok',
+  '어묵': 'pantry-eomuk',
+  '김': 'pantry-gim',
+  '된장': 'pantry-doenjang',
+  '두부': 'pantry-dubu',
+  '대파': 'pantry-daepa',
+  '당면': 'pantry-dangmyeon',
+  '부추': 'pantry-buchu',
+  '맛소금': 'pantry-matsogeum',
+  '멜젓': 'pantry-meljeot',
 };
 
 export const koAudio = (key: string): string | undefined =>

@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import { VOTE_FORM_URL } from '../data/next';
 import { getExplainers } from '../lib/explained';
-import { getMeals } from '../lib/meals';
 
 interface Props {
   title: string;
@@ -21,12 +20,10 @@ const shareImage = image ?? new URL('/og-default.png', Astro.site ?? Astro.url).
 const shareAlt = imageAlt ?? "Korean Dude Cookin': easy Korean cooking by a guy still learning";
 // "Explained" shows in the menu once at least one question is published (drafts count only locally).
 const hasExplained = (await getExplainers()).length > 0;
-// Mom's Table is folded into "Explained" (2026-12-18); its link only returns if a meal is published again.
-const hasMeals = (await getMeals()).length > 0;
+// Mom's Table: folded into "Explained" (2026-12-18); menu and footer links removed for good (owner, 2026-12-22).
 const nav = [
   { href: '/recipes/', label: 'Attempts' },
   { href: '/eat/', label: 'Eat in Korea' },
-  ...(hasMeals ? [{ href: '/moms-table/', label: "Mom's Table" }] : []),
   ...(hasExplained ? [{ href: '/explained/', label: 'Explained' }] : []),
   { href: '/pantry/', label: 'Pantry 101' },
   { href: '/shame/', label: 'Wall of Shame' },
@@ -97,7 +94,6 @@ const nav = [
         <ul>
           <li><a href="/recipes/">All attempts</a></li>
           <li><a href="/eat/">Eat in Korea</a></li>
-          {hasMeals && <li><a href="/moms-table/">Mom's Table</a></li>}
           {hasExplained && <li><a href="/explained/">Korean food, explained</a></li>}
           <li><a href="/pantry/">Korean Pantry 101</a></li>
           <li><a href="/glossary/">Food glossary</a></li>

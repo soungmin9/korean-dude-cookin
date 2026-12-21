@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import { PANTRY } from '../data/pantry';
 import { getRecipes } from '../lib/recipes';
 import { getExplainers } from '../lib/explained';
+import ShowSay from '../components/ShowSay.astro';
+import { koAudio } from '../data/ko-audio';
 import { Image } from 'astro:assets';
 
 // notebook-doodle drawings (Codex, 2026-12-20): src/assets/pantry/<item id>.png + hero.png
@@ -46,12 +48,13 @@ const groups = [
           const used = usedIn(p.id);
           const icon = pic(p.id);
           return (
-            <article class="jar" id={p.id}>
+            <article class="jar" id={p.id} data-ko={p.korean} data-say={p.romanized} data-en={p.name} data-audio={koAudio(p.korean)}>
               <span class="tape" aria-hidden="true"></span>
               {icon && <span class="jar-art" aria-hidden="true"><Image src={icon} alt="" width={180} densities={[1, 2]} /></span>}
               <header>
                 <h3>{p.name}</h3>
                 <p class="label"><span class="ko" lang="ko" translate="no">{p.korean}</span> · <span class="hand">say "{p.romanized}"</span></p>
+                <div class="ss-row say-row"><button type="button" data-say-btn hidden>🔊 Listen</button></div>
               </header>
               <p>{p.what}</p>
               <dl>
@@ -73,9 +76,11 @@ const groups = [
   <section class="wrap foot-note">
     <p>Confused by a word on a label? Check the <a href="/glossary/">Korean food glossary</a>.</p>
   </section>
+  <ShowSay />
 </Base>
 
 <style>
+  .jar .say-row { margin: -2px 0 20px; }
   .head { padding-block: clamp(40px, 6vw, 80px) 12px; }
   .sub { font-size: 19px; max-width: 58ch; margin-top: 12px; }
   .head-top { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 32px; }
