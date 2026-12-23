@@ -8,6 +8,7 @@ import PlaceMap from '../../components/PlaceMap.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import ShowSay from '../../components/ShowSay.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
+import AuthorBox from '../../components/AuthorBox.astro';
 import PlaceCard from '../../components/PlaceCard.astro';
 import QuestionCard from '../../components/QuestionCard.astro';
 import { getExplainers } from '../../lib/explained';
@@ -211,6 +212,8 @@ const jsonLd = {
         <div class="recipes">{recipes.map((r) => <RecipeCard recipe={r} />)}</div>
       </section>
     ) : null}
+
+    <AuthorBox kind="place" />
 
     {guides.length ? (
       <section class="wrap sec" data-pagefind-ignore>

@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
+import AuthorBox from '../../components/AuthorBox.astro';
 import PlaceCard from '../../components/PlaceCard.astro';
 import { getPlaces } from '../../lib/places';
 import { getRecipes, RESULT_LABEL, fmtTimer, type Recipe } from '../../lib/recipes';
@@ -214,6 +215,8 @@ const jsonLd = hasRecipe
       </section>
     )}
   </article>
+
+  <AuthorBox kind="recipe" />
 
   {places.length ? (
     <section class="wrap block">

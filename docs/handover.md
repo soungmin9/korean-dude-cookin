@@ -138,6 +138,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-23 · **Author box "Who made this?"** at the end of every recipe, place and Explained post, above the
+  suggested posts (owner picked option A). One sentence per kind of post, taken from the About page: if About
+  changes, check `src/components/AuthorBox.astro` too. This was the last of the 4 design steps from the review of
+  20 food sites; next he focuses on new posts (gyeran-jjim first), comments/newsletter/social later.
 - 2026-12-23 · **Posts linked to each other** (owner; the 4 place pages had no links to other posts). Automatic:
   place pages end with "Good to read before you go" (Explained posts that list the place under `places:`, else the
   eating-out guides) and "More places I ate at" (same area first); a recipe's "More attempts" shows the ones

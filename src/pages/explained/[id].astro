@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { getImage, Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import QuestionCard from '../../components/QuestionCard.astro';
+import AuthorBox from '../../components/AuthorBox.astro';
 import AskCard from '../../components/AskCard.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
 import PlaceCard from '../../components/PlaceCard.astro';
@@ -136,6 +137,8 @@ const jsonLd = {
       </section>
     ) : null}
   </article>
+
+  <AuthorBox kind="explained" />
 
   <section class="wrap sec more">
     <h2 class="sec-h">More questions</h2>

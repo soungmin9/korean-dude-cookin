@@ -1,0 +1,41 @@
+---
+/* "Who made this?": a small author box at the end of every post, right above the suggested posts
+   (owner's pick "A", 2026-12-23). The sentences only say what the About page says. */
+import { Image } from 'astro:assets';
+import dude from '../assets/mixer/dude-perfect.png';
+
+interface Props { kind: 'recipe' | 'place' | 'explained' }
+const { kind } = Astro.props;
+const TEXT = {
+  recipe: "I'm an ordinary Korean guy still learning to cook. I cook everything myself, at home, and the fails stay up.",
+  place: "I'm Korean, and still learning to cook. Every place on this site is one I actually ate at.",
+  explained: "I'm an ordinary Korean guy, and this is how I eat and drink here.",
+};
+---
+<div class="wrap author-wrap" data-pagefind-ignore>
+  <aside class="author" aria-label="About the author">
+    <span class="author-face"><Image src={dude} alt="" width={112} densities={[1, 2]} /></span>
+    <div>
+      <p class="author-k hand">who made this?</p>
+      <p class="author-n">The dude</p>
+      <p>{TEXT[kind]} <a href="/about/">More&nbsp;about&nbsp;me&nbsp;→</a></p>
+    </div>
+  </aside>
+</div>
+
+<style>
+  .author-wrap { padding-block: clamp(36px, 5vw, 60px) 8px; }
+  .author { display: flex; align-items: center; gap: 22px; max-width: 720px; margin-inline: auto; padding: 18px 24px; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); box-shadow: 4px 5px 0 var(--ink); }
+  .author-face { flex: none; width: 112px; height: 112px; border: 3px solid var(--ink); border-radius: 50%; background: var(--paper); overflow: hidden; transform: rotate(-5deg); }
+  .author-face :global(img) { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+  .author p { margin: 0; font-size: 17px; line-height: 1.45; }
+  .author .author-k { font-size: 23px; line-height: 1; }
+  .author .author-n { font: 400 26px/1.1 var(--display); margin: 3px 0 5px; }
+  .author a { font-weight: 700; }
+  @media (max-width: 640px) {
+    .author { align-items: flex-start; gap: 14px; padding: 16px; }
+    .author-face { width: 78px; height: 78px; }
+    .author p { font-size: 16px; }
+    .author .author-n { font-size: 22px; }
+  }
+</style>
