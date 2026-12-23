@@ -1,0 +1,58 @@
+---
+/* "What are you after?": 4 picture tiles on the homepage (owner's pick "B", 2026-12-23).
+   Each one opens a list that is already filtered; the counts come from the posts, and a tile with
+   nothing behind it is left out. Links: /recipes/?f=<filter key>, /explained/?topic=<category>. */
+import { Image } from 'astro:assets';
+import { getRecipes, plural } from '../lib/recipes';
+import { getExplainers } from '../lib/explained';
+import quick from '../assets/home/quick.png';
+import eggs from '../assets/home/eggs.png';
+import grill from '../assets/explained/how-to-order-korean-bbq/icon.png';
+import shocked from '../assets/mixer/dude-shocked.png';
+
+const recipes = await getRecipes();
+const fast = recipes.filter((r) => r.data.timeMin <= 20).length;
+const egg = recipes.filter((r) => r.data.tags.includes('eggs')).length;
+const guides = (await getExplainers()).filter((e) => e.data.category === 'eating-out').length;
+const fails = recipes.flatMap((r) => r.data.attempts).filter((a) => a.result === 'disaster').length;
+
+const tiles = [
+  { n: fast, href: '/recipes/?f=time:20', img: quick, title: '20 minutes or less', count: `${fast} ${plural(fast, 'recipe', 'recipes')}` },
+  { n: egg, href: '/recipes/?f=tag:eggs', img: eggs, title: 'Got eggs?', count: `${egg} ${plural(egg, 'recipe', 'recipes')}` },
+  { n: guides, href: '/explained/?topic=eating-out', img: grill, title: 'Eating out in Korea', count: `${guides} ${plural(guides, 'guide', 'guides')}` },
+  { n: fails, href: '/shame/', img: shocked, title: 'My disasters', count: `${fails} so far` },
+].filter((t) => t.n > 0);
+---
+<nav class="after" aria-labelledby="after-title">
+  <h2 class="after-title hand" id="after-title">What are you after?</h2>
+  <ul class="tiles">
+    {tiles.map((t) => (
+      <li>
+        <a class="tile" href={t.href}>
+          <Image src={t.img} alt="" width={130} densities={[1, 2]} loading="eager" />
+          <b>{t.title}</b>
+          <small>{t.count}</small>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .after-title { font-size: 28px; line-height: 1; margin: 0 0 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; list-style: none; padding: 0; margin: 0; }
+  .tile { height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 10px 16px; border: 3px solid var(--ink); border-radius: 18px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: 4px 5px 0 var(--ink); transition: transform 0.15s, box-shadow 0.15s; }
+  .tile:hover, .tile:focus-visible { transform: translate(-2px, -3px) rotate(-0.6deg); box-shadow: 7px 9px 0 var(--ink); }
+  .tile:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .tile :global(img) { width: 124px; height: 124px; object-fit: contain; }
+  .tile b { font: 400 23px/1.05 var(--display); margin-top: 8px; text-wrap: balance; }
+  .tile small { font-size: 15px; color: var(--ink-soft); margin-top: 5px; }
+  @media (max-width: 700px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .tile { padding: 10px 8px 11px; }
+    .tile :global(img) { width: 86px; height: 86px; }
+    .tile b { font-size: 19px; }
+    .tile small { font-size: 14px; margin-top: 3px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+</style>

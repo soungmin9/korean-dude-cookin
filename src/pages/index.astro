@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import Photo from '../components/Photo.astro';
 import PlaceCard from '../components/PlaceCard.astro';
+import HomeTiles from '../components/HomeTiles.astro';
 import MealSpread from '../components/MealSpread.astro';
 import { getMeals, mealDate } from '../lib/meals';
 import { getRecipes, getStats, plural, RESULT_LABEL } from '../lib/recipes';
@@ -29,7 +30,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
         <span class="line yet" aria-hidden="true">{split('Yet.').map((c) => <span class="ch">{c}</span>)}</span>
       </h1>
       <p class="note hand" aria-hidden="true">working on it ↘</p>
-      <p class="lede">I've made simple food for myself since I was a kid. Now I'm learning real Korean recipes, one dish at a time: the wins, the fails and the burnt ones. Learn with me.</p>
+      <p class="lede"><span class="lede-more">I've made simple food for myself since I was a kid. Now </span>I'm learning real Korean recipes, one dish at a time: the wins, the fails and the burnt ones.<span class="lede-more"> Learn with me.</span></p>
       <div class="cta">
         <a class="btn red" href="/recipes/">See my attempts</a>
         <a class="btn" href={`/recipes/${latestWorking.id}/`}>Latest recipe</a>
@@ -55,6 +56,8 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
       <li class="sticky s2"><b>{stats.burned}</b> {plural(stats.burned, 'time', 'times')} burned</li>
       <li class="sticky s3"><b>{stats.nailed}/{stats.recipes}</b> recipes nailed</li>
     </ul>
+
+    <div class="tiles-slot"><HomeTiles /></div>
   </section>
 
   <div class="marquee" aria-hidden="true">
@@ -162,7 +165,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'copy pile' 'notes pile'; gap: 24px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 7vw, 96px) 40px; align-items: start; }
+  .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: 'copy pile' 'notes pile' 'tiles tiles'; gap: 24px clamp(24px, 4vw, 64px); padding-block: clamp(40px, 7vw, 96px) 40px; align-items: start; }
   .hero-copy { grid-area: copy; position: relative; container-type: inline-size; }
   /* sized to the column, not the window: "I can't cook." is about 5.45em wide, so 17.5cqi always fits */
   .headline { font-size: clamp(44px, 17.5cqi, 150px); line-height: 0.92; margin-bottom: 8px; }
@@ -172,6 +175,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
   /* sits just right of "Yet.", using the same column units as the headline */
   .note { position: absolute; left: calc(min(17.5cqi, 150px) * 2.45); top: calc(46px + min(17.5cqi, 150px) * 1.35); font-size: clamp(20px, 5cqi, 30px); transform: rotate(-6deg); margin: 0; white-space: nowrap; }
   .lede { font-size: clamp(17px, 1.5vw, 20px); max-width: 38ch; margin-top: 18px; }
+  .tiles-slot { grid-area: tiles; margin-top: 20px; }
   .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 26px; }
   .pile { grid-area: pile; position: relative; min-height: 620px; }
   .pile-item { position: absolute; width: min(78%, 330px); text-decoration: none; transition: transform 0.25s; }
@@ -241,7 +245,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
   .hello-card .kicker { font-size: 34px; }
 
   @media (max-width: 900px) {
-    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'pile' 'notes'; }
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'copy' 'tiles' 'pile' 'notes'; }
     /* room above for the tape and on every side for the tilt, since the scroller clips its edges */
     .pile { min-height: 0; display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 30px 14px 30px; margin-inline: -14px; scrollbar-width: none; }
     .pile::-webkit-scrollbar { display: none; }
@@ -255,7 +259,7 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     .log-ko, .log-n { display: none; }
     .peek, .log-hint { display: none; }
   }
-  /* Phones: show the food right under the headline, before the paragraph and buttons. */
+  /* Phones: headline, one line of intro, the 4 tiles, then the food photos and buttons (owner's pick "B", 2026-12-23). */
   @media (max-width: 700px) {
     .eat-head { margin-bottom: 20px; }
     .eat-cta { order: 2; }
@@ -264,14 +268,16 @@ const split = (s: string) => [...s].map((ch) => (ch === ' ' ? ' ' : ch));
     .eat-row > :global(*) { flex: 0 0 min(78%, 300px); scroll-snap-align: center; }
   }
   @media (max-width: 600px) {
-    .hero { grid-template-areas: 'kicker' 'head' 'pile' 'lede' 'cta' 'notes'; row-gap: 0; padding-top: 24px; }
+    .hero { grid-template-areas: 'kicker' 'head' 'lede' 'tiles' 'pile' 'cta' 'notes'; row-gap: 0; padding-top: 20px; }
     .hero-copy { display: contents; }
     .hero-copy .kicker { grid-area: kicker; }
     .headline { grid-area: head; font-size: clamp(44px, 16vw, 72px); }
-    .pile { grid-area: pile; padding-block: 18px 22px; }
+    .pile { grid-area: pile; padding-block: 44px 22px; }
     .pile-item { flex-basis: min(62%, 240px); }
     .pile-item figcaption { font-size: 20px; }
-    .lede { grid-area: lede; margin-top: 0; }
+    .lede { grid-area: lede; margin-top: 4px; }
+    .lede-more { display: none; }
+    .tiles-slot { margin-top: 20px; }
     .cta { grid-area: cta; margin-top: 18px; margin-bottom: 24px; }
   }
   @media (hover: none) { .peek, .log-hint { display: none; } }

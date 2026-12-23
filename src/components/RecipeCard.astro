@@ -7,7 +7,7 @@ const { recipe } = Astro.props;
 const d = recipe.data;
 const href = `/recipes/${recipe.id}/`;
 ---
-<article class="rc" style={`--tilt:${tilt(recipe.id).toFixed(2)}deg`} data-status={d.status} data-tags={d.tags.join(' ')} data-text={`${d.title} ${d.korean} ${d.romanized} ${d.tags.join(' ')}`.toLowerCase()}>
+<article class="rc" style={`--tilt:${tilt(recipe.id).toFixed(2)}deg`} data-status={d.status} data-tags={d.tags.join(' ')} data-time={d.timeMin} data-text={`${d.title} ${d.korean} ${d.romanized} ${d.tags.join(' ')}`.toLowerCase()}>
   <a href={href} class="rc-link">
     <figure class="polaroid">
       <span class="tape" aria-hidden="true"></span>

@@ -138,6 +138,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-23 · **Homepage picture tiles "What are you after?"** (owner picked option B): 20 minutes or less, Got
+  eggs?, Eating out in Korea, My disasters. On phones they come right after the headline, before the polaroids;
+  on wide screens in a row under the hero. Counts are automatic and an empty tile hides itself. New links:
+  `/recipes/?f=time:20` (any filter key works) and `/explained/?topic=eating-out`. `src/components/HomeTiles.astro`,
+  `src/assets/home/` (2 Codex doodles), `src/pages/index.astro`, `src/pages/recipes/index.astro`,
+  `src/pages/explained/index.astro`, `src/components/RecipeCard.astro`.
 - 2026-12-23 · **Recipe page on phones: new first screen** (owner picked option A after a review of 20 food
   sites). Up to 640px: title, 4:3 photo, one line of numbers, red "Jump to recipe" (only when there is a
   recipe), then the description. Difficulty, burned and the estimate note moved into the recipe card there.

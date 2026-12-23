@@ -10,6 +10,7 @@ const filters = [
   { key: 'all', label: 'All' },
   { key: 'status:nailed', label: 'Nailed it' },
   { key: 'status:learning', label: 'Still learning' },
+  ...(recipes.some((r) => r.data.timeMin <= 20) ? [{ key: 'time:20', label: '20 min or less' }] : []),
   ...tags.map((t) => ({ key: `tag:${t}`, label: TAG_LABEL[t] })),
 ];
 ---
@@ -61,6 +62,7 @@ const filters = [
       const okFilter =
         filter === 'all' ||
         (kind === 'status' && (val === 'nailed' ? c.dataset.status === 'nailed' : c.dataset.status !== 'nailed')) ||
+        (kind === 'time' && Number(c.dataset.time) <= Number(val)) ||
         (kind === 'tag' && (c.dataset.tags ?? '').split(' ').includes(val));
       const okText = words.every((w) => (c.dataset.text ?? '').includes(w));
       const show = okFilter && okText;
@@ -69,14 +71,17 @@ const filters = [
     }
     empty.hidden = shown > 0;
   }
-  chips.forEach((b) =>
-    b.addEventListener('click', () => {
-      filter = b.dataset.f ?? 'all';
-      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      apply();
-    }),
-  );
+  function pick(b: HTMLButtonElement) {
+    filter = b.dataset.f ?? 'all';
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  }
+  chips.forEach((b) => b.addEventListener('click', () => pick(b)));
   q.addEventListener('input', apply);
+  // the homepage tiles open this page already filtered: /recipes/?f=tag:eggs
+  const wanted = new URLSearchParams(location.search).get('f');
+  const chip = wanted && chips.find((b) => b.dataset.f === wanted);
+  if (chip) pick(chip);
   const initial = new URLSearchParams(location.search).get('q');
   if (initial) { q.value = initial; apply(); }
 </script>

@@ -101,4 +101,7 @@ const desc = 'Short, honest answers to the questions people ask about Korean foo
       cells.forEach((cell) => (cell.hidden = f !== 'all' && cell.dataset.cat !== f));
     }),
   );
+  // the homepage tile opens this page on one topic: /explained/?topic=eating-out
+  const topic = new URLSearchParams(location.search).get('topic');
+  [...chips].find((c) => c.dataset.filter === topic)?.click();
 </script>
