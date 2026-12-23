@@ -1,0 +1,275 @@
+---
+/* "Wrap your own ssam" (added 2026-12-23): tap ingredients onto a lettuce leaf, wrap it, and the Dude
+   eats it in one bite and reacts. "Show me yours" plays the owner's own order (ssamjang, garlic, pork
+   belly, a little rice: from the BBQ post). Too much on the leaf rips it, because ssam is one bite.
+   Use in a story with {% ssam /%} (Keystatic: "쌈 싸기"). No libraries.
+   Pictures are Codex notebook doodles in src/assets/ssam/. hand-leaf.png and hand-wrapped.png line up
+   exactly, so swapping them looks like folding; bundle.png is cut out of hand-wrapped.png.
+   SPOT below = where the pieces land, in % of the hand picture (3:4). */
+import { getImage } from 'astro:assets';
+import pork from '../../assets/ssam/pork.png';
+import garlic from '../../assets/ssam/garlic.png';
+import ssamjang from '../../assets/ssam/ssamjang.png';
+import rice from '../../assets/ssam/rice.png';
+import chili from '../../assets/ssam/chili.png';
+import kimchi from '../../assets/ssam/kimchi.png';
+import handLeaf from '../../assets/ssam/hand-leaf.png';
+import handWrapped from '../../assets/ssam/hand-wrapped.png';
+import bundle from '../../assets/ssam/bundle.png';
+import dPerfect from '../../assets/mixer/dude-perfect.png';
+import dCheers from '../../assets/mixer/dude-cheers.png';
+import dDizzy from '../../assets/mixer/dude-dizzy.png';
+import dShocked from '../../assets/mixer/dude-shocked.png';
+
+const url = async (src: ImageMetadata, width: number) => (await getImage({ src, width: Math.min(width, src.width), format: 'webp' })).src;
+const FACES = { perfect: await url(dPerfect, 300), cheers: await url(dCheers, 300), dizzy: await url(dDizzy, 300), shocked: await url(dShocked, 300) };
+const HAND = { leaf: await url(handLeaf, 620), wrapped: await url(handWrapped, 620), bundle: await url(bundle, 260) };
+const ITEMS = [
+  { k: 'pork', name: 'Pork belly', ko: '삼겹살', img: await url(pork, 300) },
+  { k: 'garlic', name: 'Garlic', ko: '마늘', img: await url(garlic, 200) },
+  { k: 'ssamjang', name: 'Ssamjang', ko: '쌈장', img: await url(ssamjang, 240) },
+  { k: 'rice', name: 'Rice', ko: '밥', img: await url(rice, 260) },
+  { k: 'chili', name: 'Chili', ko: '고추', img: await url(chili, 240) },
+  { k: 'kimchi', name: 'Kimchi', ko: '김치', img: await url(kimchi, 280) },
+];
+---
+<figure class="sg" aria-label="Game: wrap your own ssam" data-faces={JSON.stringify(FACES)} data-pagefind-ignore>
+  <p class="sg-title">Wrap your own ssam</p>
+  <p class="sg-sub">Tap to add. Tap it again on the leaf to take it off.</p>
+  <div class="sg-play">
+    <div class="sg-stage">
+      <img class="sg-hand sg-open" src={HAND.leaf} width="620" height="827" alt="An open hand holding a lettuce leaf" loading="lazy" decoding="async" />
+      <img class="sg-hand sg-wrapped" src={HAND.wrapped} width="620" height="827" alt="" loading="lazy" decoding="async" />
+      <img class="sg-bundle" src={HAND.bundle} width="260" height="253" alt="" loading="lazy" decoding="async" />
+    </div>
+    <div class="sg-side">
+      <div class="sg-bub" aria-live="polite">Lettuce is ready. What goes in first?</div>
+      <img class="sg-dude" src={FACES.perfect} width="300" height="300" alt="" loading="lazy" decoding="async" />
+      <div class="sg-meter"><b class="sg-fit">Bite size</b><div class="sg-bar"><i></i></div></div>
+    </div>
+  </div>
+  <div class="sg-tray" role="group" aria-label="Ingredients">
+    {ITEMS.map((i) => (
+      <button type="button" data-k={i.k} data-name={i.name}>
+        <img src={i.img} alt="" loading="lazy" decoding="async" />
+        <span>{i.name}</span>
+        <small lang="ko" translate="no">{i.ko}</small>
+        <em aria-hidden="true"></em>
+      </button>
+    ))}
+  </div>
+  <div class="sg-act">
+    <button type="button" class="sg-btn red" data-do="wrap" disabled>Wrap it</button>
+    <button type="button" class="sg-btn" data-do="mine">Show me yours</button>
+    <button type="button" class="sg-btn" data-do="reset">Start over</button>
+  </div>
+</figure>
+
+<script>
+  type Key = 'pork' | 'garlic' | 'ssamjang' | 'rice' | 'chili' | 'kimchi';
+  type Face = 'perfect' | 'cheers' | 'dizzy' | 'shocked';
+  const SIZE: Record<Key, number> = { pork: 2.2, garlic: 0.8, ssamjang: 0.8, rice: 1.6, chili: 0.8, kimchi: 1.5 };
+  const WIDTH: Record<Key, number> = { pork: 33, garlic: 15, ssamjang: 19, rice: 22, chili: 19, kimchi: 25 };
+  const SPOT = [[45, 51], [36, 45], [57, 46], [46, 39], [34, 55], [58, 56], [46, 61], [40, 48], [52, 52], [46, 34]];
+  const FULL = 7.4; // more than this doesn't fit in one bite
+  const MINE: [Key, string][] = [
+    ['ssamjang', 'A dab of ssamjang...'],
+    ['garlic', '...a slice of garlic...'],
+    ['pork', '...pork belly...'],
+    ['rice', '...and a little rice. That is mine!'],
+  ];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.sg').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const faces = JSON.parse(root.dataset.faces!) as Record<Face, string>;
+    const stage = $('.sg-stage'), bub = $('.sg-bub'), dude = $<HTMLImageElement>('.sg-dude');
+    const fit = $('.sg-fit'), bar = $('.sg-bar i');
+    const tray = [...root.querySelectorAll<HTMLButtonElement>('.sg-tray button')];
+    const wrapBtn = $<HTMLButtonElement>('[data-do=wrap]'), mineBtn = $<HTMLButtonElement>('[data-do=mine]'), resetBtn = $<HTMLButtonElement>('[data-do=reset]');
+    let leaf: { k: Key; x: number; y: number; r: number }[] = [];
+    let state: 'open' | 'show' | 'done' = 'open';
+    let timers: number[] = [];
+    let mood: Face = 'perfect';
+
+    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    const count = (k: Key) => leaf.filter((x) => x.k === k).length;
+    const size = () => leaf.reduce((s, x) => s + SIZE[x.k], 0);
+
+    function say(text: string, face: Face) {
+      if (bub.textContent !== text) bub.textContent = text;
+      if (face === mood) return;
+      mood = face;
+      dude.src = faces[face];
+      dude.classList.remove('pop');
+      void dude.offsetWidth;
+      dude.classList.add('pop');
+    }
+
+    // what he says while you build; the garlic and "a little rice" lines are the owner's own advice
+    function comment() {
+      if (!leaf.length) return say('Lettuce is ready. What goes in first?', 'perfect');
+      if (size() > FULL) return say('One bite. ONE. That will never fit!', 'shocked');
+      if (count('garlic') > 2) return say('That much garlic? Good luck tomorrow.', 'dizzy');
+      if (count('ssamjang') > 2) return say('Easy on the ssamjang. It gets salty.', 'dizzy');
+      if (!count('pork')) return say('Uh... where is the meat?', 'shocked');
+      if (!count('garlic')) return say('Garlic goes really well with it. Try it.', 'perfect');
+      if (!count('ssamjang')) return say('Now a little ssamjang.', 'perfect');
+      if (!count('rice')) return say('A little rice? That is how I do it.', 'perfect');
+      say('Looking good. Wrap it!', 'cheers');
+    }
+
+    function draw(dropped = false) {
+      stage.querySelectorAll('.sg-it').forEach((e) => e.remove());
+      leaf.forEach((x, i) => {
+        const src = tray.find((b) => b.dataset.k === x.k)!;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sg-it' + (dropped && i === leaf.length - 1 ? ' in' : '');
+        b.style.cssText = `left:${x.x}%;top:${x.y}%;width:${WIDTH[x.k]}%;rotate:${x.r}deg;z-index:${i + 1}`;
+        b.setAttribute('aria-label', `Take off ${src.dataset.name}`);
+        const img = src.querySelector('img')!.cloneNode() as HTMLImageElement;
+        img.loading = 'eager';
+        b.append(img);
+        b.addEventListener('click', () => {
+          if (state !== 'open') return;
+          leaf.splice(i, 1);
+          draw();
+          (stage.querySelector<HTMLElement>('.sg-it') ?? tray[0]).focus({ preventScroll: true });
+        });
+        stage.append(b);
+      });
+      const s = size(), part = Math.min(100, (s / FULL) * 100);
+      bar.style.width = `${part}%`;
+      bar.style.background = s > FULL ? 'var(--red)' : part > 75 ? '#f2c14e' : '#8cc63f';
+      fit.textContent = !leaf.length ? 'Bite size' : s > FULL ? 'Too big for one bite' : 'Fits in one bite';
+      tray.forEach((b) => {
+        const n = count(b.dataset.k as Key);
+        const em = b.querySelector('em')!;
+        em.textContent = n ? String(n) : '';
+        em.classList.toggle('on', n > 0);
+        b.disabled = state !== 'open' || leaf.length >= SPOT.length;
+        b.setAttribute('aria-label', `Add ${b.dataset.name}${n ? `, ${n} on the leaf` : ''}`);
+      });
+      wrapBtn.disabled = !leaf.length || state !== 'open';
+      if (state === 'open') comment();
+    }
+
+    function put(k: Key) {
+      const [x, y] = SPOT[leaf.length % SPOT.length];
+      leaf.push({ k, x: x + Math.random() * 4 - 2, y: y + Math.random() * 4 - 2, r: Math.random() * 30 - 15 });
+      draw(true);
+    }
+
+    function clear() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      stage.classList.remove('done', 'eat');
+      resetBtn.textContent = 'Start over';
+      resetBtn.classList.remove('red');
+      leaf = [];
+      state = 'open';
+      draw();
+    }
+
+    function wrap() {
+      if (size() > FULL) {
+        say('It ripped! Take something off.', 'shocked');
+        if (!calm.matches) stage.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '0deg' }], { duration: 260 });
+        return;
+      }
+      const his = leaf.length === 4 && MINE.every(([k]) => count(k) === 1);
+      const [line, face]: [string, Face] = his ? ['That is exactly how I eat it!', 'cheers']
+        : count('garlic') > 2 ? ['So. Much. Garlic.', 'dizzy']
+        : count('ssamjang') > 2 ? ['Salty! Water, please.', 'dizzy']
+        : !count('pork') ? ['So... a salad.', 'shocked']
+        : ['Mmm! Not bad at all.', 'cheers'];
+      state = 'done';
+      draw();
+      stage.classList.add('done');
+      say('In one bite. Ready?', 'perfect');
+      later(1000, () => stage.classList.add('eat'));
+      later(1650, () => {
+        say(line, face);
+        resetBtn.textContent = 'Make another';
+        resetBtn.classList.add('red');
+      });
+    }
+
+    function showMine() {
+      clear();
+      state = 'show';
+      draw();
+      MINE.forEach(([k, line], i) => later(350 + i * 750, () => {
+        const last = i === MINE.length - 1;
+        if (last) state = 'open';
+        put(k);
+        say(line, last ? 'cheers' : 'perfect');
+      }));
+    }
+
+    tray.forEach((b) => b.addEventListener('click', () => put(b.dataset.k as Key)));
+    wrapBtn.addEventListener('click', wrap);
+    mineBtn.addEventListener('click', showMine);
+    resetBtn.addEventListener('click', clear);
+  });
+</script>
+
+<style is:global>
+  .sg { margin: 44px auto 36px; max-width: 680px; padding: 20px; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); }
+  .sg img { margin: 0; }
+  .sg .sg-title { font: 400 31px/1.05 var(--display); margin: 0; }
+  .sg .sg-sub { margin: 6px 0 14px; font-size: 16px; line-height: 1.4; color: var(--ink-soft); }
+  .sg-play { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
+  .sg-stage { position: relative; width: min(100%, 300px); aspect-ratio: 3 / 4; margin: 0 auto; }
+  .sg-stage .sg-hand { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .sg-it { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; translate: -50% -50%; filter: drop-shadow(0 2px 0 rgba(27, 24, 20, 0.2)); }
+  .sg-it img { display: block; width: 100%; height: auto; }
+  .sg-it.in { animation: sg-drop 0.38s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @keyframes sg-drop { from { transform: translateY(-120px) rotate(-25deg); opacity: 0; } }
+  .sg-stage .sg-wrapped, .sg-stage .sg-bundle { display: none; }
+  .sg-stage .sg-bundle { position: absolute; left: 43.3%; top: 51.6%; width: 33%; height: auto; translate: -50% -50%; z-index: 20; }
+  .sg-stage.done .sg-wrapped { display: block; animation: sg-fold 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .sg-stage.done .sg-open, .sg-stage.done .sg-it, .sg-stage.eat .sg-wrapped { display: none; }
+  .sg-stage.eat .sg-open { display: block; }
+  .sg-stage.eat .sg-bundle { display: block; animation: sg-bite 0.7s ease-in forwards; }
+  @keyframes sg-fold { from { transform: scale(1.04, 0.94); } }
+  @keyframes sg-bite { 40% { transform: translateY(-14px) rotate(-6deg); } to { transform: translate(250%, -20%) scale(0.15); opacity: 0; } }
+  .sg-side { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+  .sg-bub { position: relative; width: 100%; min-height: 92px; display: grid; place-items: center; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; text-align: center; font: 700 25px/1.12 var(--hand); color: var(--pen); }
+  .sg-bub::after { content: ''; position: absolute; bottom: -12px; left: 50%; width: 19px; height: 19px; background: #fff; border: solid var(--ink); border-width: 0 3px 3px 0; transform: translateX(-50%) rotate(45deg); }
+  .sg .sg-dude { width: 150px; height: 150px; object-fit: contain; }
+  .sg-dude.pop { animation: sg-pop 0.3s; }
+  @keyframes sg-pop { 50% { transform: scale(1.1) rotate(-3deg); } }
+  .sg-meter { width: 100%; font-size: 14px; line-height: 1.5; }
+  .sg-bar { height: 16px; border: 2.5px solid var(--ink); border-radius: 99px; overflow: hidden; background: #fff; }
+  .sg-bar i { display: block; height: 100%; width: 0; background: #8cc63f; transition: width 0.25s, background 0.25s; }
+  .sg-tray { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+  .sg-tray button { position: relative; min-height: 98px; padding: 8px 3px 7px; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: 700 15px/1.15 var(--body); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  .sg-tray button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .sg-tray button:disabled { opacity: 0.4; cursor: default; }
+  .sg-tray img { display: block; height: 46px; width: auto; margin: 0 auto 5px; }
+  .sg-tray span, .sg-tray small { display: block; }
+  .sg-tray small { font-weight: 400; font-size: 14px; color: var(--ink-soft); }
+  .sg-tray em { position: absolute; top: -9px; right: -7px; min-width: 25px; height: 25px; border-radius: 99px; background: var(--red); color: #fff; font: 700 14px/25px var(--body); display: none; }
+  .sg-tray em.on { display: block; }
+  .sg-act { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .sg-btn { flex: 1 1 140px; min-height: 52px; padding: 0 14px; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font: 700 17px/1.1 var(--body); cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
+  .sg-btn.red { background: var(--red); color: #fff; }
+  .sg-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .sg-btn:disabled { opacity: 0.45; cursor: default; }
+  @media (max-width: 600px) {
+    .sg { padding: 16px 13px 18px; }
+    .sg .sg-title { font-size: 27px; }
+    .sg-play { grid-template-columns: 47% minmax(0, 1fr); gap: 10px; }
+    .sg-bub { font-size: 21px; padding: 9px 8px; min-height: 104px; }
+    .sg .sg-dude { width: 104px; height: 104px; }
+    .sg-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sg-tray button { min-height: 92px; }
+    .sg-tray img { height: 42px; }
+  }
+  @media (max-width: 350px) { .sg-tray { gap: 9px; } .sg-tray button { font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sg *, .sg *::after { animation-duration: 0.01ms !important; transition: none !important; }
+  }
+</style>

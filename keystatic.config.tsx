@@ -134,6 +134,13 @@ const storyComponents = {
     schema: {},
     ContentView: () => <div style={{ border: '2px dashed #e0452a', padding: 12, borderRadius: 10, textAlign: 'center' }}>🍺 소맥 제조기</div>,
   }),
+  ssam: block({
+    label: '쌈 싸기 (놀이)',
+    description: '재료를 눌러 상추에 올리고 싸면 듀드가 한입에 먹고 반응하는 놀이',
+    icon: icon('🥬'),
+    schema: {},
+    ContentView: () => <div style={{ border: '2px dashed #2f8a4c', padding: 12, borderRadius: 10, textAlign: 'center' }}>🥬 쌈 싸기</div>,
+  }),
   video: block({
     label: '유튜브 영상',
     description: '유튜브 영상이나 숏츠',

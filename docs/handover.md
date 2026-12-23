@@ -138,6 +138,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-23 · **"Wrap your own ssam" game** in the BBQ post (owner: wanted something interactive): tap 6 ingredients
+  onto a lettuce leaf, wrap, the Dude eats it in one bite and reacts; "Show me yours" plays the owner's own order.
+  Markdoc `{% ssam /%}` (Keystatic: 쌈 싸기), `src/components/md/SsamGame.astro`, 9 Codex doodles in
+  `src/assets/ssam/`, faces from `src/assets/mixer/`. The jokes about too much garlic, too much ssamjang and no meat
+  were written by Claude and shown to him.
 - 2026-12-23 · **Author box "Who made this?"** at the end of every recipe, place and Explained post, above the
   suggested posts (owner picked option A). One sentence per kind of post, taken from the About page: if About
   changes, check `src/components/AuthorBox.astro` too. This was the last of the 4 design steps from the review of

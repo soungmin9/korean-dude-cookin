@@ -41,6 +41,8 @@ export default defineMarkdocConfig({
     },
     // interactive somaek glass (src/components/md/SomaekMixer.astro)
     mixer: { render: component('./src/components/md/SomaekMixer.astro'), selfClosing: true },
+    // interactive lettuce wrap (src/components/md/SsamGame.astro)
+    ssam: { render: component('./src/components/md/SsamGame.astro'), selfClosing: true },
     video: {
       render: component('./src/components/md/Video.astro'),
       selfClosing: true,
