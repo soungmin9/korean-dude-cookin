@@ -138,6 +138,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-23 · **Recipe page on phones: new first screen** (owner picked option A after a review of 20 food
+  sites). Up to 640px: title, 4:3 photo, one line of numbers, red "Jump to recipe" (only when there is a
+  recipe), then the description. Difficulty, burned and the estimate note moved into the recipe card there.
+  Wider screens unchanged. `src/pages/recipes/[id].astro`. Next ideas from that review, in order: 4 picture
+  tiles on the homepage, links between recipes, places and Explained, an author box, then comments/newsletter.
 - 2026-12-22 · **Search titles rewritten** (owner). New optional `seoTitle` on recipes, places and Explained,
   set on all 12 posts; page headings unchanged. Search Console then: 96 impressions, 1 click, average
   position 20.6 (Dec 7-20), so compare from here. `src/content.config.ts`, `keystatic.config.tsx`,

@@ -76,6 +76,16 @@ const jsonLd = hasRecipe
         <h1 class="title">{d.title}</h1>
         <p class="names"><span class="ko" lang="ko" translate="no">{d.korean}</span> · <span class="hand">{d.romanized}</span></p>
         <p class="desc">{d.description}</p>
+        <!-- phones only: one short line of numbers and a jump button; the boxes below are for wider screens -->
+        <ul class="m-facts" data-pagefind-ignore>
+          <li>{d.timeMin} min</li>
+          <li>{d.servings} {d.servings === 1 ? 'serving' : 'servings'}</li>
+          <li>${d.costUsd}</li>
+          {!hasRecipe && d.burned > 0 && <li>burned {d.burned}×</li>}
+          {kcal && <li>~{kcal} kcal</li>}
+          {protein && <li>{protein} g protein</li>}
+        </ul>
+        {hasRecipe && <a class="btn red m-jump" href="#recipe" data-pagefind-ignore>Jump to recipe ↓</a>}
         <ul class="facts">
           <li><b>{d.timeMin} min</b>cook time</li>
           <li><b>{d.servings}</b>{d.servings === 1 ? 'serving' : 'servings'}</li>
@@ -140,6 +150,10 @@ const jsonLd = hasRecipe
           <button class="btn cook" id="cook" aria-pressed="false">Cook mode</button>
         </div>
         <p class="cookmsg hand" id="cookmsg" aria-live="polite"></p>
+        <p class="m-notes" data-pagefind-ignore>
+          Difficulty {d.difficulty} of 3 · burned {d.burned}×
+          {(kcal || protein) && <><br />Calories and protein are my estimate, not a lab number.</>}
+        </p>
         <div class="cols">
           <div class="ing-box">
             <div class="ing-head">
@@ -221,6 +235,7 @@ const jsonLd = hasRecipe
   .facts b { display: block; font: 400 22px/1.1 var(--display); color: var(--ink); white-space: nowrap; }
   .dim { opacity: 0.2; }
   .hero-photo { transform: rotate(3deg); margin: 0; }
+  .m-facts, .m-jump, .m-notes { display: none; }
   .big-stamp { position: absolute; right: -10px; bottom: 60px; font-size: 22px; transform: rotate(-10deg); }
   .block { padding-block: clamp(32px, 5vw, 64px); }
   /* ingredient list at the top of a recipe that has one; the full recipe card stays at the bottom */
@@ -241,7 +256,7 @@ const jsonLd = hasRecipe
   .sticky b.sm { font: 700 24px/1.05 var(--hand); }
   .y { background: #ffe680; transform: rotate(-2deg); } .p { background: #ffc4b5; transform: rotate(1.5deg); } .g { background: #c8eac2; transform: rotate(-1deg); }
   .story { margin-top: 36px; }
-  .recipe { background: var(--card); border: 3px solid var(--ink); border-radius: 24px; padding: clamp(24px, 4vw, 48px); margin-block: 24px; max-width: calc(var(--max) - 2 * var(--gutter)); width: calc(100% - 2 * var(--gutter)); }
+  .recipe { scroll-margin-top: 88px; background: var(--card); border: 3px solid var(--ink); border-radius: 24px; padding: clamp(24px, 4vw, 48px); margin-block: 24px; max-width: calc(var(--max) - 2 * var(--gutter)); width: calc(100% - 2 * var(--gutter)); }
   .recipe-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .recipe-head .h2 { margin: 0; }
   .cook[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
@@ -263,7 +278,7 @@ const jsonLd = hasRecipe
   .serv b { font: 400 24px/1 var(--display); }
   .sv-btn { width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); font: 700 22px/1 var(--body); }
   .sv-btn:disabled { opacity: 0.3; cursor: default; }
-  .amt { font-weight: 700; white-space: nowrap; display: inline-block; }
+  .amt { font-weight: 700; white-space: nowrap; display: inline-block; flex: none; }
   .amt.flip { animation: flip 0.35s ease; }
   @keyframes flip { 50% { transform: rotateX(90deg); } }
   .wrong { margin-top: 20px; padding: 14px 16px; border-left: 5px solid var(--red); background: #fff1ec; }
@@ -294,6 +309,24 @@ const jsonLd = hasRecipe
     .top-grid, .cols { grid-template-columns: minmax(0, 1fr); }
     .hero-photo { max-width: 420px; }
     .big-stamp { right: 8px; }
+  }
+  /* phone first screen (owner's pick "A", 2026-12-23): title, photo, numbers, jump button, then the description */
+  @media (max-width: 640px) {
+    .top-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 18px 24px; }
+    .top-grid > div { display: contents; }
+    .top-grid .kicker { font-size: 21px; margin: 0 0 4px; }
+    .top-grid .title { font-size: 44px; }
+    .top-grid .names { font-size: 22px; margin: 6px 0 0; }
+    .facts, .est { display: none; }
+    .hero-photo { order: 1; max-width: none; margin: 24px 0 0; transform: rotate(-1.2deg); }
+    .hero-photo :global(img) { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+    .hero-photo figcaption { display: none; }
+    .big-stamp { bottom: 34px; }
+    .m-facts { order: 2; display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 16px 0 0; font-weight: 700; font-size: 16px; }
+    .m-facts li:not(:last-child)::after { content: '·'; margin: 0 7px; opacity: 0.5; }
+    .m-jump { order: 3; display: flex; justify-content: center; margin-top: 14px; }
+    .top-grid .desc { order: 4; font-size: 18px; margin: 20px 0 0; }
+    .m-notes { display: block; margin: 0 0 18px; font-size: 15px; color: var(--ink-soft); }
   }
 </style>
 
