@@ -12,6 +12,8 @@ const recipes = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // title for Google and the browser tab only (max 60 characters); empty = made from the title
+      seoTitle: z.string().nullish(),
       korean: z.string(),
       romanized: z.string(),
       description: z.string(),
@@ -68,6 +70,8 @@ const places = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // title for Google and the browser tab only (max 60 characters); empty = made from the title
+      seoTitle: z.string().nullish(),
       draft: z.boolean().default(false),
       korean: z.string(),
       emoji: z.string().nullish(),
@@ -161,6 +165,8 @@ const explained = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // title for Google and the browser tab only (max 60 characters); empty = made from the title
+      seoTitle: z.string().nullish(),
       draft: z.boolean().default(false),
       category: z.enum(['eating-out', 'home', 'drinks', 'ingredients', 'culture']).catch('culture'),
       emoji: z.string().nullish(),

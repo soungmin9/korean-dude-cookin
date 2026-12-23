@@ -37,7 +37,7 @@ const jsonLd = hasRecipe
   ? {
       '@context': 'https://schema.org',
       '@type': 'Recipe',
-      name: `${d.title} (${d.romanized})`,
+      name: d.seoTitle || `${d.title} (${d.romanized})`,
       description: d.description,
       datePublished: d.publishDate.toISOString().slice(0, 10),
       author: { '@type': 'Person', name: 'Korean Dude Cookin\'' },
@@ -68,7 +68,7 @@ const jsonLd = hasRecipe
     }
   : undefined;
 ---
-<Base title={`${d.title} (${d.romanized})`} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.title}>
+<Base title={`${d.title} (${d.romanized})`} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.title}>
   <article data-pagefind-body>
     <header class="wrap top-grid">
       <div>

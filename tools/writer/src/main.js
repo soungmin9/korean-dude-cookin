@@ -142,6 +142,7 @@ async function showList() {
 function blankFields() {
   return {
     title: '',
+    seoTitle: '',
     korean: '',
     romanized: '',
     description: '',
@@ -162,6 +163,7 @@ function blankFields() {
     ingredients: [],
     steps: [],
     wentWrong: '',
+    photoSize: 'normal',
   };
 }
 function fieldsFromData(data, slug) {
@@ -171,6 +173,7 @@ function fieldsFromData(data, slug) {
   const r = data.rating || {};
   return {
     title: str(data.title),
+    seoTitle: str(data.seoTitle),
     korean: str(data.korean),
     romanized: str(data.romanized),
     description: str(data.description),
@@ -191,6 +194,7 @@ function fieldsFromData(data, slug) {
     ingredients: (data.ingredients || []).map((g) => ({ name: str(g.name), us: str(g.us), metric: str(g.metric), pantry: str(g.pantry) })),
     steps: (data.steps || []).map((s) => ({ text: str(s.text), timerSec: num(s.timerSec) })),
     wentWrong: str(data.wentWrong),
+    photoSize: data.photoSize === 'small' ? 'small' : 'normal',
   };
 }
 
@@ -440,6 +444,7 @@ function renderSide() {
   side.append(
     textField(f, 'korean', { label: '한글 이름', desc: '예: 김치볶음밥', required: true }),
     textField(f, 'romanized', { label: '로마자 이름', desc: '예: kimchi-bokkeum-bap', required: true }),
+    textField(f, 'seoTitle', { label: '구글 제목 (영어, 선택)', desc: '구글 검색 결과와 브라우저 탭에만 보여요. 60자 이하. 비우면 자동으로 만들어요.' }),
     textField(f, 'description', { label: '짧은 소개 (영어)', desc: '한두 문장. 구글 검색 결과와 링크 미리보기에 보여요.', required: true, multiline: true }),
     textField(f, 'quote', { label: '카드에 들어갈 한 줄 평 (영어)', desc: '예: Finally! Medium heat was the whole secret.', required: true }),
   );

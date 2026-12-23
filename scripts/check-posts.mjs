@@ -21,7 +21,7 @@ const SITE = "Korean Dude Cookin'";
 
 /* ---------- limits (change here) ---------- */
 const DESC_MIN = 110, DESC_MAX = 155; // Google cuts snippets at about 155 characters
-const TITLE_TAG_MAX = 60; // "<title> (<romanized>) | Korean Dude Cookin'"
+const TITLE_TAG_MAX = 60; // seoTitle, or "<title> (<romanized>) | Korean Dude Cookin'"
 const QUOTE_MAX = 70;
 const WORDS_MIN = 300;
 const PHOTO_KB_MAX = 350;
@@ -98,7 +98,7 @@ async function checkRecipe(file) {
   const hasRecipe = (d.ingredients?.length ?? 0) > 0 && (d.steps?.length ?? 0) > 0;
 
   /* ===== SEO ===== */
-  const titleTag = `${d.title} (${d.romanized}) | ${SITE}`;
+  const titleTag = d.seoTitle || `${d.title} (${d.romanized}) | ${SITE}`;
   if (titleTag.length > TITLE_TAG_MAX)
     add('warn', 'SEO', `브라우저·구글 제목이 ${titleTag.length}자라 끝이 잘릴 수 있어요 (${TITLE_TAG_MAX}자 이하 권장): "${titleTag}"`);
   const desc = String(d.description ?? '').trim();

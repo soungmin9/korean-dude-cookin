@@ -175,6 +175,7 @@ export default config({
             description: '요리 이름을 쓰면 자동으로 채워져요. koreandudecookin.com/recipes/여기/ 가 돼요. 한 번 올린 뒤에는 바꾸지 마세요.',
           },
         }),
+        seoTitle: fields.text({ label: '구글 제목 (영어, 선택)', description: '구글 검색 결과와 브라우저 탭에만 보여요. 60자 이하, 사람들이 검색할 말로. 비우면 자동으로 만들어요.' }),
         content: fields.markdoc({
           label: '본문 (이야기)',
           description: '자유롭게 쓰세요. 글자를 선택하면 스타일(파란 펜, 형광펜, 빨간 펜, 크기, 한글 손글씨)을 바꿀 수 있고, + 버튼으로 사진, 상자, 영상을 넣을 수 있어요. 사진의 "제목"은 사진 아래 손글씨 설명이 돼요.',
@@ -289,6 +290,7 @@ export default config({
           name: { label: '가게 이름 (영어)', description: '예: Sushi Ongi. 사이트에 제목으로 보여요.' },
           slug: { label: '페이지 주소', description: 'koreandudecookin.com/eat/여기/ 가 돼요. 한 번 올린 뒤에는 바꾸지 마세요.' },
         }),
+        seoTitle: fields.text({ label: '구글 제목 (영어, 선택)', description: '구글 검색 결과와 브라우저 탭에만 보여요. 60자 이하, 사람들이 검색할 말로. 비우면 자동으로 만들어요.' }),
         content: fields.markdoc({
           label: '본문 (방문 이야기, 선택)',
           description: '먹어 본 이야기를 자유롭게 (영어). 비워둬도 돼요.',
@@ -465,6 +467,7 @@ export default config({
           name: { label: '질문 (영어)', description: '제목이 곧 질문이에요. 예: Are side dishes (banchan) free in Korea?' },
           slug: { label: '페이지 주소', description: '자동으로 채워져요. 한 번 올린 뒤에는 바꾸지 마세요.' },
         }),
+        seoTitle: fields.text({ label: '구글 제목 (영어, 선택)', description: '구글 검색 결과와 브라우저 탭에만 보여요. 60자 이하, 사람들이 검색할 말로. 비우면 자동으로 만들어요.' }),
         content: fields.markdoc({
           label: '본문 (영어)',
           description: '짧게, 3~5분 분량. 내 경험을 넣으면 좋아요. + 버튼으로 사진, 팁 상자를 넣을 수 있어요.',

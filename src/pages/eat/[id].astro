@@ -56,7 +56,7 @@ const jsonLd = {
   ...(d.facts?.card === 'yes' ? { paymentAccepted: 'Cash, Credit Card' } : {}),
 };
 ---
-<Base title={`${d.title} (${d.korean}), ${d.area}`} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={`${d.cuisine} at ${d.title}`}>
+<Base title={`${d.title} (${d.korean}), ${d.area}`} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={`${d.cuisine} at ${d.title}`}>
   <article data-pagefind-body>
     <header class="wrap top-grid">
       <div class="top-copy">

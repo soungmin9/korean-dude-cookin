@@ -48,7 +48,7 @@ const jsonLd = {
   articleSection: cat.label,
 };
 ---
-<Base title={d.title} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.photoAlt ?? d.title}>
+<Base title={d.title} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.photoAlt ?? d.title}>
   <div class="progress" aria-hidden="true"></div>
 
   <article data-pagefind-body style={`--bg:${cat.bg};--fg:${cat.fg}`}>

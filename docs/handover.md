@@ -68,6 +68,9 @@ Recent changes are in the **Change log** at the bottom; add a line there wheneve
   `category` (Google recipeCategory); ingredients with both US and metric amounts, `pantry` id
   when a Pantry 101 item fits (adds a "swap?" tip).
 - Description 110–155 characters with the dish name. Temperatures in °C with °F.
+- **`seoTitle` on every recipe, place and Explained post** (Keystatic: 구글 제목): what Google and the browser
+  tab show, used exactly as written. Max 60 characters, plain English words people search (Spanish mackerel,
+  not only samchi), true to the post. The on-page title stays the owner's.
 - When a Korean ingredient is new, consider adding it to Pantry 101 and linking it.
 - **Drawings: "notebook doodle" style + the mascot "the Dude"** (owner's pick, 2026-12-20). Blue ballpoint
   lines (#2447d1), only red pen (#e0452a) and yellow highlighter (#f2c14e) as accents, no text in the
@@ -135,6 +138,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-22 · **Search titles rewritten** (owner). New optional `seoTitle` on recipes, places and Explained,
+  set on all 12 posts; page headings unchanged. Search Console then: 96 impressions, 1 click, average
+  position 20.6 (Dec 7-20), so compare from here. `src/content.config.ts`, `keystatic.config.tsx`,
+  `src/layouts/Base.astro`, the 3 `[id].astro` pages, `scripts/check-posts.mjs`, `tools/writer/` (which now
+  also keeps `photoSize`; it used to drop it on save).
 - 2026-12-22 · Mom's Table menu and footer links removed for good (owner; they still showed in the dev
   preview, which counts drafts). `src/layouts/Base.astro`. Pantry: more space under each Listen button.
 - 2026-12-22 · **Pantry 101: Listen button on every ingredient** (owner). 16 more Jiyun clips of the

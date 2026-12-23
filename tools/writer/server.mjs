@@ -143,6 +143,7 @@ function buildFrontmatter(f, photoPaths) {
     if (!isBlank(v)) o[k] = v;
   };
   o.title = f.title;
+  put('seoTitle', f.seoTitle);
   put('korean', f.korean);
   put('romanized', f.romanized);
   put('description', f.description);
@@ -188,6 +189,7 @@ function buildFrontmatter(f, photoPaths) {
     return x;
   });
   put('wentWrong', f.wentWrong);
+  if (f.photoSize === 'small') o.photoSize = 'small';
   return o;
 }
 
