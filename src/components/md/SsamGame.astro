@@ -155,7 +155,18 @@ const ITEMS = [
       if (state === 'open') comment();
     }
 
+    // the wrapped hand, the bundle and the other faces are hidden, so lazy loading skips them: fetch them
+    // on the first tap, or the first wrap shows an empty hand for a moment
+    let ready = false;
+    function preload() {
+      if (ready) return;
+      ready = true;
+      root.querySelectorAll<HTMLImageElement>('.sg-wrapped, .sg-bundle').forEach((i) => (i.loading = 'eager'));
+      Object.values(faces).forEach((src) => (new Image().src = src));
+    }
+
     function put(k: Key) {
+      preload();
       const [x, y] = SPOT[leaf.length % SPOT.length];
       leaf.push({ k, x: x + Math.random() * 4 - 2, y: y + Math.random() * 4 - 2, r: Math.random() * 30 - 15 });
       draw(true);

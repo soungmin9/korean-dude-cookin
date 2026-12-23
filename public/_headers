@@ -1,0 +1,6 @@
+# Cloudflare reads this file (it is not served as a page).
+# Built files (/_astro/*) are kept by browsers for a day, not the adapter's default of a year: the rule
+# also applies to "not found" answers, so someone who visited in the middle of a deploy and missed a
+# picture kept the missing picture for a year (found 2026-12-23).
+/_astro/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
