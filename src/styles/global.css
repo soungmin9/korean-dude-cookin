@@ -17,8 +17,10 @@
   --hand: 'Caveat', 'Comic Sans MS', cursive;
   --body: 'DM Sans', system-ui, sans-serif;
   --ko: 'Gaegu', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --gutter: max(5vw, 16px);
-  --max: 1240px;
+  /* the gutter stops growing at 62px (its size on a 1240px window): without the cap the content got NARROWER
+     as the window got wider (1116px at 1240, 984px at 2560). --max is the content width + both gutters. */
+  --gutter: clamp(16px, 5vw, 62px);
+  --max: 1444px;
   color-scheme: light;
 }
 

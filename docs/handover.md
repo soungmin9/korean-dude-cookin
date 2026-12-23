@@ -138,6 +138,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-24 · **Big screens: less empty space** (owner asked if it was on purpose). The side gutter was 5vw with no cap
+  inside a fixed 1240px, so content shrank as the window grew; now content goes up to 1320px (`--gutter`, `--max` in
+  `src/styles/global.css`). Post text is centred in recipes and Explained (it sat on the left). Windows up to 1240px
+  keep the same width; phones look the same.
 - 2026-12-23 · Ssam game: hidden pictures load on the first tap, so the first wrap no longer flashes empty. New
   `public/_headers`: `/_astro/*` cached for a day instead of a year, because the rule also hit 404s (a visitor in the
   middle of a deploy could keep a missing picture for a year).
