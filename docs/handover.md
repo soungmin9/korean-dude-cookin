@@ -138,6 +138,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-23 · **Posts linked to each other** (owner; the 4 place pages had no links to other posts). Automatic:
+  place pages end with "Good to read before you go" (Explained posts that list the place under `places:`, else the
+  eating-out guides) and "More places I ate at" (same area first); a recipe's "More attempts" shows the ones
+  sharing tags first. Plus 10 links on words already in the posts. When writing a post, link 1-3 words like that,
+  and list the places in an Explained post. `src/pages/eat/[id].astro`, `src/pages/recipes/[id].astro`.
 - 2026-12-23 · **Homepage picture tiles "What are you after?"** (owner picked option B): 20 minutes or less, Got
   eggs?, Eating out in Korea, My disasters. On phones they come right after the headline, before the polaroids;
   on wide screens in a row under the hero. Counts are automatic and an empty tile hides itself. New links:

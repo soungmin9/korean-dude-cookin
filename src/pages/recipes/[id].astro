@@ -10,9 +10,14 @@ import { getRecipes, RESULT_LABEL, fmtTimer, type Recipe } from '../../lib/recip
 import { pantryById } from '../../data/pantry';
 import '../../styles/story.css';
 
+/** 3 other recipes, the ones sharing the most tags first (the list itself is newest first) */
 export async function getStaticPaths() {
+  const alike = (me: Recipe, all: Recipe[]) => {
+    const shared = (r: Recipe) => r.data.tags.filter((t) => me.data.tags.includes(t)).reduce((n, t) => n + (t === 'one-pan' ? 1 : 2), 0);
+    return all.filter((r) => r.id !== me.id).sort((a, b) => shared(b) - shared(a)).slice(0, 3);
+  };
   const recipes = await getRecipes();
-  return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe, others: recipes.filter((r) => r.id !== recipe.id).slice(0, 3) } }));
+  return recipes.map((recipe) => ({ params: { id: recipe.id }, props: { recipe, others: alike(recipe, recipes) } }));
 }
 interface Props { recipe: Recipe; others: Recipe[] }
 const { recipe, others } = Astro.props;

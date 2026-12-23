@@ -8,6 +8,9 @@ import PlaceMap from '../../components/PlaceMap.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import ShowSay from '../../components/ShowSay.astro';
 import RecipeCard from '../../components/RecipeCard.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
+import QuestionCard from '../../components/QuestionCard.astro';
+import { getExplainers } from '../../lib/explained';
 import { getPlaces, VERDICT_LABEL, VERDICT_TONE, MENU_TAG, LINE, won, mapLinks, verdictOf, type Place } from '../../lib/places';
 import '../../styles/story.css';
 
@@ -27,6 +30,13 @@ const moreGallery = (d.gallery ?? []).filter((g) => !tops.includes(g));
 const lines = [st?.line, st?.line2].flatMap((k) => (k && LINE[k] ? [LINE[k]] : []));
 const links = mapLinks(d);
 const recipes = d.recipes?.length ? (await getEntries(d.recipes.map((id) => ({ collection: 'recipes' as const, id })))).filter(Boolean) : [];
+// Explained posts that name this place under `places:`; a place nobody names yet gets the general eating-out guides
+const explainers = await getExplainers();
+const naming = explainers.filter((e) => e.data.places?.includes(place.id));
+const guides = (naming.length ? naming : explainers.filter((e) => e.data.category === 'eating-out')).slice(0, 3);
+// other places, the same neighbourhood first
+const elsewhere = (await getPlaces()).filter((p) => p.id !== place.id);
+const morePlaces = [...elsewhere.filter((p) => p.data.area === d.area), ...elsewhere.filter((p) => p.data.area !== d.area)].slice(0, 3);
 const fmtDate = (x: Date) => x.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const FACTS: [keyof NonNullable<typeof d.facts>, string, string][] = [
@@ -202,6 +212,20 @@ const jsonLd = {
       </section>
     ) : null}
 
+    {guides.length ? (
+      <section class="wrap sec" data-pagefind-ignore>
+        <h2 class="sec-title">Good to read before you go</h2>
+        <div class="next-grid">{guides.map((e) => <QuestionCard item={e} />)}</div>
+      </section>
+    ) : null}
+
+    {morePlaces.length ? (
+      <section class="wrap sec" data-pagefind-ignore>
+        <h2 class="sec-title">More places I ate at</h2>
+        <div class="next-grid">{morePlaces.map((p) => <PlaceCard place={p} />)}</div>
+      </section>
+    ) : null}
+
     <p class="wrap small foot-note">
       Prices, hours and menu checked {fmtDate(d.checked)}{d.visited ? `; I ate here in ${fmtDate(d.visited)}` : ''}. Restaurants change things, so check Naver Map before you go.
     </p>
@@ -259,6 +283,9 @@ const jsonLd = {
   .when dd { margin: 0; }
 
   .sec { padding-block: clamp(40px, 6vw, 72px) 0; }
+  .next-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 44px 28px; padding-top: 14px; }
+  .next-grid > :global(.qc:nth-child(odd)) { --tilt: -1.2deg; }
+  .next-grid > :global(.qc:nth-child(even)) { --tilt: 1deg; }
   .sec-title { margin-bottom: 28px; font-size: clamp(36px, 5vw, 60px); }
   .menu { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px; }
   .dish { position: relative; display: grid; gap: 4px; align-content: start; background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 26px 20px 18px; box-shadow: 5px 5px 0 var(--ink); }
