@@ -138,6 +138,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-24 · New place **Soupring** (수프링, brunch cafe near Sadang, verdict worth). His 5 photos (cropped, warmed
+  and brightened at his request; he picked the chowder for the top) and notes; prices, sets
+  and the English name from the menu board he sent; hours and position from DiningCode. Taxi-card clip added.
+  `src/content/places/soupring.mdoc`, `src/assets/places/soupring/`, `src/data/ko-audio.ts`.
 - 2026-12-24 · **Big screens: less empty space** (owner asked if it was on purpose). The side gutter was 5vw with no cap
   inside a fixed 1240px, so content shrank as the window grew; now content goes up to 1320px (`--gutter`, `--max` in
   `src/styles/global.css`). Post text is centred in recipes and Explained (it sat on the left). Windows up to 1240px
