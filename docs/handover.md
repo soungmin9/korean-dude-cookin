@@ -138,6 +138,10 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-29 · New Explained post **Spiciest Korean Food: 8 Dishes Even Koreans Find Hot**, from his own notes. Eight dish
+  doodles, the top picture and the icon drawn with Codex from real product photos. Buldak's Scoville number links to The Ramen
+  Rater, the milk line to Penn State. "Where to start" is Claude's suggestion. Three new Listen clips (Jiyun).
+  `src/content/explained/spiciest-korean-food.mdoc`, `src/assets/explained/spiciest-korean-food/`, `src/data/ko-audio.ts`.
 - 2026-12-24 · New place **Soupring** (수프링, brunch cafe near Sadang, verdict worth). His 5 photos (cropped, warmed
   and brightened at his request; he picked the chowder for the top) and notes; prices, sets
   and the English name from the menu board he sent; hours and position from DiningCode. Taxi-card clip added.
