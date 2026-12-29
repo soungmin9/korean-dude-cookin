@@ -138,6 +138,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-29 · New place **Chairu** (차이루, Korean-Chinese near Isu). His notes and 2 photos (brightened, phone
+  shadow evened out on the plates at his request); prices from the menu board he sent; hours from DiningCode, nearest exit from
+  OpenStreetMap. Taxi-card clip added. `src/content/places/chairu.mdoc`, `src/assets/places/chairu/`, `src/data/ko-audio.ts`.
 - 2026-12-29 · Explained posts on phones: the round icon no longer covers the end of the date. It now sits up beside
   the "all questions" link. `src/pages/explained/[id].astro`.
 - 2026-12-29 · New Explained post **Spiciest Korean Food: 8 Dishes Even Koreans Find Hot**, from his own notes. Eight dish
