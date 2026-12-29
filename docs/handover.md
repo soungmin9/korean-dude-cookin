@@ -138,6 +138,8 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2026-12-29 · Explained posts on phones: the round icon no longer covers the end of the date. It now sits up beside
+  the "all questions" link. `src/pages/explained/[id].astro`.
 - 2026-12-29 · New Explained post **Spiciest Korean Food: 8 Dishes Even Koreans Find Hot**, from his own notes. Eight dish
   doodles, the top picture and the icon drawn with Codex from real product photos. Buldak's Scoville number links to The Ramen
   Rater, the milk line to Penn State. "Where to start" is Claude's suggestion. Three new Listen clips (Jiyun).
