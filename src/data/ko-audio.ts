@@ -19,6 +19,8 @@ const FILES: Record<string, string> = {
   '이거 많이 매워요?': 'very-spicy',
   '덜 매운맛으로 주세요': 'less-spicy',
   '안 맵게 해 주세요': 'not-spicy',
+  '새해 복 많이 받으세요': 'happy-new-year',
+  '떡국 먹었어요?': 'had-tteokguk',
   '잘 먹겠습니다': 'jal-meokget',
   '잘 먹었습니다': 'jal-meogeot',
   '찰리중식포차|서울 동작구 동작대로27다길 20 2층': 'place-charlie-jungsik-pocha',
