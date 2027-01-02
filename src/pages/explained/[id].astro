@@ -49,7 +49,7 @@ const jsonLd = {
   articleSection: cat.label,
 };
 ---
-<Base title={d.title} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.photoAlt ?? d.title}>
+<Base title={d.title} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.photoAlt ?? d.title} flight>
   <div class="progress" aria-hidden="true"></div>
 
   <article data-pagefind-body style={`--bg:${cat.bg};--fg:${cat.fg}`}>
@@ -65,7 +65,7 @@ const jsonLd = {
           </p>
           <h1 class="q">{d.title}</h1>
         </div>
-        <div class="sticker" aria-hidden="true"><Image src={iconOf(item)} alt="" width={180} densities={[1, 2]} /></div>
+        <div class="sticker" id="flight" data-flight aria-hidden="true"><Image src={iconOf(item)} alt="" width={180} densities={[1, 2]} /></div>
       </div>
     </header>
 

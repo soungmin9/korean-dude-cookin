@@ -1,0 +1,55 @@
+---
+/* Page to page: the photo (or round sticker) of the card you tap flies to the top of its post, and back again.
+   Uses the browser's own cross-document view transitions. Browsers without them (Firefox) just open the page.
+   Never for people who ask for less motion. How it moves: global.css, "page flight".
+   A post marks its top photo with [data-flight]; cards are found by their link. */
+interface Props { hero?: boolean }
+const { hero = false } = Astro.props;
+// a post's page is fetched while the pointer rests on its card (Chrome and Edge), so it opens faster. Only fetched,
+// not prerendered: prerendering would also load maps and count visits for posts nobody opened
+const rules = { prefetch: [{ where: { href_matches: ['/eat/*', '/recipes/*', '/explained/*'] }, eagerness: 'moderate' }] };
+---
+<!-- inline on purpose: in the stylesheet it was sometimes read too late and the browser skipped the effect -->
+<style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+{hero && <link rel="expect" href="#flight" blocking="render" />}
+<script is:inline type="speculationrules" set:html={JSON.stringify(rules)} />
+<script is:inline>
+  (() => {
+    if (!('onpagereveal' in window)) return;
+    const seen = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 60 && r.top < innerHeight - 20;
+    };
+    const pic = (root) => root.querySelector('.ph-img') || root.querySelector('.qc-icon, .sticker');
+    let tapped = null;
+    addEventListener('click', (e) => { tapped = e.target.closest?.('a[href]') ?? null; }, true);
+    const card = (url) => {
+      const path = new URL(url).pathname;
+      const all = [...document.querySelectorAll('a[href]')].filter((x) => x.getAttribute('href') === path);
+      if (tapped && all.includes(tapped)) all.unshift(tapped);
+      return all.map(pic).find((el) => el && seen(el));
+    };
+    const hero = () => {
+      const h = document.querySelector('[data-flight]');
+      const el = h && (h.matches('.sticker') ? h : pic(h));
+      return el && seen(el) ? el : undefined;
+    };
+    const fly = (el, vt) => {
+      if (!el) return;
+      el.style.viewTransitionName = el.matches('.ph-img') ? 'post-photo' : 'post-sticker';
+      const clear = () => { el.style.viewTransitionName = ''; };
+      vt.finished.then(clear, clear);
+    };
+    addEventListener('pageswap', (e) => {
+      if (!e.viewTransition || !e.activation?.entry?.url) return;
+      const to = e.activation.entry.url;
+      fly(e.activation.navigationType === 'traverse' ? hero() || card(to) : card(to) || hero(), e.viewTransition);
+    });
+    addEventListener('pagereveal', (e) => {
+      const a = window.navigation?.activation;
+      if (!e.viewTransition || !a?.from?.url) return;
+      tapped = null;
+      fly(a.navigationType === 'traverse' ? card(a.from.url) || hero() : hero() || card(a.from.url), e.viewTransition);
+    });
+  })();
+</script>

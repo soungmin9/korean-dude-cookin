@@ -127,3 +127,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* page flight: the tapped card's photo flies to the top of its post (see components/PageFlight.astro) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+::view-transition-group(post-photo), ::view-transition-group(post-sticker) { z-index: 2; animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.3, 1.18, 0.45, 1); }
+/* the white photo frame travels with the picture */
+::view-transition-group(post-photo) { box-shadow: 0 0 0 12px #fffdf8, 0 18px 40px 8px rgba(27, 24, 20, 0.28); }
+::view-transition-old(post-photo), ::view-transition-new(post-photo) { height: 100%; object-fit: cover; }
+/* keep the picture you tapped on top until the big one has had time to load */
+::view-transition-old(post-photo), ::view-transition-old(post-sticker) { z-index: 1; animation: flight-out 0.25s 0.25s both; mix-blend-mode: normal; }
+::view-transition-new(post-photo), ::view-transition-new(post-sticker) { animation: none; mix-blend-mode: normal; }
+@keyframes flight-out { to { opacity: 0; } }

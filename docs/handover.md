@@ -138,6 +138,11 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2027-01-02 · Page flight: tapping a card makes its photo (Explained: its round sticker) fly to the top of the post,
+  and back again with the back button. Browser view transitions, no library; Firefox and people who ask for less motion
+  just get the page. The switch-on line is inline in the page head on purpose (from the stylesheet it was read too late).
+  A new kind of post page needs `flight` on `<Base>` and `id="flight" data-flight` on its top photo. Posts are also
+  fetched while the pointer rests on a card. `src/components/PageFlight.astro`, `src/styles/global.css`, `Base.astro`, the three `[id].astro` pages.
 - 2027-01-02 · The old Mom's Table dinner address (404 in Search Console) now goes to the Explained post it became,
   `/explained/korean-home-dinner/`. The other 404s are deleted sample recipes and stay. `public/_redirects`.
 - 2027-01-02 · New place **Onryang** (온량, pasta and risotto on Songnidan-gil, Jamsil). His notes and 4 photos (one per dish plus

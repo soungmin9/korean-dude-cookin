@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import PageFlight from '../components/PageFlight.astro';
 import { VOTE_FORM_URL } from '../data/next';
 import { getExplainers } from '../lib/explained';
 
@@ -12,8 +13,10 @@ interface Props {
   /** absolute URL of the picture shown when the page is shared (a recipe's main photo); defaults to the site card */
   image?: string;
   imageAlt?: string;
+  /** the page has a [data-flight] photo at the top that the tapped card's photo flies to */
+  flight?: boolean;
 }
-const { title, seoTitle, description, jsonLd, image, imageAlt } = Astro.props;
+const { title, seoTitle, description, jsonLd, image, imageAlt, flight = false } = Astro.props;
 const SITE = "Korean Dude Cookin'";
 const fullTitle = seoTitle || (title === SITE ? `${SITE}: easy Korean cooking by a guy still learning` : `${title} | ${SITE}`);
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -66,6 +69,7 @@ const nav = [
       rel="stylesheet"
     />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <PageFlight hero={flight} />
   </head>
   <body>
     <a class="sr skip" href="#main">Skip to content</a>

@@ -74,7 +74,7 @@ const jsonLd = hasRecipe
     }
   : undefined;
 ---
-<Base title={`${d.title} (${d.romanized})`} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.title}>
+<Base title={`${d.title} (${d.romanized})`} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={d.title} flight>
   <article data-pagefind-body>
     <header class="wrap top-grid">
       <div>
@@ -103,7 +103,7 @@ const jsonLd = hasRecipe
         </ul>
         {(kcal || protein) && <p class="est">* My estimate from the ingredients, not a lab number.</p>}
       </div>
-      <figure class="polaroid hero-photo">
+      <figure class="polaroid hero-photo" id="flight" data-flight>
         <span class="tape" aria-hidden="true"></span>
         <Photo src={d.photo} alt={d.title} korean={d.korean} romanized={d.romanized} tone={d.status} eager />
         <span class={`stamp ${d.status} big-stamp`}>{RESULT_LABEL[d.status]}</span>

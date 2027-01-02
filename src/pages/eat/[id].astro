@@ -67,7 +67,7 @@ const jsonLd = {
   ...(d.facts?.card === 'yes' ? { paymentAccepted: 'Cash, Credit Card' } : {}),
 };
 ---
-<Base title={`${d.title} (${d.korean}), ${d.area}`} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={`${d.cuisine} at ${d.title}`}>
+<Base title={`${d.title} (${d.korean}), ${d.area}`} seoTitle={d.seoTitle} description={d.description} jsonLd={jsonLd} image={ogImage} imageAlt={`${d.cuisine} at ${d.title}`} flight>
   <article data-pagefind-body>
     <header class="wrap top-grid">
       <div class="top-copy">
@@ -80,7 +80,7 @@ const jsonLd = {
         <p class="desc">{d.description}</p>
       </div>
       <div class={`hero-pile n${1 + tops.length}`}>
-        <figure class="polaroid hero-photo front">
+        <figure class="polaroid hero-photo front" id="flight" data-flight>
           <span class="tape" aria-hidden="true"></span>
           <Photo src={d.photo} alt={`${d.cuisine} at ${d.title}`} korean={d.korean} romanized={d.cuisine} tone={v ? VERDICT_TONE[v] : 'edible'} eager width={560} zoom />
         </figure>
