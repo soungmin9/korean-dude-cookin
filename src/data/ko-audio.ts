@@ -29,6 +29,7 @@ const FILES: Record<string, string> = {
   '스시온기|서울 마포구 신촌로 160 101호': 'place-sushi-ongi',
   '수프링|서울 서초구 방배천로4안길 24 1층': 'place-soupring',
   '차이루|서울 동작구 동작대로27길 23': 'place-chairu',
+  '온량|서울 송파구 백제고분로43길 4 1층': 'place-onryang',
   // Pantry 101: each ingredient's Korean name
   '고추장': 'pantry-gochujang',
   '고춧가루': 'pantry-gochugaru',

@@ -138,6 +138,9 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2027-01-02 · New place **Onryang** (온량, pasta and risotto on Songnidan-gil, Jamsil). His notes and 4 photos (one per dish plus
+  pickles, cropped and brightened); prices from the menu he sent; hours from DiningCode, station exits and walking times from
+  OpenStreetMap. Taxi-card clip added. `src/content/places/onryang.mdoc`, `src/assets/places/onryang/`, `src/data/ko-audio.ts`.
 - 2026-12-31 · New Explained post **Why do Koreans eat tteokguk at New Year's?** Family Seollal story, kid memory and gim tip are
   his; origin, regional bowls and the 2027 date are looked up. 9 Codex pictures with labels, 2 phrase clips.
   `src/content/explained/why-koreans-eat-tteokguk.mdoc`, `src/assets/explained/why-koreans-eat-tteokguk/`.
