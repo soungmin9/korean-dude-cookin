@@ -15,3 +15,8 @@
 /recipes/ganjang-gyeran-bap    /recipes/  302
 /recipes/kimchi-fried-rice/    /recipes/  302
 /recipes/kimchi-fried-rice     /recipes/  302
+
+# This Mom's Table dinner moved into Explained on 2026-12-18. 301 (permanent). If the dinner itself is
+# ever published again (draft: false), delete these two lines first.
+/moms-table/2026-12-14-dinner/  /explained/korean-home-dinner/  301
+/moms-table/2026-12-14-dinner   /explained/korean-home-dinner/  301

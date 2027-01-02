@@ -138,6 +138,8 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2027-01-02 · The old Mom's Table dinner address (404 in Search Console) now goes to the Explained post it became,
+  `/explained/korean-home-dinner/`. The other 404s are deleted sample recipes and stay. `public/_redirects`.
 - 2027-01-02 · New place **Onryang** (온량, pasta and risotto on Songnidan-gil, Jamsil). His notes and 4 photos (one per dish plus
   pickles, cropped and brightened); prices from the menu he sent; hours from DiningCode, station exits and walking times from
   OpenStreetMap. Taxi-card clip added. `src/content/places/onryang.mdoc`, `src/assets/places/onryang/`, `src/data/ko-audio.ts`.
