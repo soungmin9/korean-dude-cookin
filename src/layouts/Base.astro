@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 import PageFlight from '../components/PageFlight.astro';
 import { VOTE_FORM_URL } from '../data/next';
@@ -62,12 +63,11 @@ const nav = [
     <meta name="p:domain_verify" content="580431e2348efa7bf87a5d302d9f224d" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Gaegu:wght@700&display=swap"
-      rel="stylesheet"
-    />
+    <!-- our own copies of the fonts (astro.config.mjs); only the two used at the top of every page are preloaded -->
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-hand" />
+    <Font cssVariable="--font-ko" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <PageFlight hero={flight} />
   </head>

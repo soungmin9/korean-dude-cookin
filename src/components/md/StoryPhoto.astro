@@ -3,7 +3,7 @@
    Local photos are resized and turned into WebP; a pasted web link is shown as it is.
    Markdoc puts images inside a paragraph, so this uses <span> elements (a <figure> is not allowed in a <p>). */
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import Pic from '../Pic.astro';
 
 interface Props {
   src: ImageMetadata | string;
@@ -25,7 +25,7 @@ const ar = tall ? (src as ImageMetadata).width / (src as ImageMetadata).height :
   {typeof src === 'string' ? (
     <img src={src} alt={alt} loading="lazy" />
   ) : (
-    <Image
+    <Pic
       src={src}
       alt={alt}
       widths={[...new Set([640, 1280].map((w) => Math.min(w, src.width)))]}

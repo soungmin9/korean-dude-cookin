@@ -5,7 +5,7 @@ import { getRecipes } from '../lib/recipes';
 import { getExplainers } from '../lib/explained';
 import ShowSay from '../components/ShowSay.astro';
 import { koAudio } from '../data/ko-audio';
-import { Image } from 'astro:assets';
+import Pic from '../components/Pic.astro';
 
 // notebook-doodle drawings (Codex, 2026-12-20): src/assets/pantry/<item id>.png + hero.png
 const art = import.meta.glob<{ default: ImageMetadata }>('../assets/pantry/*.png', { eager: true });
@@ -32,7 +32,7 @@ const groups = [
         <h1 class="sec-title">Korean Pantry 101</h1>
         <p class="sub">What the Korean stuff in my recipes actually is, where to find it outside Korea, and what to use when you can't. I learned most of this by buying the wrong thing first.</p>
       </div>
-      {hero && <Image class="hero-art" src={hero} alt="Notebook doodle: the Dude in a grocery aisle with a basket, holding two look-alike tubs and not sure which one he needs" width={520} densities={[1, 2]} loading="eager" />}
+      {hero && <Pic class="hero-art" src={hero} alt="Notebook doodle: the Dude in a grocery aisle with a basket, holding two look-alike tubs and not sure which one he needs" width={520} densities={[1, 2]} loading="eager" />}
     </div>
     <nav class="jump" aria-label="Pantry items">
       {PANTRY.map((p) => <a href={`#${p.id}`}>{p.name}</a>)}
@@ -50,7 +50,7 @@ const groups = [
           return (
             <article class="jar" id={p.id} data-ko={p.korean} data-say={p.romanized} data-en={p.name} data-audio={koAudio(p.korean)}>
               <span class="tape" aria-hidden="true"></span>
-              {icon && <span class="jar-art" aria-hidden="true"><Image src={icon} alt="" width={180} densities={[1, 2]} /></span>}
+              {icon && <span class="jar-art" aria-hidden="true"><Pic src={icon} alt="" width={180} densities={[1, 2]} /></span>}
               <header>
                 <h3>{p.name}</h3>
                 <p class="label"><span class="ko" lang="ko" translate="no">{p.korean}</span> · <span class="hand">say "{p.romanized}"</span></p>

@@ -124,7 +124,6 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
   the "Vote next" links are hidden (nav, footer, Wall of Shame button); the page still exists.
 - Google recipe report: the 4 errors are deleted sample posts and will clear by themselves.
   Optional extras left: video, star ratings (only with real reviews), step photos.
-- Self-hosting the Google Fonts would speed up the first paint a little.
 - A second potato chip attempt should link to the first (round 1 → round 2).
 - Site review (2026-12-12), not fixed yet:
   - No JSON-LD on the homepage (WebSite / Person); recipe pages have it.
@@ -138,6 +137,12 @@ Never ask him to paste passwords or secret keys into a chat. Browser logins are 
 Newest first. **Whoever changes the site (any AI or person) adds a line here** in the same
 commit: date, what changed, files. Use `git log` for the full detail.
 
+- 2027-01-02 · Speed, step 1 of the code review. (1) Pictures: `src/components/Pic.astro` puts an AVIF version in front of
+  the WebP one; use it instead of `<Image>` for photos and drawings. Card photos also got a middle size and `sizes="auto"`.
+  (2) Fonts come from our own site (`fonts` in `astro.config.mjs`, downloaded from Google while building). Gaegu only
+  holds the Korean letters found in `src/`; a build adds new ones by itself, the local dev server after a restart.
+  (3) Recipe timers count to a clock time, so they stay right after the phone was locked, and the screen stays awake
+  while a timer runs or cook mode is on, also after switching apps.
 - 2027-01-02 · Page flight: tapping a card makes its photo (Explained: its round sticker) fly to the top of the post,
   and back again with the back button. Browser view transitions, no library; Firefox and people who ask for less motion
   just get the page. The switch-on line is inline in the page head on purpose (from the stylesheet it was read too late).

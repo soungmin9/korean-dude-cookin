@@ -2,7 +2,8 @@
 /* Shows the real photo when there is one, resized and compressed by Astro.
    Until then, a typographic stand-in (the dish's Korean name on a coloured print)
    so the layout never looks broken. */
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import Pic from './Pic.astro';
 import type { ImageMetadata } from 'astro';
 
 interface Props {
@@ -15,12 +16,14 @@ interface Props {
   eager?: boolean;
   /** rendered width hint in CSS px, used to pick sizes */
   width?: number;
+  /** how wide the photo is shown, when it isn't the usual `width` px (90vw on phones) */
+  sizes?: string;
   /** wrap the photo in a button that opens it big and uncropped (needs <Lightbox /> on the page) */
   zoom?: boolean;
 }
-const { src, alt, korean, romanized, tone = 'nailed', ratio = '4 / 3', eager = false, width = 520, zoom = false } = Astro.props;
-// 1x and 2x versions, never larger than the original photo
-const widths = src ? [...new Set([width, width * 2].map((w) => Math.min(w, src.width)))] : [];
+const { src, alt, korean, romanized, tone = 'nailed', ratio = '4 / 3', eager = false, width = 520, sizes, zoom = false } = Astro.props;
+// 1x, 1.5x and 2x versions, never larger than the original photo
+const widths = src ? [...new Set([width, Math.round(width * 1.5), width * 2].map((w) => Math.min(w, src.width)))] : [];
 // the big version for the lightbox: the whole photo, not the 4:3 crop
 const full = src && zoom ? await getImage({ src, width: Math.min(1600, src.width), format: 'webp', quality: 85 }) : null;
 // same <Image> props whether or not it sits inside the zoom button
@@ -29,7 +32,8 @@ const imgProps = src ? {
   src,
   alt,
   widths,
-  sizes: `(max-width: 600px) 90vw, ${width}px`,
+  // lazy photos: "auto" lets the browser use the real size on the page; the rest is for browsers without it
+  sizes: sizes ?? `${eager ? '' : 'auto, '}(max-width: 600px) 90vw, ${width}px`,
   quality: 85,
   style: `aspect-ratio:${ratio}`,
   loading: eager ? ('eager' as const) : ('lazy' as const),
@@ -40,11 +44,11 @@ const imgProps = src ? {
 {src && imgProps ? (
   full ? (
     <button type="button" class="ph-zoom" data-full={full.src} data-w={full.attributes.width} data-h={full.attributes.height} data-alt={alt} aria-label={`Enlarge photo: ${alt}`}>
-      <Image {...imgProps} />
+      <Pic {...imgProps} />
       <span class="ph-zoom-ic" aria-hidden="true">⤢</span>
     </button>
   ) : (
-    <Image {...imgProps} />
+    <Pic {...imgProps} />
   )
 ) : (
   <div class={`ph ${tone}`} style={`aspect-ratio:${ratio}`} role="img" aria-label={alt}>

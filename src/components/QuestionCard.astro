@@ -2,7 +2,7 @@
 /* One "Korean Food, Explained" question as a scrapbook card: a cream card stuck on with a strip of
    washi tape in the category colour, the post's own drawn icon on a round sticker.
    `big` = the featured (newest) one. The tilt comes from the page (--tilt on the parent). */
-import { Image } from 'astro:assets';
+import Pic from './Pic.astro';
 import { CATEGORY, iconOf, readMinutes, type Explainer } from '../lib/explained';
 
 interface Props { item: Explainer; big?: boolean; showAnswer?: boolean }
@@ -17,7 +17,7 @@ const cat = CATEGORY[d.category];
   style={`--bg:${cat.bg};--fg:${cat.fg}`}
 >
   <span class="qc-tape" aria-hidden="true"></span>
-  <span class="qc-icon solo" aria-hidden="true"><Image src={iconOf(item)} alt="" width={big ? 360 : 220} densities={[1, 2]} /></span>
+  <span class="qc-icon solo" aria-hidden="true"><Pic src={iconOf(item)} alt="" width={big ? 360 : 220} densities={[1, 2]} /></span>
   <span class="qc-body">
     <span class="qc-top">
       <span class="qc-cat">{cat.label}</span>

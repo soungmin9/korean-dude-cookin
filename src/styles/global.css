@@ -13,10 +13,11 @@
   --mustard: #c98a0b;
   --pen: #2447d1;
   --rule: rgba(36, 71, 209, 0.08);
-  --display: 'Bagel Fat One', 'Arial Black', system-ui, sans-serif;
-  --hand: 'Caveat', 'Comic Sans MS', cursive;
-  --body: 'DM Sans', system-ui, sans-serif;
-  --ko: 'Gaegu', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* the fonts themselves are set up in astro.config.mjs */
+  --display: var(--font-display);
+  --hand: var(--font-hand);
+  --body: var(--font-body);
+  --ko: var(--font-ko);
   /* the gutter stops growing at 62px (its size on a 1240px window): without the cap the content got NARROWER
      as the window got wider (1116px at 1240, 984px at 2560). --max is the content width + both gutters. */
   --gutter: clamp(16px, 5vw, 62px);
@@ -55,6 +56,10 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.02; l
 p { margin: 0 0 1em; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
+/* components/Pic.astro: layout rules keep applying to the <img> itself. Without the second rule the empty
+   <source> takes a cell of its own in a grid. */
+picture { display: contents; }
+picture > source { display: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--pen); outline-offset: 3px; }
 

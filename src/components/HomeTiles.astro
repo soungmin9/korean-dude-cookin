@@ -2,7 +2,7 @@
 /* "What are you after?": 4 picture tiles on the homepage (owner's pick "B", 2026-12-23).
    Each one opens a list that is already filtered; the counts come from the posts, and a tile with
    nothing behind it is left out. Links: /recipes/?f=<filter key>, /explained/?topic=<category>. */
-import { Image } from 'astro:assets';
+import Pic from './Pic.astro';
 import { getRecipes, plural } from '../lib/recipes';
 import { getExplainers } from '../lib/explained';
 import quick from '../assets/home/quick.png';
@@ -29,7 +29,7 @@ const tiles = [
     {tiles.map((t) => (
       <li>
         <a class="tile" href={t.href}>
-          <Image src={t.img} alt="" width={130} densities={[1, 2]} loading="eager" />
+          <Pic src={t.img} alt="" width={130} densities={[1, 2]} loading="eager" />
           <b>{t.title}</b>
           <small>{t.count}</small>
         </a>

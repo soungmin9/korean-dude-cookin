@@ -442,34 +442,64 @@ const jsonLd = hasRecipe
     g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.2);
     o.start(); o.stop(ac.currentTime + 1.2);
   };
-  const running = new Map<HTMLButtonElement, number>();
-  document.querySelectorAll<HTMLButtonElement>('.timer').forEach((b) =>
+  // the screen stays awake in cook mode and while a timer runs. The browser drops the lock whenever the page
+  // is hidden (another app, screen off), so it is asked for again when the page comes back.
+  const running = new Map<HTMLButtonElement, () => void>();
+  let cooking = false;
+  let lock: WakeLockSentinel | null = null;
+  async function stayAwake(): Promise<boolean> {
+    const want = cooking || running.size > 0;
+    if (!want) { const old = lock; lock = null; await old?.release().catch(() => {}); return false; }
+    if (lock && !lock.released) return true;
+    if (document.hidden) return false;
+    try {
+      const got = await navigator.wakeLock.request('screen');
+      // switched off, or already locked by a second tap, while the browser was answering
+      if (!(cooking || running.size) || (lock && !lock.released)) { await got.release(); return !!lock; }
+      lock = got;
+      return true;
+    } catch { return false; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    running.forEach((tick) => tick());
+    void stayAwake();
+  });
+
+  // Timers count to a clock time, not in steps: phones pause a page in the background, and a timer that
+  // counted steps fell behind (found 2027-01-02). If it ended meanwhile, it rings when the page is back.
+  document.querySelectorAll<HTMLButtonElement>('.timer').forEach((b) => {
+    const total = Number(b.dataset.s);
+    let every = 0;
+    const stop = (text: string) => { clearInterval(every); running.delete(b); b.classList.remove('run'); b.textContent = text; void stayAwake(); };
     b.addEventListener('click', () => {
       try { ac ??= new AudioContext(); void ac.resume(); } catch { /* no audio */ }
-      const total = Number(b.dataset.s);
-      if (running.has(b)) { clearInterval(running.get(b)); running.delete(b); b.classList.remove('run'); b.textContent = fmt(total); return; }
-      let left = total;
-      b.classList.add('run'); b.classList.remove('ding'); b.textContent = fmt(left);
-      running.set(b, window.setInterval(() => {
-        left--; b.textContent = fmt(left);
-        if (left <= 0) { clearInterval(running.get(b)); running.delete(b); b.classList.remove('run'); b.textContent = 'Done!'; b.classList.add('ding'); ding(); }
-      }, 1000));
-    }),
-  );
+      if (running.has(b)) return stop(fmt(total));
+      const end = Date.now() + total * 1000;
+      const tick = () => {
+        const left = Math.ceil((end - Date.now()) / 1000);
+        if (left > 0) { b.textContent = fmt(left); return; }
+        stop('Done!');
+        b.classList.add('ding');
+        void ac?.resume().then(ding, () => {});
+      };
+      b.classList.add('run'); b.classList.remove('ding');
+      running.set(b, tick);
+      tick();
+      every = window.setInterval(tick, 250);
+      void stayAwake();
+    });
+  });
 
   // cook mode: bigger text and keep the screen awake
-  let lock: WakeLockSentinel | null = null;
   const cook = document.getElementById('cook');
   const msg = document.getElementById('cookmsg');
   cook?.addEventListener('click', async () => {
-    const on = !document.body.classList.contains('cook');
-    document.body.classList.toggle('cook', on);
-    cook.setAttribute('aria-pressed', String(on));
-    if (on) {
-      try { lock = await navigator.wakeLock.request('screen'); msg!.textContent = 'Cook mode on: big text, screen stays awake.'; }
-      catch { msg!.textContent = 'Cook mode on: big text. (Your browser won\'t keep the screen awake.)'; }
-    } else {
-      await lock?.release().catch(() => {}); lock = null; msg!.textContent = '';
-    }
+    cooking = !cooking;
+    document.body.classList.toggle('cook', cooking);
+    cook.setAttribute('aria-pressed', String(cooking));
+    const awake = await stayAwake();
+    if (!cooking) msg!.textContent = '';
+    else msg!.textContent = awake ? 'Cook mode on: big text, screen stays awake.' : 'Cook mode on: big text. (Your browser won\'t keep the screen awake.)';
   });
 </script>
